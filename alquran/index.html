@@ -882,6 +882,12 @@
     </div>
   </div>
 
+  <!-- Floating Autoplay Unlock Banner (shown only if browser blocks viewer autoplay before first tap) -->
+  <button id="viewerUnlockFloatBtn" type="button" class="hidden fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-amber-500 hover:bg-amber-600 text-gray-950 text-xs font-bold shadow-xl flex items-center gap-2 audio-unlock-pulse">
+    <i data-lucide="volume-2" class="w-4 h-4"></i>
+    <span>Host is playing audio — Tap anywhere to hear</span>
+  </button>
+
   <!-- Toast Notification -->
   <div id="toastEl" class="hidden fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-semibold shadow-lg transition max-w-[90vw] truncate"></div>
 
@@ -1503,9 +1509,12 @@
       let applyingRemoteState = false;
       let knownParticipantIds = new Set();
       let viewerAudioMuted = false;
+      let viewerAudioUnlocked = false;
       let pendingViewerAudioUnlock = false;
       let lastRemoteAudioPayload = null;
       let lastRemoteAudioSentAt = 0;
+      let lastRemoteWordAudio = null;
+      let remoteAudioPlayToken = 0;
       let activeTafsirOpen = false;
       let activeTafsirSurah = 1;
       let activeTafsirAyah = 1;
@@ -1705,7 +1714,10 @@
         const label = $("viewerAudioLabel");
         if (!btn || !icon || !label) return;
         btn.classList.remove("bg-amber-500", "hover:bg-amber-600", "text-gray-950", "audio-unlock-pulse", "bg-white/15", "hover:bg-white/25", "text-white");
-        if (pendingViewerAudioUnlock && state.audio.playing) {
+        const floatBtn = $("viewerUnlockFloatBtn");
+        const needsUnlock = pendingViewerAudioUnlock && (state.audio.playing || Boolean(lastRemoteWordAudio));
+        if (floatBtn) floatBtn.classList.toggle("hidden", !needsUnlock || !isViewerLocked());
+        if (needsUnlock) {
           btn.classList.add("bg-amber-500", "hover:bg-amber-600", "text-gray-950", "audio-unlock-pulse");
           icon.setAttribute("data-lucide", "volume-2");
           label.textContent = "Tap to Hear Audio";
@@ -1826,7 +1838,9 @@
         if (audioPayload.endAyah) state.audio.endAyah = Number(audioPayload.endAyah);
 
         if (!audioPayload.playing) {
+          remoteAudioPlayToken++;
           pendingViewerAudioUnlock = false;
+          audioEl.onerror = null;
           audioEl.pause();
           state.audio.playing = false;
           updateMiniAudioUI();
@@ -1836,46 +1850,86 @@
         }
 
         const candidateUrls = getAyahAudioUrls(targetSurah, targetAyah, targetReciter);
-        const expectedUrl = candidateUrls[0];
         const elapsedSec = Math.max(0, (Date.now() - lastRemoteAudioSentAt) / 1000) * targetSpeed;
         const targetTime = Math.max(0, (Number(audioPayload.currentTime) || 0) + elapsedSec);
 
         state.audio.playing = true;
+        audioEl.volume = 1;
         audioEl.muted = viewerAudioMuted;
         audioEl.playbackRate = targetSpeed;
 
-        const seekAndPlay = () => {
+        // If already playing one of the valid URLs for this exact Ayah, only adjust drift if needed
+        const alreadyLoadedSameAyah = candidateUrls.includes(audioEl.src);
+        if (alreadyLoadedSameAyah && !audioEl.paused) {
           try {
             if (isFinite(audioEl.duration) && audioEl.duration > 0) {
               const clamped = Math.min(Math.max(0, targetTime), Math.max(0, audioEl.duration - 0.15));
-              if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.6) {
+              if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.9) {
                 audioEl.currentTime = clamped;
               }
-            } else if (targetTime > 0.6 && Math.abs((audioEl.currentTime || 0) - targetTime) > 0.6) {
-              audioEl.currentTime = targetTime;
             }
           } catch (_) {}
-          audioEl.play().then(() => {
-            pendingViewerAudioUnlock = false;
-            updateViewerAudioButton();
-          }).catch(() => {
-            pendingViewerAudioUnlock = true;
-            updateViewerAudioButton();
-            showToast("Host is playing audio — Tap 'Tap to Hear Audio' to listen");
-          });
-        };
-
-        if (audioEl.src !== expectedUrl) {
-          audioEl.src = expectedUrl;
-          audioEl.onloadedmetadata = () => {
-            audioEl.onloadedmetadata = null;
-            seekAndPlay();
-          };
-          seekAndPlay();
-        } else {
-          seekAndPlay();
+          pendingViewerAudioUnlock = false;
+          updateMiniAudioUI();
+          highlightPlayingAyah();
+          updateViewerAudioButton();
+          return;
         }
 
+        const token = ++remoteAudioPlayToken;
+        let urlIdx = 0;
+
+        const tryPlayCandidate = () => {
+          if (token !== remoteAudioPlayToken || !state.audio.playing) return;
+          if (urlIdx >= candidateUrls.length) return;
+          const src = candidateUrls[urlIdx++];
+          audioEl.onerror = () => tryPlayCandidate();
+
+          const doSeekAndPlay = () => {
+            if (token !== remoteAudioPlayToken || !state.audio.playing) return;
+            try {
+              if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+                const clamped = Math.min(Math.max(0, targetTime), Math.max(0, audioEl.duration - 0.15));
+                if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.6) {
+                  audioEl.currentTime = clamped;
+                }
+              } else if (targetTime > 0.6 && Math.abs((audioEl.currentTime || 0) - targetTime) > 0.6) {
+                audioEl.currentTime = targetTime;
+              }
+            } catch (_) {}
+            audioEl.play().then(() => {
+              if (token !== remoteAudioPlayToken) return;
+              viewerAudioUnlocked = true;
+              pendingViewerAudioUnlock = false;
+              updateViewerAudioButton();
+            }).catch((err) => {
+              if (token !== remoteAudioPlayToken) return;
+              if (err && err.name === "NotAllowedError") {
+                pendingViewerAudioUnlock = true;
+                updateViewerAudioButton();
+                return;
+              }
+              if (err && err.name === "AbortError") return;
+              tryPlayCandidate();
+            });
+          };
+
+          if (audioEl.src !== src) {
+            audioEl.src = src;
+            audioEl.onloadedmetadata = () => {
+              audioEl.onloadedmetadata = null;
+              if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+                const clamped = Math.min(Math.max(0, targetTime), Math.max(0, audioEl.duration - 0.15));
+                if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.6) {
+                  try { audioEl.currentTime = clamped; } catch (_) {}
+                }
+              }
+            };
+          }
+          doSeekAndPlay();
+        };
+
+        tryPlayCandidate();
         updateMiniAudioUI();
         highlightPlayingAyah();
         updateViewerAudioButton();
@@ -2806,6 +2860,7 @@
           wordAudioEl.play().catch((err) => {
             if (err && err.name === "NotAllowedError") {
               if (fromSync) {
+                lastRemoteWordAudio = { surahNum, ayahNum, wordPos, audioPath, at: Date.now() };
                 pendingViewerAudioUnlock = true;
                 updateViewerAudioButton();
               }
@@ -3620,14 +3675,37 @@
         });
 
         const unlockViewerAudioNow = () => {
-          if (!isViewerLocked() || !pendingViewerAudioUnlock) return;
-          if (lastRemoteAudioPayload && lastRemoteAudioPayload.playing) {
-            viewerAudioMuted = false;
-            audioEl.muted = false;
-            applyRemoteAudioState(lastRemoteAudioPayload, lastRemoteAudioSentAt);
+          if (!viewerAudioUnlocked) {
+            viewerAudioUnlocked = true;
+            try {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (Ctx) {
+                const ctx = new Ctx();
+                if (ctx.state === "suspended") ctx.resume().catch(() => {});
+              }
+            } catch (_) {}
           }
+          if (!isViewerLocked() || !pendingViewerAudioUnlock) return;
+          viewerAudioMuted = false;
+          audioEl.muted = false;
+          wordAudioEl.muted = false;
+          pendingViewerAudioUnlock = false;
+          if (lastRemoteAudioPayload && lastRemoteAudioPayload.playing) {
+            applyRemoteAudioState(lastRemoteAudioPayload, lastRemoteAudioSentAt);
+          } else if (lastRemoteWordAudio && Date.now() - lastRemoteWordAudio.at < 8000) {
+            const w = lastRemoteWordAudio;
+            lastRemoteWordAudio = null;
+            playSingleWordAudio(w.surahNum, w.ayahNum, w.wordPos, w.audioPath, true);
+          }
+          updateViewerAudioButton();
         };
         document.addEventListener("pointerdown", unlockViewerAudioNow, { passive: true });
+        document.addEventListener("touchstart", unlockViewerAudioNow, { passive: true });
+        document.addEventListener("keydown", unlockViewerAudioNow, { passive: true });
+        $("viewerUnlockFloatBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          unlockViewerAudioNow();
+        });
         $("viewerAudioBtn").addEventListener("click", (e) => {
           e.stopPropagation();
           if (pendingViewerAudioUnlock && lastRemoteAudioPayload && lastRemoteAudioPayload.playing) {
