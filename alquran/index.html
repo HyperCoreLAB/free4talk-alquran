@@ -488,6 +488,47 @@
     html.dark .popup-glass .surface-muted {
       background: rgba(255, 255, 255, 0.08) !important;
     }
+    .popup-glass {
+      overscroll-behavior: contain;
+    }
+    @media (max-width: 639px) {
+      .popup-glass {
+        border-radius: 1.15rem !important;
+      }
+      #settingsModal .popup-glass,
+      #audioModal .popup-glass,
+      #tafsirModal .popup-glass,
+      #primaryTransModal .popup-glass,
+      #multiTransModal .popup-glass,
+      #optionPickerModal .popup-glass,
+      #surahModal .popup-glass,
+      #roomModal .popup-glass,
+      #wordModal .popup-glass,
+      #customPlanModal .popup-glass {
+        padding: 0.75rem !important;
+        max-height: 88dvh !important;
+      }
+      #settingsModal h3,
+      #audioModal h3,
+      #tafsirModal h3,
+      #primaryTransModal h3,
+      #multiTransModal h3,
+      #optionPickerModal h3 {
+        font-size: 0.92rem !important;
+      }
+    }
+    .glass-select-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      min-width: 0;
+      text-align: left;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .glass-select-trigger:hover {
+      border-color: var(--primary) !important;
+    }
 
     .glass-panel {
       background-color: var(--surface) !important;
@@ -1009,8 +1050,8 @@
   </div>
 
   <!-- ================= MODAL: AUDIO SETTINGS SHEET ================= -->
-  <div id="audioModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="popup-glass w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xl max-h-[88dvh] overflow-y-auto safe-bottom">
+  <div id="audioModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="popup-glass w-full sm:max-w-md rounded-2xl p-3 sm:p-5 space-y-3.5 shadow-2xl max-h-[88dvh] overflow-y-auto safe-bottom">
       <div class="w-10 h-1 rounded-full bg-gray-300 dark:bg-gray-600 mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Audio &amp; Memorization</h3>
@@ -1067,8 +1108,8 @@
   </div>
 
   <!-- ================= MODAL: TAFSIR VIEWER ================= -->
-  <div id="tafsirModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="popup-glass w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xl max-h-[88dvh] flex flex-col safe-bottom">
+  <div id="tafsirModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="popup-glass w-full sm:max-w-2xl rounded-2xl p-3 sm:p-5 space-y-3 shadow-2xl max-h-[88dvh] flex flex-col safe-bottom">
       <div class="flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
           <h3 id="tafsirModalTitle" class="font-bold text-sm sm:text-base truncate">Tafsir Ibn Kathir</h3>
@@ -1131,8 +1172,8 @@
   </div>
 
   <!-- ================= MODAL: SETTINGS ================= -->
-  <div id="settingsModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="popup-glass w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl max-h-[88dvh] overflow-y-auto safe-bottom">
+  <div id="settingsModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="popup-glass w-full sm:max-w-md rounded-2xl p-3 sm:p-5 space-y-4 shadow-2xl max-h-[88dvh] overflow-y-auto safe-bottom">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Display &amp; Translation Settings</h3>
         <button data-close-modal="settingsModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1319,8 +1360,8 @@
   </div>
 
   <!-- ================= MODAL: PRIMARY TRANSLATION POPUP ================= -->
-  <div id="primaryTransModal" class="hidden fixed inset-0 popup-backdrop-blur z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="popup-glass w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xl max-h-[84dvh] flex flex-col safe-bottom">
+  <div id="primaryTransModal" class="hidden fixed inset-0 popup-backdrop-blur z-[60] flex items-center justify-center p-2 sm:p-4">
+    <div class="popup-glass w-full sm:max-w-md rounded-2xl p-3 sm:p-5 space-y-3 shadow-2xl max-h-[84dvh] flex flex-col safe-bottom">
       <div class="flex items-center justify-between gap-2 shrink-0">
         <div>
           <h3 class="font-bold text-base">Primary Translation</h3>
@@ -1338,8 +1379,8 @@
   </div>
 
   <!-- ================= MODAL: COMPARE TRANSLATIONS POPUP ================= -->
-  <div id="multiTransModal" class="hidden fixed inset-0 popup-backdrop-blur z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="popup-glass w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xl max-h-[84dvh] flex flex-col safe-bottom">
+  <div id="multiTransModal" class="hidden fixed inset-0 popup-backdrop-blur z-[60] flex items-center justify-center p-2 sm:p-4">
+    <div class="popup-glass w-full sm:max-w-md rounded-2xl p-3 sm:p-5 space-y-3 shadow-2xl max-h-[84dvh] flex flex-col safe-bottom">
       <div class="flex items-center justify-between gap-2 shrink-0">
         <div>
           <h3 class="font-bold text-base">Select Translations</h3>
@@ -1356,6 +1397,25 @@
         <button id="resetMultiTransBtn" type="button" class="px-3 py-2 rounded-xl surface-muted hover:bg-primary-soft text-xs font-semibold transition">Reset Default</button>
         <button data-close-modal="multiTransModal" type="button" class="flex-1 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition">Done</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: UNIVERSAL BLUR-GLASS OPTION PICKER ================= -->
+  <div id="optionPickerModal" class="hidden fixed inset-0 popup-backdrop-blur z-[70] flex items-center justify-center p-2.5 sm:p-4">
+    <div class="popup-glass w-full max-w-sm sm:max-w-md rounded-2xl p-3 sm:p-4 space-y-2.5 shadow-2xl max-h-[82dvh] flex flex-col safe-bottom">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="optionPickerTitle" class="font-bold text-sm sm:text-base truncate">Select Option</h3>
+          <p id="optionPickerSubtitle" class="text-[11px] opacity-65 truncate">Tap to select</p>
+        </div>
+        <button data-close-modal="optionPickerModal" type="button" class="p-1.5 rounded-lg surface-muted shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="optionPickerSearchWrap" class="relative shrink-0 hidden">
+        <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
+        <input id="optionPickerSearch" type="text" placeholder="Search options..." class="w-full pl-8 pr-3 py-2 rounded-xl surface-muted border border-[var(--border)] text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/35" />
+      </div>
+      <div id="optionPickerList" class="flex-1 overflow-y-auto rounded-xl surface-muted border border-[var(--border)] p-1.5 space-y-1 text-xs"></div>
+      <button data-close-modal="optionPickerModal" type="button" class="w-full py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold shrink-0 transition">Close</button>
     </div>
   </div>
 
@@ -5644,7 +5704,109 @@ ${v.translation}
         });
 
         // Modal close buttons & backdrop clicks
-        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        // Universal Blur-Glass Popup Picker for all modal <select> elements (phone-friendly)
+        let activeOptionPickerSelect = null;
+        function renderOptionPickerList(filterText = "") {
+          const list = $("optionPickerList");
+          const sel = activeOptionPickerSelect;
+          if (!list || !sel) return;
+          const q = (filterText || "").trim().toLowerCase();
+          const opts = Array.from(sel.options);
+          const filtered = q ? opts.filter((o) => o.textContent.toLowerCase().includes(q)) : opts;
+          if (!filtered.length) {
+            list.innerHTML = `<div class="p-3 text-center opacity-60 text-xs">No matching options</div>`;
+            return;
+          }
+          list.innerHTML = filtered.map((o) => {
+            const active = o.value === sel.value;
+            return `<button type="button" data-picker-val="${escapeHtml(o.value)}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition ${active ? "bg-primary-soft text-primary font-bold ring-1 ring-emerald-500/35" : "hover:bg-black/5 dark:hover:bg-white/10 font-medium"}">
+              <span class="truncate">${escapeHtml(o.textContent)}</span>
+              ${active ? '<i data-lucide="check" class="w-3.5 h-3.5 text-primary shrink-0"></i>' : ''}
+            </button>`;
+          }).join("");
+          scheduleIconRefresh();
+        }
+
+        function openOptionPicker(sel, title) {
+          if (!sel || sel.disabled) return;
+          activeOptionPickerSelect = sel;
+          if ($("optionPickerTitle")) $("optionPickerTitle").textContent = title || "Select Option";
+          if ($("optionPickerSubtitle")) $("optionPickerSubtitle").textContent = `${sel.options.length} option${sel.options.length === 1 ? "" : "s"}`;
+          const searchWrap = $("optionPickerSearchWrap");
+          const searchInput = $("optionPickerSearch");
+          if (searchWrap && searchInput) {
+            searchInput.value = "";
+            searchWrap.classList.toggle("hidden", sel.options.length < 8);
+          }
+          renderOptionPickerList("");
+          openModal("optionPickerModal");
+          if (searchInput && sel.options.length >= 8 && window.innerWidth >= 640) {
+            setTimeout(() => searchInput.focus(), 60);
+          }
+        }
+
+        if ($("optionPickerSearch")) {
+          $("optionPickerSearch").addEventListener("input", (e) => renderOptionPickerList(e.target.value));
+        }
+        if ($("optionPickerList")) {
+          $("optionPickerList").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-picker-val]");
+            if (!btn || !activeOptionPickerSelect) return;
+            const sel = activeOptionPickerSelect;
+            sel.value = btn.dataset.pickerVal;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+            if (sel._syncGlassTrigger) sel._syncGlassTrigger();
+            closeModal("optionPickerModal");
+          });
+        }
+
+        function enhanceSelectWithGlassPopup(selectId, title, fullWidth = false) {
+          const sel = $(selectId);
+          if (!sel || sel.dataset.glassEnhanced === "1") return;
+          sel.dataset.glassEnhanced = "1";
+          sel.classList.add("hidden");
+          const trigger = document.createElement("button");
+          trigger.type = "button";
+          trigger.id = `${selectId}GlassBtn`;
+          trigger.className = fullWidth
+            ? "glass-select-trigger w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]"
+            : "glass-select-trigger surface-muted rounded-xl px-2.5 py-1.5 text-xs font-semibold border border-[var(--border)] max-w-[165px] sm:max-w-[195px]";
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "truncate";
+          const iconEl = document.createElement("i");
+          iconEl.setAttribute("data-lucide", "chevron-right");
+          iconEl.className = "w-3.5 h-3.5 opacity-60 shrink-0";
+          trigger.appendChild(labelSpan);
+          trigger.appendChild(iconEl);
+
+          const syncLabel = () => {
+            const opt = sel.options[sel.selectedIndex] || sel.options[0];
+            labelSpan.textContent = opt ? opt.textContent : "Select...";
+          };
+          sel._syncGlassTrigger = syncLabel;
+          syncLabel();
+
+          trigger.addEventListener("click", () => openOptionPicker(sel, title));
+          sel.addEventListener("change", syncLabel);
+          new MutationObserver(syncLabel).observe(sel, { childList: true, subtree: true, attributes: true });
+          sel.parentNode.insertBefore(trigger, sel.nextSibling);
+        }
+
+        [
+          ["wbwLanguageSelect", "Word by Word Language", true],
+          ["arabicFontSelect", "Arabic Font", true],
+          ["tafsirSourceSelect", "Tafsir Source", false],
+          ["audioReciterSelect", "Reciter", false],
+          ["audioStartSelect", "Start Ayah", false],
+          ["audioEndSelect", "End Ayah", false],
+          ["audioRepeatRangeSelect", "Repeat Range", false],
+          ["audioRepeatAyahSelect", "Repeat Each Ayah", false],
+          ["audioSpeedSelect", "Playback Speed", false],
+          ["customPlanStartSurah", "Starting Surah", true]
+        ].forEach(([id, title, fw]) => enhanceSelectWithGlassPopup(id, title, fw));
+        scheduleIconRefresh();
+
+                document.querySelectorAll("[data-close-modal]").forEach((btn) => {
           btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
         });
         ["audioModal", "tafsirModal", "wordModal", "settingsModal", "surahModal", "roomModal", "customPlanModal"].forEach((id) => {
