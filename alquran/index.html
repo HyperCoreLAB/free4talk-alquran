@@ -211,6 +211,34 @@
     .audio-unlock-pulse {
       animation: unlockGlow 1.5s infinite;
     }
+    /* Reclaim bottom nav space for view-only participants on mobile */
+    body.viewer-locked #mobileBottomNav {
+      display: none !important;
+    }
+    /* Ultra-compact chrome when embedded inside short Free4Talk mobile iframes */
+    @media (max-height: 520px) {
+      #appHeader {
+        height: 40px !important;
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+      }
+      #viewerLiveBar {
+        padding-top: 3px !important;
+        padding-bottom: 3px !important;
+        font-size: 10px !important;
+      }
+      #miniAudioBar {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+      }
+      #mobileBottomNav {
+        min-height: 42px !important;
+      }
+      #view-reader {
+        padding-top: 6px !important;
+        padding-bottom: 16px !important;
+      }
+    }
     /* Hide sidebar mode (tablet/desktop distraction-free reading) */
     body.sidebar-hidden #desktopSidebar,
     body.sidebar-hidden #desktopSurahPane {
@@ -334,6 +362,17 @@
 
         <!-- Header Right Actions -->
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <!-- Zoom Controls (works for both Host & Viewers) -->
+          <div class="flex items-center rounded-full bg-white/15 p-0.5 text-[11px] font-bold shrink-0" title="Zoom In / Out">
+            <button id="zoomOutBtn" type="button" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition" aria-label="Zoom out" title="Zoom Out">
+              <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="zoomResetBtn" type="button" class="px-1 sm:px-1.5 h-6 sm:h-7 rounded-full hover:bg-white/20 text-[10px] sm:text-[11px] font-bold transition" title="Reset Zoom to 100%">100%</button>
+            <button id="zoomInBtn" type="button" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition" aria-label="Zoom in" title="Zoom In">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
           <!-- Free4Talk Live Room Pill -->
           <button id="roomSyncPill" type="button" class="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold transition" title="Free4Talk Group Study Sync">
             <span id="roomDot" class="w-2 h-2 rounded-full bg-lime-300 animate-pulse-soft shrink-0"></span>
@@ -858,6 +897,14 @@
             <span id="arabicFontSizeVal">28px</span>
           </label>
           <input id="arabicFontSizeRange" type="range" min="22" max="42" value="28" class="w-full accent-emerald-600" />
+        </div>
+
+        <div>
+          <label for="zoomRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
+            <span>Page Zoom</span>
+            <span id="zoomVal">100%</span>
+          </label>
+          <input id="zoomRange" type="range" min="50" max="150" step="5" value="100" class="w-full accent-emerald-600" />
         </div>
 
         <label class="flex items-center justify-between py-1 cursor-pointer">
@@ -1713,6 +1760,7 @@
         settings: Object.assign({
           translationId: "131",
           arabicSize: 28,
+          zoomLevel: window.innerHeight <= 480 ? 80 : 100,
           showWbw: true,
           showTranslit: false,
           tajweed: true,
@@ -2416,6 +2464,13 @@
       function applyThemeAndFonts() {
         document.documentElement.classList.toggle("dark", Boolean(state.settings.darkMode));
         document.documentElement.style.setProperty("--arabic-size", `${state.settings.arabicSize}px`);
+        const z = Math.max(50, Math.min(150, Number(state.settings.zoomLevel) || 100));
+        state.settings.zoomLevel = z;
+        const vp = $("mainViewport");
+        if (vp) vp.style.zoom = String(z / 100);
+        if ($("zoomResetBtn")) $("zoomResetBtn").textContent = `${z}%`;
+        if ($("zoomVal")) $("zoomVal").textContent = `${z}%`;
+        if ($("zoomRange")) $("zoomRange").value = String(z);
         $("arabicFontSizeVal").textContent = `${state.settings.arabicSize}px`;
         $("arabicFontSizeRange").value = state.settings.arabicSize;
         $("translationSelect").value = state.settings.translationId;
@@ -4011,6 +4066,15 @@
           applyThemeAndFonts();
           saveState();
         });
+        const setZoomLevel = (nextZoom) => {
+          state.settings.zoomLevel = Math.max(50, Math.min(150, Math.round(nextZoom)));
+          applyThemeAndFonts();
+          saveState();
+        };
+        $("zoomOutBtn").addEventListener("click", () => setZoomLevel((Number(state.settings.zoomLevel) || 100) - 10));
+        $("zoomInBtn").addEventListener("click", () => setZoomLevel((Number(state.settings.zoomLevel) || 100) + 10));
+        $("zoomResetBtn").addEventListener("click", () => setZoomLevel(100));
+        $("zoomRange").addEventListener("input", (e) => setZoomLevel(Number(e.target.value)));
         $("toggleWbw").addEventListener("change", (e) => {
           if (!guardHostControl()) {
             e.target.checked = state.settings.showWbw;
