@@ -7,6 +7,12 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.islamic.network" crossorigin />
+  <link rel="preconnect" href="https://audio.qurancdn.com" crossorigin />
+  <link rel="preconnect" href="https://verses.quran.com" crossorigin />
+  <link rel="preconnect" href="https://api.qurancdn.com" crossorigin />
+  <link rel="dns-prefetch" href="https://everyayah.com" />
+  <link rel="dns-prefetch" href="https://api.alquran.cloud" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -1011,8 +1017,8 @@
   <!-- Toast Notification -->
   <div id="toastEl" class="hidden fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-semibold shadow-lg transition max-w-[90vw] truncate"></div>
 
-  <audio id="quranAudioEl" preload="none"></audio>
-  <audio id="wordAudioEl" preload="none"></audio>
+  <audio id="quranAudioEl" preload="auto"></audio>
+  <audio id="wordAudioEl" preload="auto"></audio>
 
   <script>
     (() => {
@@ -1622,14 +1628,42 @@
       }
 
       const RECITERS = [
-        { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary", islamic: "ar.husary", bitrate: 128 },
-        { id: "Alafasy_128kbps", name: "Mishary Rashid Alafasy", islamic: "ar.alafasy", bitrate: 128 },
-        { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)", islamic: "ar.abdulbasitmurattal", bitrate: 192 },
-        { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi", islamic: "ar.minshawi", bitrate: 128 },
-        { id: "Abdurrahmaan_As-Sudais_192kbps", name: "Abdur-Rahman As-Sudais", islamic: "ar.abdurrahmaansudais", bitrate: 192 },
+        { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary", islamic: "ar.husary", bitrate: 128, qcom: "Husary/mp3" },
+        { id: "Alafasy_128kbps", name: "Mishary Rashid Alafasy", islamic: "ar.alafasy", bitrate: 128, qcom: "Alafasy/mp3" },
+        { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)", islamic: "ar.abdulbasitmurattal", bitrate: 192, qcom: "AbdulBaset/Murattal/mp3" },
+        { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi", islamic: "ar.minshawi", bitrate: 128, qcom: "Minshawi/Murattal/mp3" },
+        { id: "Abdurrahmaan_As-Sudais_192kbps", name: "Abdur-Rahman As-Sudais", islamic: "ar.abdurrahmaansudais", bitrate: 192, qcom: "Sudais/mp3" },
         { id: "MaherAlMuaiqly128kbps", name: "Maher Al-Muaiqly", islamic: "ar.mahermuaiqly", bitrate: 128 },
         { id: "Yasser_Ad-Dussary_128kbps", name: "Yasser Al-Dosari", islamic: "ar.alafasy", bitrate: 128 }
       ];
+
+      // Low-latency in-memory audio preloader (keeps upcoming Ayahs & hovered words warm in browser cache)
+      const audioPreloadMap = new Map();
+      function warmAudioUrl(url) {
+        if (!url || audioPreloadMap.has(url)) return;
+        if (audioPreloadMap.size > 48) {
+          const oldest = audioPreloadMap.keys().next().value;
+          audioPreloadMap.delete(oldest);
+        }
+        try {
+          const a = new Audio();
+          a.preload = "auto";
+          a.src = url;
+          audioPreloadMap.set(url, a);
+        } catch (_) {}
+      }
+
+      function preloadUpcomingAyahs(surahNum, startAyah, reciterId, count = 3) {
+        const s = getSurah(surahNum);
+        if (!s) return;
+        const maxA = s[4];
+        for (let i = 0; i < count; i++) {
+          const aNum = startAyah + i;
+          if (aNum >= 1 && aNum <= maxA) {
+            warmAudioUrl(getAyahAudioUrl(surahNum, aNum, reciterId || state.audio.reciter));
+          }
+        }
+      }
 
       const DEFAULT_PLANS = [
         { id: "plan-month", category: "Read Complete Quran", title: "Quran in a Month", days: 30, startSurah: 1, desc: "Read 1 Juz per day to complete all 30 Juz in 30 days." },
@@ -2154,7 +2188,10 @@
         }
 
         const candidateUrls = getAyahAudioUrls(targetSurah, targetAyah, targetReciter);
-        const elapsedSec = Math.max(0, (Date.now() - lastRemoteAudioSentAt) / 1000) * targetSpeed;
+        // Immediately preload next 2 Ayahs on every viewer so transitions are near-instant
+        preloadUpcomingAyahs(targetSurah, targetAyah + 1, targetReciter, 2);
+        const playAtMs = Number(audioPayload.playAt) || lastRemoteAudioSentAt;
+        const elapsedSec = Math.max(0, (Date.now() - playAtMs) / 1000) * targetSpeed;
         const targetTime = Math.max(0, (Number(audioPayload.currentTime) || 0) + elapsedSec);
 
         state.audio.playing = true;
@@ -2168,7 +2205,7 @@
           try {
             if (isFinite(audioEl.duration) && audioEl.duration > 0) {
               const clamped = Math.min(Math.max(0, targetTime), Math.max(0, audioEl.duration - 0.15));
-              if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.9) {
+              if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.28) {
                 audioEl.currentTime = clamped;
               }
             }
@@ -2194,7 +2231,7 @@
             try {
               if (isFinite(audioEl.duration) && audioEl.duration > 0) {
                 const clamped = Math.min(Math.max(0, targetTime), Math.max(0, audioEl.duration - 0.15));
-                if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.6) {
+                if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.25) {
                   audioEl.currentTime = clamped;
                 }
               } else if (targetTime > 0.6 && Math.abs((audioEl.currentTime || 0) - targetTime) > 0.6) {
@@ -2224,7 +2261,7 @@
               audioEl.onloadedmetadata = null;
               if (isFinite(audioEl.duration) && audioEl.duration > 0) {
                 const clamped = Math.min(Math.max(0, targetTime), Math.max(0, audioEl.duration - 0.15));
-                if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.6) {
+                if (Math.abs((audioEl.currentTime || 0) - clamped) > 0.25) {
                   try { audioEl.currentTime = clamped; } catch (_) {}
                 }
               }
@@ -2841,6 +2878,7 @@
         state.audio.startAyah = targetAyah;
         state.audio.endAyah = s[4];
         state.audio.currentAyah = targetAyah;
+        preloadUpcomingAyahs(surahNum, targetAyah, state.audio.reciter, 3);
         updateMiniAudioUI();
         renderDesktopSurahSidebar();
 
@@ -3133,6 +3171,9 @@
         if (rec.islamic) {
           urls.push(`https://cdn.islamic.network/quran/audio/${rec.bitrate || 128}/${rec.islamic}/${globalNum}.mp3`);
         }
+        if (rec.qcom) {
+          urls.push(`https://verses.quran.com/${rec.qcom}/${pad3(surahNum)}${pad3(ayahNum)}.mp3`);
+        }
         urls.push(`https://everyayah.com/data/${rec.id}/${pad3(surahNum)}${pad3(ayahNum)}.mp3`);
         urls.push(`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${globalNum}.mp3`);
         return Array.from(new Set(urls));
@@ -3269,10 +3310,25 @@
         audioEl.muted = false;
         audioEl.playbackRate = Number(state.audio.speed) || 1;
 
-        if (state.audio.currentAyah < s[4]) {
-          const pre = new Audio();
-          pre.preload = "auto";
-          pre.src = getAyahAudioUrl(state.currentSurah, state.audio.currentAyah + 1, state.audio.reciter);
+        preloadUpcomingAyahs(state.currentSurah, state.audio.currentAyah + 1, state.audio.reciter, 3);
+        const hasOtherUsers = Free4Talk.sdk.isEmbedded && Free4Talk.sdk.ready && Free4Talk.sdk.participants.length > 1;
+        const scheduledPlayAt = hasOtherUsers ? Date.now() + 90 : Date.now();
+        if (hasOtherUsers) {
+          Free4Talk.broadcastTcp({
+            type: "AUDIO_SYNC",
+            sentAt: Date.now(),
+            audio: {
+              playing: true,
+              surah: state.currentSurah,
+              ayah: state.audio.currentAyah,
+              reciter: state.audio.reciter,
+              speed: state.audio.speed,
+              startAyah: state.audio.startAyah,
+              endAyah: state.audio.endAyah,
+              currentTime: 0,
+              playAt: scheduledPlayAt
+            }
+          });
         }
 
         let urlIdx = 0;
@@ -3448,7 +3504,7 @@
             }
           });
         }
-      }, 4000);
+      }, 2500);
 
       function populateAudioModal() {
         const s = getSurah(state.currentSurah);
@@ -3850,6 +3906,22 @@
           if (state.currentSurah < 114) openSurahReader(state.currentSurah + 1, 1);
         });
         $("retryFetchBtn").addEventListener("click", () => openSurahReader(state.currentSurah, state.currentAyah));
+
+        // Instant word audio warm-up on hover/touch so single-word pronunciation has near-zero latency
+        $("view-reader").addEventListener("pointerenter", (e) => {
+          const wb = e.target && e.target.closest ? e.target.closest(".wbw-word-btn") : null;
+          if (!wb) return;
+          const sNum = Number(wb.dataset.wordSurah);
+          const aNum = Number(wb.dataset.wordAyah);
+          const idx = Number(wb.dataset.wordIdx);
+          const verses = state.versesCache[`${sNum}_${state.settings.translationId}`] || BUILTIN_VERSES[sNum] || [];
+          const v = verses.find((item) => item.verse_number === aNum);
+          if (v && v.words && v.words[idx]) {
+            const w = v.words[idx];
+            const wordPos = Number(w.pos) || (idx + 1);
+            warmAudioUrl(getWordAudioUrls(sNum, aNum, wordPos, w.audio || "")[0]);
+          }
+        }, true);
 
         // Delegated clicks inside Reader
         $("view-reader").addEventListener("click", (e) => {
