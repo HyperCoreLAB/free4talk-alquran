@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Al Quran (Tafsir &amp; by Word) — Free4Talk</title>
-  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="icon" type="image/png" href="user_uploaded_files/ttl=63d/user_uploaded/image_a0920b.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.islamic.network" crossorigin />
@@ -248,24 +248,34 @@
     body.viewer-locked #mobileBottomNav {
       display: none !important;
     }
+    /* Compact header & audio bar dimensions + progressive scroll shrink/hide */
+    :root {
+      --header-h: 40px;
+      --audio-h: 40px;
+      --mobile-nav-h: 48px;
+      --chrome-p: 0;
+    }
+    @media (min-width: 640px) {
+      :root {
+        --header-h: 44px;
+        --audio-h: 42px;
+      }
+    }
     /* Ultra-compact chrome when embedded inside short Free4Talk mobile iframes */
     @media (max-height: 520px) {
+      :root {
+        --header-h: 36px;
+        --audio-h: 36px;
+        --mobile-nav-h: 42px;
+      }
       #appHeader {
-        height: 40px !important;
         padding-left: 8px !important;
         padding-right: 8px !important;
       }
       #viewerLiveBar {
-        padding-top: 3px !important;
-        padding-bottom: 3px !important;
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
         font-size: 10px !important;
-      }
-      #miniAudioBar {
-        padding-top: 4px !important;
-        padding-bottom: 4px !important;
-      }
-      #mobileBottomNav {
-        min-height: 42px !important;
       }
       #view-reader {
         padding-top: 6px !important;
@@ -277,25 +287,58 @@
     body.sidebar-hidden #desktopSurahPane {
       display: none !important;
     }
-    /* Smooth auto-hide header & footer on scroll */
+    /* Progressive smooth shrink & fade-out on scroll down */
     #appHeader {
-      max-height: 64px;
-      transition: max-height 220ms ease, height 220ms ease, opacity 180ms ease, padding 220ms ease;
+      height: calc((1 - var(--chrome-p, 0)) * var(--header-h));
+      min-height: 0;
+      margin-bottom: calc(var(--chrome-p, 0) * -6px);
+      transform-origin: top center;
+      transform: translateY(calc(var(--chrome-p, 0) * -12px)) scale(calc(1 - var(--chrome-p, 0) * 0.18));
+      opacity: calc(1 - var(--chrome-p, 0));
+      will-change: transform, opacity, height;
+      transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 320ms ease,
+                  margin 360ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #miniAudioBar,
+    #miniAudioBar {
+      height: calc((1 - var(--chrome-p, 0)) * var(--audio-h));
+      min-height: 0;
+      margin-top: calc(var(--chrome-p, 0) * -6px);
+      transform-origin: bottom center;
+      transform: translateY(calc(var(--chrome-p, 0) * 12px)) scale(calc(1 - var(--chrome-p, 0) * 0.18));
+      opacity: calc(1 - var(--chrome-p, 0));
+      overflow: hidden;
+      will-change: transform, opacity, height;
+      transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 320ms ease,
+                  margin 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
     #mobileBottomNav {
-      max-height: 80px;
-      transition: max-height 220ms ease, min-height 220ms ease, opacity 180ms ease, padding 220ms ease;
+      height: calc((1 - var(--chrome-p, 0)) * var(--mobile-nav-h));
+      min-height: 0;
+      margin-top: calc(var(--chrome-p, 0) * -6px);
+      transform-origin: bottom center;
+      transform: translateY(calc(var(--chrome-p, 0) * 12px)) scale(calc(1 - var(--chrome-p, 0) * 0.16));
+      opacity: calc(1 - var(--chrome-p, 0));
+      overflow: hidden;
+      will-change: transform, opacity, height;
+      transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 320ms ease,
+                  margin 360ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    body.chrome-hidden #appHeader,
+    body.chrome-shrinking #appHeader {
+      overflow: hidden;
+    }
     body.chrome-hidden #appHeader,
     body.chrome-hidden #miniAudioBar,
     body.chrome-hidden #mobileBottomNav {
-      max-height: 0 !important;
       height: 0 !important;
       min-height: 0 !important;
-      margin-top: 0 !important;
-      margin-bottom: 0 !important;
+      margin-top: -6px !important;
+      margin-bottom: -6px !important;
       padding-top: 0 !important;
       padding-bottom: 0 !important;
       opacity: 0 !important;
@@ -372,16 +415,16 @@
 
     <!-- 3. Main Content Column -->
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden gap-1.5 sm:gap-2">
-      <!-- Top Emerald App Header (compact 48px on phone, 56px on desktop) -->
-      <header id="appHeader" class="glass-emerald rounded-2xl text-white px-2.5 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-2 shrink-0 z-20">
-        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <!-- Compact Top Emerald App Header (40px phone, 44px desktop; shrinks on scroll) -->
+      <header id="appHeader" class="glass-emerald rounded-xl text-white px-2 sm:px-3 flex items-center justify-between gap-1.5 shrink-0 z-20">
+        <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
           <!-- Click-to-Slide-Down Deep Green App Icon Menu -->
           <div class="relative shrink-0">
-            <button id="sidebarLogoBtn" type="button" title="Menu: Home, Planner, Topics, Library, Stats, Rooms" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-1 p-0.5 pr-1.5 rounded-xl bg-black/20 hover:bg-black/30 ring-1 ring-white/25 transition">
-              <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+            <button id="sidebarLogoBtn" type="button" title="Menu: Home, Planner, Topics, Library, Stats, Rooms" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-1 p-0.5 pr-1 rounded-lg bg-black/20 hover:bg-black/30 ring-1 ring-white/25 transition">
+              <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-md overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
                 <img src="./icon.png" alt="Al Quran" class="w-full h-full object-cover" />
               </span>
-              <i id="appMenuChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/90 transition-transform duration-200"></i>
+              <i id="appMenuChevron" data-lucide="chevron-down" class="w-3 h-3 text-white/90 transition-transform duration-200"></i>
             </button>
 
             <!-- Slide-Down Navigation Menu -->
@@ -421,71 +464,71 @@
             </div>
           </div>
 
-          <button id="toggleSidebarBtn" type="button" class="hidden lg:flex w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/15 items-center justify-center shrink-0 transition" title="Hide / Show Surah Sidebar" aria-label="Hide or show Surah sidebar">
-            <i id="toggleSidebarIcon" data-lucide="panel-left-close" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <button id="toggleSidebarBtn" type="button" class="hidden lg:flex w-7 h-7 rounded-full hover:bg-white/15 items-center justify-center shrink-0 transition" title="Hide / Show Surah Sidebar" aria-label="Hide or show Surah sidebar">
+            <i id="toggleSidebarIcon" data-lucide="panel-left-close" class="w-4 h-4"></i>
           </button>
-          <button id="headerBackBtn" type="button" class="hidden lg:hidden w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center shrink-0 transition" aria-label="Back to Surah list">
-            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          <button id="headerBackBtn" type="button" class="hidden lg:hidden w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center shrink-0 transition" aria-label="Back to Surah list">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
 
-          <div id="headerTitleWrap" class="flex items-center gap-2 min-w-0">
+          <div id="headerTitleWrap" class="flex items-center gap-1.5 min-w-0">
             <div class="min-w-0">
-              <h1 id="headerTitle" class="font-bold text-xs sm:text-base truncate leading-tight">Al Quran (Tafsir &amp; by Word)</h1>
-              <p id="headerSubtitle" class="text-[10px] sm:text-[11px] text-white/80 truncate leading-tight">Word-by-Word • Tafsir • Mushaf</p>
+              <h1 id="headerTitle" class="font-bold text-xs sm:text-sm truncate leading-tight">Al Quran (Tafsir &amp; by Word)</h1>
+              <p id="headerSubtitle" class="text-[9px] sm:text-[10px] text-white/80 truncate leading-tight">Word-by-Word • Tafsir • Mushaf</p>
             </div>
           </div>
 
           <!-- Surah Quick Switcher (shown in reader mode) -->
-          <button id="surahSwitcherBtn" type="button" class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm max-w-[165px] sm:max-w-[260px] transition">
+          <button id="surahSwitcherBtn" type="button" class="hidden items-center gap-1 px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] sm:text-xs max-w-[155px] sm:max-w-[240px] transition">
             <span id="surahSwitcherLabel" class="truncate">1. Al-Fatihah</span>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0"></i>
+            <i data-lucide="chevron-down" class="w-3 h-3 shrink-0"></i>
           </button>
         </div>
 
         <!-- Header Right Actions -->
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 shrink-0">
           <!-- Viewer Live Controls (inline inside header for non-host viewers) -->
-          <div id="viewerLiveBar" class="hidden items-center gap-1 bg-black/20 px-1.5 py-0.5 rounded-full text-[11px] shrink-0">
-            <span class="hidden xl:inline-flex items-center gap-1.5 pl-1 pr-1.5 text-emerald-100 font-semibold max-w-[200px] truncate" title="Following Host in real time">
-              <span class="w-2 h-2 rounded-full bg-lime-300 animate-pulse shrink-0"></span>
+          <div id="viewerLiveBar" class="hidden items-center gap-1 bg-black/20 px-1.5 py-0.5 rounded-full text-[10px] shrink-0">
+            <span class="hidden xl:inline-flex items-center gap-1 pl-1 pr-1 text-emerald-100 font-semibold max-w-[180px] truncate" title="Following Host in real time">
+              <span class="w-1.5 h-1.5 rounded-full bg-lime-300 animate-pulse shrink-0"></span>
               <span id="viewerLiveStatusText" class="truncate">View Only • Live</span>
             </span>
-            <button id="viewerAudioBtn" type="button" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] flex items-center gap-1 transition" title="Toggle Live Host Audio">
-              <i id="viewerAudioIcon" data-lucide="volume-2" class="w-3.5 h-3.5 shrink-0"></i>
+            <button id="viewerAudioBtn" type="button" class="px-1.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[10px] flex items-center gap-1 transition" title="Toggle Live Host Audio">
+              <i id="viewerAudioIcon" data-lucide="volume-2" class="w-3 h-3 shrink-0"></i>
               <span id="viewerAudioLabel" class="hidden sm:inline">Audio Ready</span>
             </button>
-            <button id="viewerResyncBtn" type="button" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] flex items-center gap-1 transition" title="Re-sync with Host">
+            <button id="viewerResyncBtn" type="button" class="px-1.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[10px] flex items-center gap-1 transition" title="Re-sync with Host">
               <i data-lucide="refresh-cw" class="w-3 h-3 shrink-0"></i>
               <span class="hidden sm:inline">Sync</span>
             </button>
           </div>
 
           <!-- Zoom Controls (works for both Host & Viewers) -->
-          <div class="flex items-center rounded-full bg-white/15 p-0.5 text-[11px] font-bold shrink-0" title="Zoom In / Out">
-            <button id="zoomOutBtn" type="button" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition" aria-label="Zoom out" title="Zoom Out">
-              <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+          <div class="flex items-center rounded-full bg-white/15 p-0.5 text-[10px] font-bold shrink-0" title="Zoom In / Out">
+            <button id="zoomOutBtn" type="button" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full hover:bg-white/20 flex items-center justify-center transition" aria-label="Zoom out" title="Zoom Out">
+              <i data-lucide="zoom-out" class="w-3 h-3"></i>
             </button>
-            <button id="zoomResetBtn" type="button" class="px-1 sm:px-1.5 h-6 sm:h-7 rounded-full hover:bg-white/20 text-[10px] sm:text-[11px] font-bold transition" title="Reset Zoom to 100%">100%</button>
-            <button id="zoomInBtn" type="button" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition" aria-label="Zoom in" title="Zoom In">
-              <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+            <button id="zoomResetBtn" type="button" class="px-1 h-5 sm:h-6 rounded-full hover:bg-white/20 text-[10px] font-bold transition" title="Reset Zoom to 100%">100%</button>
+            <button id="zoomInBtn" type="button" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full hover:bg-white/20 flex items-center justify-center transition" aria-label="Zoom in" title="Zoom In">
+              <i data-lucide="zoom-in" class="w-3 h-3"></i>
             </button>
           </div>
 
           <!-- Free4Talk Live Room Pill -->
-          <button id="roomSyncPill" type="button" class="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold transition" title="Free4Talk Group Study Sync">
-            <span id="roomDot" class="w-2 h-2 rounded-full bg-lime-300 animate-pulse-soft shrink-0"></span>
+          <button id="roomSyncPill" type="button" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] sm:text-[11px] font-semibold transition" title="Free4Talk Group Study Sync">
+            <span id="roomDot" class="w-1.5 h-1.5 rounded-full bg-lime-300 animate-pulse-soft shrink-0"></span>
             <span id="roomPillText" class="hidden sm:inline">Room Sync</span>
-            <span id="roomCountBadge" class="bg-black/20 px-1.5 py-0.5 rounded-full text-[10px]">1</span>
+            <span id="roomCountBadge" class="bg-black/20 px-1.5 py-0.5 rounded-full text-[9px]">1</span>
           </button>
 
           <!-- Mushaf Mode Toggle (Reader only) -->
-          <button id="mushafToggleBtn" type="button" class="hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/15 flex items-center justify-center transition" title="Toggle Mushaf Mode">
-            <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <button id="mushafToggleBtn" type="button" class="hidden w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center transition" title="Toggle Mushaf Mode">
+            <i data-lucide="book-open" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           </button>
 
           <!-- Settings Button -->
-          <button id="openSettingsBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/15 flex items-center justify-center transition" title="Reading Settings">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <button id="openSettingsBtn" type="button" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center transition" title="Reading Settings">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           </button>
         </div>
       </header>
@@ -770,30 +813,30 @@
         </section>
       </main>
 
-      <!-- Compact Mini Audio Bar (always sits cleanly above mobile bottom nav) -->
-      <div id="miniAudioBar" class="hidden glass-emerald rounded-2xl text-white px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 shrink-0 z-20">
+      <!-- Compact Mini Audio Bar (slim 40-42px, shrinks & hides smoothly on scroll down) -->
+      <div id="miniAudioBar" class="hidden glass-emerald rounded-xl text-white px-2.5 sm:px-3.5 flex items-center justify-between gap-2 shrink-0 z-20">
         <div class="flex items-center gap-2 min-w-0">
-          <button id="miniPlayPauseBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-emerald-800 flex items-center justify-center shrink-0 shadow">
-            <i id="miniPlayIcon" data-lucide="play" class="w-4 h-4"></i>
+          <button id="miniPlayPauseBtn" type="button" class="w-7 h-7 rounded-full bg-white text-emerald-800 flex items-center justify-center shrink-0 shadow-sm">
+            <i id="miniPlayIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
           </button>
-          <div class="min-w-0">
-            <div id="miniAudioTitle" class="text-xs sm:text-sm font-bold truncate">Al-Fatihah 1:1</div>
-            <div id="miniAudioReciter" class="text-[10px] sm:text-[11px] text-white/80 truncate">Mahmoud Khalil Al-Husary</div>
+          <div class="min-w-0 leading-tight">
+            <div id="miniAudioTitle" class="text-[11px] sm:text-xs font-bold truncate leading-tight">Al-Fatihah 1:1</div>
+            <div id="miniAudioReciter" class="text-[9px] sm:text-[10px] text-white/80 truncate leading-tight">Mahmoud Khalil Al-Husary</div>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button id="miniPrevBtn" type="button" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center" aria-label="Previous Ayah">
-            <i data-lucide="skip-back" class="w-4 h-4"></i>
+          <button id="miniPrevBtn" type="button" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center transition" aria-label="Previous Ayah">
+            <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
           </button>
-          <button id="miniNextBtn" type="button" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center" aria-label="Next Ayah">
-            <i data-lucide="skip-forward" class="w-4 h-4"></i>
+          <button id="miniNextBtn" type="button" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center transition" aria-label="Next Ayah">
+            <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
           </button>
-          <button id="autoscrollBtn" type="button" class="px-2 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold flex items-center gap-1" title="Toggle hands-free Autoscroll">
-            <i data-lucide="chevrons-down" class="w-3.5 h-3.5"></i>
+          <button id="autoscrollBtn" type="button" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 transition" title="Toggle hands-free Autoscroll">
+            <i data-lucide="chevrons-down" class="w-3 h-3"></i>
             <span id="autoscrollBtnLabel" class="hidden sm:inline">Scroll</span>
           </button>
-          <button id="openAudioSheetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold flex items-center gap-1">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <button id="openAudioSheetBtn" type="button" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 transition">
+            <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
             <span class="hidden sm:inline">Audio</span>
           </button>
         </div>
@@ -976,13 +1019,17 @@
           </label>
         </div>
 
-        <!-- Primary Translation (Default: Sahih International, matching quran.gtaf.org) -->
+        <!-- Primary Translation (Popup Picker — Default: Sahih International) -->
         <div>
-          <label for="translationSelect" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
+          <div class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
             <span>Primary Translation</span>
             <span id="translationCountBadge" class="text-[10px] font-bold text-primary">All Languages</span>
-          </label>
-          <select id="translationSelect" class="w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]">
+          </div>
+          <button id="openPrimaryTransModalBtn" type="button" class="w-full surface-muted hover:bg-primary-soft/60 border border-[var(--border)] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-left transition">
+            <span id="primaryTransLabel" class="text-xs font-semibold truncate">English — Sahih International</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+          </button>
+          <select id="translationSelect" class="hidden" aria-hidden="true">
             <option value="20">English — Sahih International</option>
             <option value="131">English — Dr. Mustafa Khattab (The Clear Quran)</option>
             <option value="85">English — Abdul Haleem</option>
@@ -1118,6 +1165,25 @@
       </div>
 
       <button data-close-modal="settingsModal" type="button" class="w-full py-2.5 rounded-xl bg-primary text-white font-semibold text-sm">Done</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PRIMARY TRANSLATION POPUP ================= -->
+  <div id="primaryTransModal" class="hidden fixed inset-0 bg-black/55 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="surface-card w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xl max-h-[84dvh] flex flex-col safe-bottom">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="font-bold text-base">Primary Translation</h3>
+          <p id="primaryTransModalSubtitle" class="text-[11px] opacity-65">Select your main Quran translation</p>
+        </div>
+        <button data-close-modal="primaryTransModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="relative shrink-0">
+        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
+        <input id="primaryTransSearch" type="text" placeholder="Search language or translator..." class="w-full pl-9 pr-3 py-2 rounded-xl surface-muted text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+      </div>
+      <div id="primaryTransList" class="flex-1 overflow-y-auto rounded-xl surface-muted border border-[var(--border)] p-2 space-y-1 text-xs"></div>
+      <button data-close-modal="primaryTransModal" type="button" class="w-full py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition shrink-0">Done</button>
     </div>
   </div>
 
@@ -1826,7 +1892,59 @@
           $("translationCountBadge").textContent = `${sortedLangs.length} Languages • ${list.length} Editions`;
         }
         window.__allTranslationsList = list;
+        updatePrimaryTransLabel();
         renderMultiTransChecklist();
+      }
+
+      function updatePrimaryTransLabel() {
+        const lbl = $("primaryTransLabel");
+        if (!lbl) return;
+        const curId = String(state.settings.translationId || "20");
+        const meta = translationMetaById[curId];
+        if (meta) {
+          const langCap = (meta.lang || "english").charAt(0).toUpperCase() + (meta.lang || "english").slice(1);
+          lbl.textContent = `${langCap} — ${meta.name}`;
+          return;
+        }
+        const sel = $("translationSelect");
+        if (sel) {
+          const opt = Array.from(sel.options).find((o) => String(o.value) === curId);
+          if (opt) { lbl.textContent = opt.textContent; return; }
+        }
+        lbl.textContent = "English — Sahih International";
+      }
+
+      function renderPrimaryTransModal() {
+        const box = $("primaryTransList");
+        updatePrimaryTransLabel();
+        if (!box) return;
+        const q = ($("primaryTransSearch") ? $("primaryTransSearch").value : "").trim().toLowerCase();
+        const curId = String(state.settings.translationId || "20");
+        const source = Array.isArray(window.__allTranslationsList) && window.__allTranslationsList.length
+          ? window.__allTranslationsList
+          : Array.from(($("translationSelect") ? $("translationSelect").options : [])).map((o) => {
+              const parts = o.textContent.split("—");
+              return { id: String(o.value), lang: (parts[0] || "english").trim().toLowerCase(), name: (parts[1] || o.textContent).trim() };
+            });
+        const filtered = source
+          .filter((t) => !q || t.name.toLowerCase().includes(q) || t.lang.includes(q) || t.id === q)
+          .sort((a, b) => {
+            if (String(a.id) === curId) return -1;
+            if (String(b.id) === curId) return 1;
+            return a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name);
+          });
+        if ($("primaryTransModalSubtitle")) {
+          $("primaryTransModalSubtitle").textContent = `${filtered.length} of ${source.length} editions`;
+        }
+        box.innerHTML = filtered.map((t) => {
+          const isSelected = String(t.id) === curId;
+          const langCap = t.lang.charAt(0).toUpperCase() + t.lang.slice(1);
+          return `<button type="button" data-pick-primary-trans="${escapeHtml(t.id)}" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition ${isSelected ? "bg-primary text-white font-semibold shadow-sm" : "hover:bg-primary-soft/60"}">
+            <span class="truncate"><strong>${escapeHtml(langCap)}</strong> — ${escapeHtml(t.name)}</span>
+            ${isSelected ? `<i data-lucide="check" class="w-4 h-4 shrink-0"></i>` : `<span class="w-3.5 h-3.5 rounded-full border border-current opacity-30 shrink-0"></span>`}
+          </button>`;
+        }).join("") || `<div class="text-center opacity-60 py-4">No translations matched</div>`;
+        scheduleIconRefresh();
       }
 
       function renderMultiTransChecklist() {
@@ -2862,6 +2980,7 @@
         $("arabicFontSizeVal").textContent = `${state.settings.arabicSize}px`;
         $("arabicFontSizeRange").value = state.settings.arabicSize;
         $("translationSelect").value = state.settings.translationId;
+        updatePrimaryTransLabel();
         if ($("wbwLanguageSelect")) $("wbwLanguageSelect").value = state.settings.wbwLanguage || "en";
         if ($("arabicFontSelect")) $("arabicFontSelect").value = state.settings.arabicFont || "kfgqpc";
         if ($("transFontSizeRange")) $("transFontSizeRange").value = String(state.settings.transSize || 16);
@@ -2957,7 +3076,7 @@
         if (tab === "stats") renderStatsView();
 
         $("mainViewport").scrollTop = 0;
-        document.body.classList.remove("chrome-hidden");
+        if (window.__resetChromeProgress) window.__resetChromeProgress(); else document.body.classList.remove("chrome-hidden");
         scheduleIconRefresh();
         if (!fromSync && isHost()) broadcastRoomState();
       }
@@ -3497,7 +3616,7 @@
         } else {
           $("mainViewport").scrollTop = 0;
         }
-        document.body.classList.remove("chrome-hidden");
+        if (window.__resetChromeProgress) window.__resetChromeProgress(); else document.body.classList.remove("chrome-hidden");
 
         if (!fromSync && window.lucide) lucide.createIcons();
       }
@@ -4768,6 +4887,35 @@
           else broadcastRoomState();
         });
 
+        if ($("openPrimaryTransModalBtn")) {
+          $("openPrimaryTransModalBtn").addEventListener("click", () => {
+            if ($("primaryTransSearch")) $("primaryTransSearch").value = "";
+            renderPrimaryTransModal();
+            openModal("primaryTransModal");
+            setTimeout(() => { if ($("primaryTransSearch")) $("primaryTransSearch").focus(); }, 60);
+          });
+        }
+        if ($("primaryTransSearch")) {
+          $("primaryTransSearch").addEventListener("input", debounceFn(() => renderPrimaryTransModal(), 70));
+        }
+        if ($("primaryTransList")) {
+          $("primaryTransList").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-pick-primary-trans]");
+            if (!btn) return;
+            if (!guardHostControl()) return;
+            const pickedId = String(btn.dataset.pickPrimaryTrans);
+            state.settings.translationId = pickedId;
+            state.settings.translationIds = [pickedId];
+            if ($("translationSelect")) $("translationSelect").value = pickedId;
+            updatePrimaryTransLabel();
+            renderMultiTransChecklist();
+            saveState();
+            closeModal("primaryTransModal");
+            if (state.inReader) openSurahReader(state.currentSurah, state.currentAyah);
+            else broadcastRoomState();
+          });
+        }
+
         if ($("openMultiTransModalBtn")) {
           $("openMultiTransModalBtn").addEventListener("click", () => {
             if ($("multiTransSearch")) $("multiTransSearch").value = "";
@@ -5153,27 +5301,31 @@ ${v.translation}
         });
 
         let lastViewportScrollTop = 0;
-        let lastChromeToggleAt = 0;
+        let chromeHideProgress = 0;
+        function setChromeProgress(val) {
+          const clamped = Math.max(0, Math.min(1, Number(val) || 0));
+          chromeHideProgress = clamped;
+          document.documentElement.style.setProperty("--chrome-p", clamped.toFixed(3));
+          document.body.classList.toggle("chrome-shrinking", clamped > 0.02);
+          document.body.classList.toggle("chrome-hidden", clamped >= 0.96);
+        }
+        window.__resetChromeProgress = () => setChromeProgress(0);
+
         $("mainViewport").addEventListener("scroll", () => {
           const vp = $("mainViewport");
           const st = vp ? vp.scrollTop : 0;
-          const nowTs = Date.now();
           const delta = st - lastViewportScrollTop;
+          const navDropdown = $("appNavDropdown");
+          const navOpen = navDropdown && !navDropdown.classList.contains("dropdown-closed");
 
-          // Auto-hide header & footer when scrolling down; show when scrolling up or near top
-          if (st <= 20) {
-            if (document.body.classList.contains("chrome-hidden")) {
-              document.body.classList.remove("chrome-hidden");
-              lastChromeToggleAt = nowTs;
-            }
-          } else if (nowTs - lastChromeToggleAt > 260) {
-            if (delta > 14 && st > 56 && !document.body.classList.contains("chrome-hidden")) {
-              document.body.classList.add("chrome-hidden");
-              lastChromeToggleAt = nowTs;
-            } else if (delta < -14 && document.body.classList.contains("chrome-hidden")) {
-              document.body.classList.remove("chrome-hidden");
-              lastChromeToggleAt = nowTs;
-            }
+          // Progressively shrink & slowly hide header/footer on scroll down; smoothly reveal on scroll up
+          if (navOpen || st <= 16) {
+            if (chromeHideProgress !== 0) setChromeProgress(0);
+          } else if (Math.abs(delta) > 0.5) {
+            let nextP = chromeHideProgress + (delta > 0 ? delta / 220 : delta / 110);
+            if (nextP >= 0.94 && delta > 0) nextP = 1;
+            else if (nextP <= 0.05 && delta < 0) nextP = 0;
+            setChromeProgress(nextP);
           }
           lastViewportScrollTop = Math.max(0, st);
 
