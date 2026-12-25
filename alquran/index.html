@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Al Quran (Tafsir &amp; by Word) — Free4Talk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --primary: #3b8147;
+      --primary-dark: #2c6536;
+      --primary-soft: #eaf5ec;
+      --primary-border: #cde5d1;
+      --bg: #f6faf7;
+      --surface: #ffffff;
+      --surface-muted: #f2f6f3;
+      --text: #142419;
+      --text-muted: #5b6d60;
+      --border: #e2ebe4;
+      --arabic-size: 28px;
+      --mushaf-bg: #fffdf7;
+      --mushaf-border: #d9cbb0;
+    }
+
+    html.dark {
+      --primary: #2d6a38;
+      --primary-dark: #1f4d28;
+      --primary-soft: #142b1a;
+      --primary-border: #254a2d;
+      --bg: #0c140f;
+      --surface: #131f17;
+      --surface-muted: #19281e;
+      --text: #eef6f0;
+      --text-muted: #99b0a0;
+      --border: #233829;
+      --mushaf-bg: #141c16;
+      --mushaf-border: #2e4534;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .arabic-uthmani {
+      font-family: 'Amiri Quran', 'Noto Naskh Arabic', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 2.1;
+    }
+
+    .arabic-indopak {
+      font-family: 'Noto Naskh Arabic', 'Amiri Quran', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 2.0;
+    }
+
+    .wbw-arabic {
+      font-size: clamp(20px, var(--arabic-size), 42px);
+      line-height: 1.8;
+    }
+
+    @media (max-width: 480px) {
+      .wbw-arabic {
+        font-size: clamp(20px, calc(var(--arabic-size) * 0.86), 34px);
+      }
+    }
+
+    .islamic-pattern {
+      background-image: radial-gradient(circle at 1px 1px, rgba(59, 129, 71, 0.075) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    .bg-primary { background-color: var(--primary); }
+    .bg-primary-dark { background-color: var(--primary-dark); }
+    .bg-primary-soft { background-color: var(--primary-soft); }
+    .text-primary { color: var(--primary); }
+    .border-primary-soft { border-color: var(--primary-border); }
+    .surface-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .surface-muted {
+      background-color: var(--surface-muted);
+    }
+
+    /* Tajweed color classes */
+    .tj-ghunnah { color: #9c27b0; }
+    .tj-qalqalah { color: #2e7d32; }
+    .tj-madd { color: #c62828; }
+    html.dark .tj-ghunnah { color: #ce93d8; }
+    html.dark .tj-qalqalah { color: #66bb6a; }
+    html.dark .tj-madd { color: #ef5350; }
+
+    .ayah-playing {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px rgba(59, 129, 71, 0.22);
+      background-color: var(--primary-soft) !important;
+    }
+
+    .mushaf-frame {
+      background-color: var(--mushaf-bg);
+      border: 2px solid var(--mushaf-border);
+      box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--mushaf-border);
+    }
+
+    .mushaf-surah-banner {
+      background: linear-gradient(90deg, rgba(59,129,71,0.12), rgba(59,129,71,0.22), rgba(59,129,71,0.12));
+      border-top: 2px solid var(--primary);
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .ayah-medallion {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5em;
+      height: 1.5em;
+      padding: 0 0.25em;
+      margin: 0 0.18em;
+      border-radius: 9999px;
+      border: 1.5px solid var(--primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.48em;
+      font-weight: 700;
+      color: var(--primary);
+      vertical-align: middle;
+    }
+
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .desktop-surah-active {
+      background-color: var(--primary-soft) !important;
+      border-color: var(--primary) !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(59, 129, 71, 0.28); border-radius: 999px; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-soft { animation: pulseSoft 1.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="overflow-hidden">
+  <div id="appShell" class="flex h-full w-full overflow-hidden">
+    <!-- 1. Desktop / Tablet Left Emerald Rail -->
+    <aside id="desktopSidebar" class="hidden md:flex flex-col items-center w-[76px] lg:w-20 bg-primary text-white py-3.5 shrink-0 select-none z-20 shadow-lg">
+      <button id="sidebarLogoBtn" type="button" title="Al Quran (Tafsir & by Word)" class="w-11 h-11 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center mb-5 transition">
+        <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" aria-hidden="true">
+          <path d="M12 18C18 14 26 14 32 19C38 14 46 14 52 18V47C46 43 38 43 32 48C26 43 18 43 12 47V18Z" stroke="white" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M32 19V48" stroke="white" stroke-width="2.8"/>
+          <circle cx="32" cy="11" r="2.5" fill="#d9f99d"/>
+        </svg>
+      </button>
+
+      <nav class="flex flex-col gap-1.5 w-full px-1.5 flex-1" aria-label="Main navigation">
+        <button data-tab="home" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium mt-1">Home</span>
+        </button>
+        <button data-tab="planner" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium mt-1">Planner</span>
+        </button>
+        <button data-tab="topics" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
+          <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium mt-1">Topics</span>
+        </button>
+        <button data-tab="library" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
+          <i data-lucide="bookmark" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium mt-1">Library</span>
+        </button>
+        <button data-tab="stats" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
+          <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium mt-1">Stats</span>
+        </button>
+      </nav>
+
+      <button id="sidebarRoomBtn" type="button" title="Free4Talk Room Sync" class="mt-auto flex flex-col items-center justify-center py-2 px-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition w-14">
+        <div class="relative">
+          <i data-lucide="radio" class="w-4 h-4"></i>
+          <span id="sidebarSyncDot" class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-lime-300"></span>
+        </div>
+        <span id="sidebarRoomCount" class="text-[10px] font-semibold mt-1">Room</span>
+      </button>
+    </aside>
+
+    <!-- 2. Desktop Persistent Surah Navigation Drawer (GTAF Desktop Split-Pane) -->
+    <aside id="desktopSurahPane" class="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] h-full overflow-hidden z-10">
+      <div class="p-3 border-b border-[var(--border)] space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wide text-primary">Quran Navigation</span>
+          <span class="text-[11px] opacity-60 font-medium">114 Surahs</span>
+        </div>
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
+          <input id="desktopSurahSearch" type="text" placeholder="Filter Surah or number..." class="w-full pl-8 pr-3 py-1.5 rounded-xl surface-muted text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-emerald-600/30" />
+        </div>
+        <div class="flex flex-wrap gap-1">
+          <button data-quick-jump="1:1" class="quick-jump-btn px-2 py-1 rounded-lg bg-primary-soft text-primary text-[11px] font-semibold hover:opacity-85 transition">Al-Fatihah</button>
+          <button data-quick-jump="2:255" class="quick-jump-btn px-2 py-1 rounded-lg bg-primary-soft text-primary text-[11px] font-semibold hover:opacity-85 transition">Ayatul Kursi</button>
+          <button data-quick-jump="36:1" class="quick-jump-btn px-2 py-1 rounded-lg bg-primary-soft text-primary text-[11px] font-semibold hover:opacity-85 transition">Ya-Sin</button>
+          <button data-quick-jump="18:1" class="quick-jump-btn px-2 py-1 rounded-lg bg-primary-soft text-primary text-[11px] font-semibold hover:opacity-85 transition">Al-Kahf</button>
+          <button data-quick-jump="67:1" class="quick-jump-btn px-2 py-1 rounded-lg bg-primary-soft text-primary text-[11px] font-semibold hover:opacity-85 transition">Al-Mulk</button>
+        </div>
+      </div>
+      <div id="desktopSurahList" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+    </aside>
+
+    <!-- 3. Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      <!-- Top Emerald App Header (compact 48px on phone, 56px on desktop) -->
+      <header class="bg-primary text-white px-2.5 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-2 shrink-0 shadow-sm z-20">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <button id="headerBackBtn" type="button" class="hidden lg:hidden w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center shrink-0 transition" aria-label="Back to Surah list">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+
+          <div id="headerTitleWrap" class="flex items-center gap-2 min-w-0">
+            <div id="mobileLogoIcon" class="md:hidden w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 64 64" class="w-4 h-4" fill="none" aria-hidden="true">
+                <path d="M12 18C18 14 26 14 32 19C38 14 46 14 52 18V47C46 43 38 43 32 48C26 43 18 43 12 47V18Z" stroke="white" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M32 19V48" stroke="white" stroke-width="3"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 id="headerTitle" class="font-bold text-xs sm:text-base truncate leading-tight">Al Quran (Tafsir &amp; by Word)</h1>
+              <p id="headerSubtitle" class="text-[10px] sm:text-[11px] text-white/80 truncate leading-tight">Word-by-Word • Tafsir • Mushaf</p>
+            </div>
+          </div>
+
+          <!-- Surah Quick Switcher (shown in reader mode) -->
+          <button id="surahSwitcherBtn" type="button" class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm max-w-[165px] sm:max-w-[260px] transition">
+            <span id="surahSwitcherLabel" class="truncate">1. Al-Fatihah</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0"></i>
+          </button>
+        </div>
+
+        <!-- Header Right Actions -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <!-- Free4Talk Live Room Pill -->
+          <button id="roomSyncPill" type="button" class="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold transition" title="Free4Talk Group Study Sync">
+            <span id="roomDot" class="w-2 h-2 rounded-full bg-lime-300 animate-pulse-soft shrink-0"></span>
+            <span id="roomPillText" class="hidden sm:inline">Room Sync</span>
+            <span id="roomCountBadge" class="bg-black/20 px-1.5 py-0.5 rounded-full text-[10px]">1</span>
+          </button>
+
+          <!-- Mushaf Mode Toggle (Reader only) -->
+          <button id="mushafToggleBtn" type="button" class="hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/15 flex items-center justify-center transition" title="Toggle Mushaf Mode">
+            <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+
+          <!-- Settings Button -->
+          <button id="openSettingsBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/15 flex items-center justify-center transition" title="Reading Settings">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Viewport -->
+      <main id="mainViewport" class="flex-1 overflow-y-auto overflow-x-hidden islamic-pattern relative">
+        <!-- ================= VIEW 1: HOME (SURAH LIST — mobile/tablet primary, desktop overview) ================= -->
+        <section id="view-home" class="max-w-4xl mx-auto px-3 sm:px-5 py-3.5 sm:py-4 pb-8 space-y-3.5">
+          <!-- Continue Reading Hero Card -->
+          <div class="surface-card rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="book-marked" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-primary">Last Read</div>
+                <div id="lastReadTitle" class="font-bold text-sm sm:text-base truncate">1. Al-Fatihah — Ayah 1</div>
+                <div id="lastReadMeta" class="text-[11px] sm:text-xs opacity-70 truncate">Meccan • 7 Ayahs • The Opener</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="continueReadingBtn" type="button" class="flex-1 sm:flex-none justify-center px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Continue</span>
+              </button>
+              <button id="openQamarDemoBtn" type="button" class="px-3 py-2 rounded-xl bg-primary-soft text-primary text-xs sm:text-sm font-semibold hover:opacity-90 transition shrink-0">
+                54:40 Demo
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Links (matching quran.gtaf.org) -->
+          <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <button data-quick-jump="1:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Fatihah</button>
+            <button data-quick-jump="2:255" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ayatul Kursi</button>
+            <button data-quick-jump="36:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ya-Sin</button>
+            <button data-quick-jump="18:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Kahf</button>
+            <button data-quick-jump="67:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Mulk</button>
+            <button data-quick-jump="55:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ar-Rahman</button>
+            <button data-quick-jump="112:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Ikhlas</button>
+            <button data-quick-jump="113:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Falaq</button>
+            <button data-quick-jump="114:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">An-Nas</button>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50"></i>
+              <input id="surahSearchInput" type="text" placeholder="Search 114 Surahs by name, meaning, or number..." class="w-full pl-10 pr-4 py-2.5 rounded-xl surface-card text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+            </div>
+            <div class="grid grid-cols-3 sm:flex gap-1.5 shrink-0">
+              <button data-filter="all" class="surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-primary text-white transition">All (114)</button>
+              <button data-filter="Meccan" class="surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold surface-card transition">Makki</button>
+              <button data-filter="Medinan" class="surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold surface-card transition">Madani</button>
+            </div>
+          </div>
+
+          <!-- Surah Grid -->
+          <div id="surahListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </section>
+
+        <!-- ================= VIEW 2: READER (WORD-BY-WORD & MUSHAF) ================= -->
+        <section id="view-reader" class="hidden max-w-4xl mx-auto px-2.5 sm:px-5 py-3 sm:py-4 pb-10 space-y-3">
+          <!-- Surah Info Meta Bar -->
+          <div class="surface-card rounded-2xl p-3 sm:p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs opacity-75 pb-2 border-b border-[var(--border)]">
+              <span id="readerMetaLine" class="font-medium">Juz 1 • Meccan • 7 Ayahs</span>
+              <div class="flex items-center gap-1.5">
+                <button id="readerModeWbwBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-primary text-white transition">Word by Word</button>
+                <button id="readerModeMushafBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold surface-muted transition">Mushaf</button>
+              </div>
+            </div>
+
+            <div class="pt-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold text-sm sm:text-base shrink-0" id="readerSurahNum">1</div>
+                <div class="min-w-0">
+                  <h2 id="readerSurahName" class="font-bold text-base sm:text-lg leading-tight truncate">Al-Fatihah</h2>
+                  <p id="readerSurahEnglish" class="text-[11px] sm:text-xs opacity-70 truncate">The Opener • 7 Ayahs</p>
+                </div>
+              </div>
+              <div id="readerSurahArabic" class="arabic-uthmani text-xl sm:text-3xl text-primary font-bold shrink-0">الفاتحة</div>
+            </div>
+
+            <!-- Bismillah Banner -->
+            <div id="bismillahBanner" class="mt-2.5 pt-2.5 border-t border-[var(--border)] text-center arabic-uthmani text-xl sm:text-3xl">
+              بِسْمِ اللَّهِ الرَّحْمَـٰنِ الرَّحِيمِ
+            </div>
+          </div>
+
+          <!-- Loading / Status Banner -->
+          <div id="readerStatusBanner" class="hidden surface-card rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2">
+            <span id="readerStatusText">Loading Surah verses...</span>
+            <button id="retryFetchBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-primary text-white text-xs font-semibold shrink-0">Retry</button>
+          </div>
+
+          <!-- Word-by-Word Container -->
+          <div id="wbwContainer" class="space-y-2.5 sm:space-y-3"></div>
+
+          <!-- Mushaf Mode Container -->
+          <div id="mushafContainer" class="hidden mushaf-frame rounded-2xl p-3.5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between text-[11px] sm:text-xs opacity-75 gap-2">
+              <span id="mushafTopSurah" class="font-semibold truncate">Al-Fatihah</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-script="uthmani" class="script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-white">Madani</button>
+                <button data-script="indopak" class="script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold surface-muted">IndoPak</button>
+              </div>
+              <span id="mushafTopJuz" class="font-semibold shrink-0">Juz 1</span>
+            </div>
+            <div class="mushaf-surah-banner py-2 px-3 rounded-xl text-center">
+              <div id="mushafBannerTitle" class="arabic-uthmani text-xl sm:text-2xl font-bold text-primary">سورة الفاتحة</div>
+            </div>
+            <div id="mushafBody" class="arabic-uthmani text-right leading-[2.35] text-xl sm:text-3xl px-0.5 sm:px-3"></div>
+            <div class="text-center text-[11px] opacity-60 pt-2 border-t border-[var(--border)]">
+              Tap any verse in Mushaf mode to inspect translation, Tafsir, or play audio.
+            </div>
+          </div>
+
+          <!-- Prev / Next Surah Footer -->
+          <div class="flex items-center justify-between gap-2 pt-2">
+            <button id="prevSurahBtn" type="button" class="px-3.5 py-2.5 rounded-xl surface-card text-xs sm:text-sm font-semibold hover:border-emerald-500 transition flex items-center gap-1">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <span>Previous Surah</span>
+            </button>
+            <button id="nextSurahBtn" type="button" class="px-3.5 py-2.5 rounded-xl surface-card text-xs sm:text-sm font-semibold hover:border-emerald-500 transition flex items-center gap-1">
+              <span>Next Surah</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: PLANNER ================= -->
+        <section id="view-planner" class="hidden max-w-4xl mx-auto px-3 sm:px-5 py-4 pb-8 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Quran Planner</h2>
+              <p class="text-xs opacity-70">Choose a ready-made plan or create your own daily target.</p>
+            </div>
+            <button id="openCustomPlanBtn" type="button" class="px-3 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold flex items-center gap-1 shrink-0 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Create Plan</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl surface-card">
+            <button data-planner-tab="my" class="planner-subtab py-2 rounded-lg text-xs font-semibold transition">My Planners</button>
+            <button data-planner-tab="find" class="planner-subtab py-2 rounded-lg text-xs font-semibold bg-primary text-white transition">Find Planners</button>
+            <button data-planner-tab="completed" class="planner-subtab py-2 rounded-lg text-xs font-semibold transition">Completed</button>
+          </div>
+
+          <div id="plannerListContainer" class="space-y-4"></div>
+        </section>
+
+        <!-- ================= VIEW 4: TOPICS ================= -->
+        <section id="view-topics" class="hidden max-w-4xl mx-auto px-3 sm:px-5 py-4 pb-8 space-y-4">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg">Explore by Topic</h2>
+            <p class="text-xs opacity-70">Find relevant Quranic verses organized by theme and jump straight to Tafsir.</p>
+          </div>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50"></i>
+            <input id="topicSearchInput" type="text" placeholder="Search topics (e.g. Aqidah, Patience, Salah, Family)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl surface-card text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          </div>
+
+          <div id="topicsContainer" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ================= VIEW 5: LIBRARY ================= -->
+        <section id="view-library" class="hidden max-w-4xl mx-auto px-3 sm:px-5 py-4 pb-8 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">My Library</h2>
+              <p class="text-xs opacity-70">Saved bookmarks and personal Quran study notes.</p>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button data-lib-tab="bookmarks" class="lib-subtab px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white">Bookmarks</button>
+              <button data-lib-tab="notes" class="lib-subtab px-3 py-1.5 rounded-lg text-xs font-semibold surface-card">Notes</button>
+            </div>
+          </div>
+
+          <div id="libraryContainer" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ================= VIEW 6: STATS ================= -->
+        <section id="view-stats" class="hidden max-w-4xl mx-auto px-3 sm:px-5 py-4 pb-8 space-y-4">
+          <div class="surface-card rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="statsAvatar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-primary-soft text-primary font-bold text-sm flex items-center justify-center shrink-0">AQ</div>
+              <div class="min-w-0">
+                <div id="statsUserName" class="font-bold text-sm sm:text-base truncate">Quran Student</div>
+                <div class="text-xs opacity-70">Daily Quran reading habit tracker</div>
+              </div>
+            </div>
+            <button id="logReadingMinBtn" type="button" class="px-3 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold shrink-0 transition">
+              + Log 5 min
+            </button>
+          </div>
+
+          <div class="surface-card rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div>
+                <div class="text-xs opacity-70">Read Today</div>
+                <div class="text-xl font-extrabold">
+                  <span id="statsTodayMin">0 min</span>
+                  <span id="statsGoalMin" class="text-xs font-medium opacity-60">/ 10 min</span>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs opacity-70">Current Streak</div>
+                <div id="statsStreakText" class="text-lg font-bold text-primary">1 day</div>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <label for="dailyGoalSelect" class="text-xs opacity-70">Daily goal:</label>
+                <select id="dailyGoalSelect" class="text-xs font-semibold surface-muted rounded-lg px-2 py-1 border border-[var(--border)]">
+                  <option value="5">5 min</option>
+                  <option value="10" selected>10 min</option>
+                  <option value="15">15 min</option>
+                  <option value="30">30 min</option>
+                </select>
+              </div>
+            </div>
+            <div id="statsGoalRing" class="w-18 h-18 sm:w-20 sm:h-20 p-4 rounded-full bg-primary-soft flex items-center justify-center text-primary shrink-0">
+              <i data-lucide="check" class="w-8 h-8 sm:w-9 sm:h-9"></i>
+            </div>
+          </div>
+
+          <div class="surface-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">This Week</span>
+              <span id="statsWeekTotal" class="text-xs font-semibold text-primary">0 min total</span>
+            </div>
+            <div id="weeklyChartBars" class="grid grid-cols-7 gap-1.5 sm:gap-2 items-end h-36 pt-3"></div>
+          </div>
+
+          <div class="surface-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span id="milestoneCurrent">1d Current Streak</span>
+              <span id="milestoneNext" class="text-primary">7d Next Milestone</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full surface-muted overflow-hidden">
+              <div id="milestoneBarFill" class="h-full bg-primary rounded-full transition-all duration-300" style="width: 15%"></div>
+            </div>
+          </div>
+
+          <div class="surface-card rounded-2xl p-4 space-y-3">
+            <div class="font-semibold text-sm">Badges</div>
+            <div id="badgesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <div class="surface-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wide text-primary">Daily Ayah</span>
+              <div class="flex items-center gap-1.5">
+                <button id="copyDailyAyahBtn" type="button" class="p-1.5 rounded-lg surface-muted hover:opacity-80 transition" title="Copy Ayah">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+                <button id="nextDailyAyahBtn" type="button" class="p-1.5 rounded-lg surface-muted hover:opacity-80 transition" title="Next Daily Ayah">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <p id="dailyAyahArabic" class="arabic-uthmani text-xl text-right"></p>
+            <p id="dailyAyahText" class="text-sm font-medium"></p>
+            <p id="dailyAyahRef" class="text-xs opacity-65 font-semibold"></p>
+          </div>
+        </section>
+      </main>
+
+      <!-- Compact Mini Audio Bar (always sits cleanly above mobile bottom nav) -->
+      <div id="miniAudioBar" class="hidden bg-primary-dark text-white px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 shrink-0 z-20 border-t border-white/10">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="miniPlayPauseBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-emerald-800 flex items-center justify-center shrink-0 shadow">
+            <i id="miniPlayIcon" data-lucide="play" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <div id="miniAudioTitle" class="text-xs sm:text-sm font-bold truncate">Al-Fatihah 1:1</div>
+            <div id="miniAudioReciter" class="text-[10px] sm:text-[11px] text-white/80 truncate">Mahmoud Khalil Al-Husary</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="miniPrevBtn" type="button" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center" aria-label="Previous Ayah">
+            <i data-lucide="skip-back" class="w-4 h-4"></i>
+          </button>
+          <button id="miniNextBtn" type="button" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center" aria-label="Next Ayah">
+            <i data-lucide="skip-forward" class="w-4 h-4"></i>
+          </button>
+          <button id="openAudioSheetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold flex items-center gap-1">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Audio</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Bottom Navigation Bar -->
+      <nav id="mobileBottomNav" class="md:hidden bg-primary text-white grid grid-cols-5 min-h-[54px] shrink-0 z-20 shadow-[0_-2px_10px_rgba(0,0,0,0.08)] safe-bottom" aria-label="Mobile navigation">
+        <button data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 text-white/80">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-0.5">Home</span>
+        </button>
+        <button data-tab="planner" class="nav-btn flex flex-col items-center justify-center py-1.5 text-white/80">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-0.5">Planner</span>
+        </button>
+        <button data-tab="topics" class="nav-btn flex flex-col items-center justify-center py-1.5 text-white/80">
+          <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-0.5">Topics</span>
+        </button>
+        <button data-tab="library" class="nav-btn flex flex-col items-center justify-center py-1.5 text-white/80">
+          <i data-lucide="bookmark" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-0.5">Library</span>
+        </button>
+        <button data-tab="stats" class="nav-btn flex flex-col items-center justify-center py-1.5 text-white/80">
+          <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-0.5">Stats</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: AUDIO SETTINGS SHEET ================= -->
+  <div id="audioModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="surface-card w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xl max-h-[88dvh] overflow-y-auto safe-bottom">
+      <div class="w-10 h-1 rounded-full bg-gray-300 dark:bg-gray-600 mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Audio &amp; Memorization</h3>
+        <button data-close-modal="audioModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="space-y-2.5 text-xs sm:text-sm">
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[var(--border)]">
+          <span class="flex items-center gap-2 opacity-80"><i data-lucide="skip-back" class="w-4 h-4"></i>Start Range</span>
+          <select id="audioStartSelect" class="surface-muted rounded-lg px-2.5 py-1.5 text-xs font-semibold border border-[var(--border)] max-w-[170px]"></select>
+        </div>
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[var(--border)]">
+          <span class="flex items-center gap-2 opacity-80"><i data-lucide="skip-forward" class="w-4 h-4"></i>End Range</span>
+          <select id="audioEndSelect" class="surface-muted rounded-lg px-2.5 py-1.5 text-xs font-semibold border border-[var(--border)] max-w-[170px]"></select>
+        </div>
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[var(--border)]">
+          <span class="flex items-center gap-2 opacity-80"><i data-lucide="users" class="w-4 h-4"></i>Reciter</span>
+          <select id="audioReciterSelect" class="surface-muted rounded-lg px-2.5 py-1.5 text-xs font-semibold border border-[var(--border)] max-w-[180px]"></select>
+        </div>
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[var(--border)]">
+          <span class="flex items-center gap-2 opacity-80"><i data-lucide="repeat" class="w-4 h-4"></i>Repeat Selection</span>
+          <select id="audioRepeatRangeSelect" class="surface-muted rounded-lg px-2.5 py-1.5 text-xs font-semibold border border-[var(--border)]">
+            <option value="1">1 time</option>
+            <option value="2">2 times</option>
+            <option value="3">3 times</option>
+            <option value="5">5 times</option>
+            <option value="999">Infinite</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[var(--border)]">
+          <span class="flex items-center gap-2 opacity-80"><i data-lucide="repeat-1" class="w-4 h-4"></i>Repeat Ayah</span>
+          <select id="audioRepeatAyahSelect" class="surface-muted rounded-lg px-2.5 py-1.5 text-xs font-semibold border border-[var(--border)]">
+            <option value="1">1 time</option>
+            <option value="2">2 times</option>
+            <option value="3">3 times</option>
+            <option value="5">5 times</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-2 py-1.5">
+          <span class="flex items-center gap-2 opacity-80"><i data-lucide="gauge" class="w-4 h-4"></i>Speed</span>
+          <select id="audioSpeedSelect" class="surface-muted rounded-lg px-2.5 py-1.5 text-xs font-semibold border border-[var(--border)]">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button data-close-modal="audioModal" type="button" class="py-2.5 rounded-xl surface-muted font-semibold text-sm">Cancel</button>
+        <button id="audioApplyPlayBtn" type="button" class="py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm">Play</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TAFSIR VIEWER ================= -->
+  <div id="tafsirModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="surface-card w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xl max-h-[88dvh] flex flex-col safe-bottom">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="tafsirModalTitle" class="font-bold text-sm sm:text-base truncate">Tafsir Ibn Kathir</h3>
+          <p id="tafsirModalRef" class="text-xs opacity-70">Surah 1:1</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <select id="tafsirSourceSelect" class="surface-muted rounded-lg px-2 py-1 text-xs font-semibold border border-[var(--border)] max-w-[140px]">
+            <option value="169">Ibn Kathir (En)</option>
+            <option value="168">Ma'arif al-Qur'an (En)</option>
+            <option value="164">Tafsir Ibn Kathir (Bn)</option>
+            <option value="16">Tafsir Al-Muyassar (Ar)</option>
+          </select>
+          <button data-close-modal="tafsirModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
+      <div id="tafsirAyahPreview" class="p-3 rounded-xl bg-primary-soft text-right arabic-uthmani text-lg sm:text-xl shrink-0"></div>
+      <div id="tafsirContentBody" class="flex-1 overflow-y-auto text-xs sm:text-sm leading-relaxed space-y-2 pr-1"></div>
+
+      <div class="pt-2 border-t border-[var(--border)] flex gap-2 shrink-0">
+        <input id="tafsirNoteInput" type="text" placeholder="Save a reflection note for this Ayah..." class="flex-1 min-w-0 px-3 py-2 rounded-xl surface-muted text-xs border border-[var(--border)] focus:outline-none" />
+        <button id="saveTafsirNoteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold shrink-0">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: WORD INSPECTOR ================= -->
+  <div id="wordModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="surface-card w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl text-center">
+      <div class="flex items-center justify-between">
+        <span id="wordModalRef" class="text-xs font-semibold text-primary">Word Analysis</span>
+        <button data-close-modal="wordModal" type="button" class="p-1 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="wordModalArabic" class="arabic-uthmani text-4xl py-2"></div>
+      <div id="wordModalTranslit" class="text-xs font-semibold uppercase tracking-wide opacity-70"></div>
+      <div id="wordModalMeaning" class="text-base font-bold text-primary"></div>
+      <button id="wordModalPlayAyahBtn" type="button" class="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+        <i data-lucide="volume-2" class="w-4 h-4"></i>
+        <span>Listen to this Ayah</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SETTINGS ================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="surface-card w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl max-h-[88dvh] overflow-y-auto safe-bottom">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Display &amp; Translation Settings</h3>
+        <button data-close-modal="settingsModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="space-y-3.5 text-sm">
+        <div>
+          <label for="translationSelect" class="block text-xs font-semibold opacity-75 mb-1">Translation Language</label>
+          <select id="translationSelect" class="w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]">
+            <option value="131">English — Dr. Mustafa Khattab (The Clear Quran)</option>
+            <option value="20">English — Saheeh International</option>
+            <option value="161">Bengali — Taisirul Quran</option>
+            <option value="213">Bengali — Dr. Abu Bakr Muhammad Zakaria</option>
+            <option value="97">Urdu — Fateh Muhammad Jalandhry</option>
+            <option value="33">Indonesian — Ministry of Religious Affairs</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="arabicFontSizeRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
+            <span>Arabic Font Size</span>
+            <span id="arabicFontSizeVal">28px</span>
+          </label>
+          <input id="arabicFontSizeRange" type="range" min="22" max="42" value="28" class="w-full accent-emerald-600" />
+        </div>
+
+        <label class="flex items-center justify-between py-1 cursor-pointer">
+          <span class="text-xs font-semibold">Show Word-by-Word Translation</span>
+          <input id="toggleWbw" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+        </label>
+
+        <label class="flex items-center justify-between py-1 cursor-pointer">
+          <span class="text-xs font-semibold">Show Transliteration</span>
+          <input id="toggleTranslit" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+        </label>
+
+        <label class="flex items-center justify-between py-1 cursor-pointer">
+          <span class="text-xs font-semibold">Tajweed Color Coding</span>
+          <input id="toggleTajweed" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+        </label>
+
+        <label class="flex items-center justify-between py-1 cursor-pointer">
+          <span class="text-xs font-semibold">Dark Mode</span>
+          <input id="toggleDarkMode" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+        </label>
+      </div>
+
+      <button data-close-modal="settingsModal" type="button" class="w-full py-2.5 rounded-xl bg-primary text-white font-semibold text-sm">Done</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SURAH QUICK SWITCHER ================= -->
+  <div id="surahModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="surface-card w-full max-w-md rounded-2xl p-4 space-y-3 shadow-2xl max-h-[82dvh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base">Jump to Surah</h3>
+        <button data-close-modal="surahModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input id="surahModalSearch" type="text" placeholder="Type Surah name or number..." class="w-full px-3 py-2 rounded-xl surface-muted text-xs border border-[var(--border)] focus:outline-none shrink-0" />
+      <div id="surahModalList" class="flex-1 overflow-y-auto space-y-1.5"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: FREE4TALK ROOM SYNC ================= -->
+  <div id="roomModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="surface-card w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Free4Talk Group Study</h3>
+          <p id="roomStatusSubtitle" class="text-xs opacity-70">Ready for Free4Talk room synchronization</p>
+        </div>
+        <button data-close-modal="roomModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <label class="flex items-center justify-between p-3 rounded-xl surface-muted cursor-pointer">
+        <div>
+          <div class="text-xs font-bold">Auto-Follow Room Reciter</div>
+          <div class="text-[11px] opacity-70">Automatically jump when someone syncs an Ayah</div>
+        </div>
+        <input id="toggleAutoFollow" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+      </label>
+
+      <div class="space-y-2">
+        <div class="text-xs font-semibold opacity-75">Participants in Room</div>
+        <div id="roomParticipantsList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <button id="broadcastCurrentAyahBtn" type="button" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="radio" class="w-4 h-4"></i>
+        <span>Sync Current Surah &amp; Ayah to Room</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CREATE CUSTOM PLAN ================= -->
+  <div id="customPlanModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="surface-card w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Create Custom Plan</h3>
+        <button data-close-modal="customPlanModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="customPlanTitle" class="block font-semibold mb-1">Plan Title</label>
+          <input id="customPlanTitle" type="text" placeholder="e.g. Ramadan Tafsir Focus" class="w-full px-3 py-2 rounded-xl surface-muted border border-[var(--border)]" />
+        </div>
+        <div>
+          <label for="customPlanDays" class="block font-semibold mb-1">Duration (Days)</label>
+          <input id="customPlanDays" type="number" min="3" max="365" value="30" class="w-full px-3 py-2 rounded-xl surface-muted border border-[var(--border)]" />
+        </div>
+        <div>
+          <label for="customPlanStartSurah" class="block font-semibold mb-1">Starting Surah</label>
+          <select id="customPlanStartSurah" class="w-full px-3 py-2 rounded-xl surface-muted border border-[var(--border)]"></select>
+        </div>
+      </div>
+      <button id="saveCustomPlanBtn" type="button" class="w-full py-2.5 rounded-xl bg-primary text-white font-semibold text-sm">Create &amp; Start Plan</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastEl" class="hidden fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-semibold shadow-lg transition max-w-[90vw] truncate"></div>
+
+  <audio id="quranAudioEl" preload="none"></audio>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. COMPLETE 114 SURAHS DIRECTORY
+      ===================================================================== */
+      const SURAHS = [
+        [1,"Al-Fatihah","الفاتحة","The Opener",7,"Meccan",1],
+        [2,"Al-Baqarah","البقرة","The Cow",286,"Medinan",1],
+        [3,"Ali 'Imran","آل عمران","Family of Imran",200,"Medinan",3],
+        [4,"An-Nisa","النساء","The Women",176,"Medinan",4],
+        [5,"Al-Ma'idah","المائدة","The Table Spread",120,"Medinan",6],
+        [6,"Al-An'am","الأنعام","The Cattle",165,"Meccan",7],
+        [7,"Al-A'raf","الأعراف","The Heights",206,"Meccan",8],
+        [8,"Al-Anfal","الأنفال","The Spoils of War",75,"Medinan",9],
+        [9,"At-Tawbah","التوبة","The Repentance",129,"Medinan",10],
+        [10,"Yunus","يونس","Jonah",109,"Meccan",11],
+        [11,"Hud","هود","Hud",123,"Meccan",11],
+        [12,"Yusuf","يوسف","Joseph",111,"Meccan",12],
+        [13,"Ar-Ra'd","الرعد","The Thunder",43,"Medinan",13],
+        [14,"Ibrahim","إبراهيم","Abraham",52,"Meccan",13],
+        [15,"Al-Hijr","الحجر","The Rocky Tract",99,"Meccan",14],
+        [16,"An-Nahl","النحل","The Bee",128,"Meccan",14],
+        [17,"Al-Isra","الإسراء","The Night Journey",111,"Meccan",15],
+        [18,"Al-Kahf","الكهف","The Cave",110,"Meccan",15],
+        [19,"Maryam","مريم","Mary",98,"Meccan",16],
+        [20,"Taha","طه","Ta-Ha",135,"Meccan",16],
+        [21,"Al-Anbya","الأنبياء","The Prophets",112,"Meccan",17],
+        [22,"Al-Hajj","الحج","The Pilgrimage",78,"Medinan",17],
+        [23,"Al-Mu'minun","المؤمنون","The Believers",118,"Meccan",18],
+        [24,"An-Nur","النور","The Light",64,"Medinan",18],
+        [25,"Al-Furqan","الفرقان","The Criterion",77,"Meccan",18],
+        [26,"Ash-Shu'ara","الشعراء","The Poets",227,"Meccan",19],
+        [27,"An-Naml","النمل","The Ant",93,"Meccan",19],
+        [28,"Al-Qasas","القصص","The Stories",88,"Meccan",20],
+        [29,"Al-'Ankabut","العنكبوت","The Spider",69,"Meccan",20],
+        [30,"Ar-Rum","الروم","The Romans",60,"Meccan",21],
+        [31,"Luqman","لقمان","Luqman",34,"Meccan",21],
+        [32,"As-Sajdah","السجدة","The Prostration",30,"Meccan",21],
+        [33,"Al-Ahzab","الأحزاب","The Combined Forces",73,"Medinan",21],
+        [34,"Saba","سبأ","Sheba",54,"Meccan",22],
+        [35,"Fatir","فاطر","Originator",45,"Meccan",22],
+        [36,"Ya-Sin","يس","Ya Sin",83,"Meccan",22],
+        [37,"As-Saffat","الصافات","Those who set the Ranks",182,"Meccan",23],
+        [38,"Sad","ص","The Letter Saad",88,"Meccan",23],
+        [39,"Az-Zumar","الزمر","The Troops",75,"Meccan",23],
+        [40,"Ghafir","غافر","The Forgiver",85,"Meccan",24],
+        [41,"Fussilat","فصلت","Explained in Detail",54,"Meccan",24],
+        [42,"Ash-Shuraa","الشورى","The Consultation",53,"Meccan",25],
+        [43,"Az-Zukhruf","الزخرف","The Ornaments of Gold",89,"Meccan",25],
+        [44,"Ad-Dukhan","الدخان","The Smoke",59,"Meccan",25],
+        [45,"Al-Jathiyah","الجاثية","The Crouching",37,"Meccan",25],
+        [46,"Al-Ahqaf","الأحقاف","The Wind-Curved Sandhills",35,"Meccan",26],
+        [47,"Muhammad","محمد","Muhammad",38,"Medinan",26],
+        [48,"Al-Fath","الفتح","The Victory",29,"Medinan",26],
+        [49,"Al-Hujurat","الحجرات","The Rooms",18,"Medinan",26],
+        [50,"Qaf","ق","The Letter Qaf",45,"Meccan",26],
+        [51,"Adh-Dhariyat","الذاريات","The Winnowing Winds",60,"Meccan",26],
+        [52,"At-Tur","الطور","The Mount",49,"Meccan",27],
+        [53,"An-Najm","النجم","The Star",62,"Meccan",27],
+        [54,"Al-Qamar","القمر","The Moon",55,"Meccan",27],
+        [55,"Ar-Rahman","الرحمن","The Beneficent",78,"Medinan",27],
+        [56,"Al-Waqi'ah","الواقعة","The Inevitable",96,"Meccan",27],
+        [57,"Al-Hadid","الحديد","The Iron",29,"Medinan",27],
+        [58,"Al-Mujadila","المجادلة","The Pleading Woman",22,"Medinan",28],
+        [59,"Al-Hashr","الحشر","The Exile",24,"Medinan",28],
+        [60,"Al-Mumtahanah","الممتحنة","She that is to be examined",13,"Medinan",28],
+        [61,"As-Saf","الصف","The Ranks",14,"Medinan",28],
+        [62,"Al-Jumu'ah","الجمعة","The Congregation, Friday",11,"Medinan",28],
+        [63,"Al-Munafiqun","المنافقون","The Hypocrites",11,"Medinan",28],
+        [64,"At-Taghabun","التغابن","The Mutual Disillusion",18,"Medinan",28],
+        [65,"At-Talaq","الطلاق","The Divorce",12,"Medinan",28],
+        [66,"At-Tahrim","التحريم","The Prohibition",12,"Medinan",28],
+        [67,"Al-Mulk","الملك","The Sovereignty",30,"Meccan",29],
+        [68,"Al-Qalam","القلم","The Pen",52,"Meccan",29],
+        [69,"Al-Haqqah","الحاقة","The Reality",52,"Meccan",29],
+        [70,"Al-Ma'arij","المعارج","The Ascending Stairways",44,"Meccan",29],
+        [71,"Nuh","نوح","Noah",28,"Meccan",29],
+        [72,"Al-Jinn","الجن","The Jinn",28,"Meccan",29],
+        [73,"Al-Muzzammil","المزمل","The Enshrouded One",20,"Meccan",29],
+        [74,"Al-Muddaththir","المدثر","The Cloaked One",56,"Meccan",29],
+        [75,"Al-Qiyamah","القيامة","The Resurrection",40,"Meccan",29],
+        [76,"Al-Insan","الإنسان","The Man",31,"Medinan",29],
+        [77,"Al-Mursalat","المرسلات","The Emissaries",50,"Meccan",29],
+        [78,"An-Naba","النبأ","The Tidings",40,"Meccan",30],
+        [79,"An-Nazi'at","النازعات","Those who drag forth",46,"Meccan",30],
+        [80,"'Abasa","عبس","He Frowned",42,"Meccan",30],
+        [81,"At-Takwir","التكوير","The Overthrowing",29,"Meccan",30],
+        [82,"Al-Infitar","الانفطار","The Cleaving",19,"Meccan",30],
+        [83,"Al-Mutaffifin","المطففين","The Defrauding",36,"Meccan",30],
+        [84,"Al-Inshiqaq","الانشقاق","The Sundering",25,"Meccan",30],
+        [85,"Al-Buruj","البروج","The Mansions of the Stars",22,"Meccan",30],
+        [86,"At-Tariq","الطارق","The Nightcommer",17,"Meccan",30],
+        [87,"Al-A'la","الأعلى","The Most High",19,"Meccan",30],
+        [88,"Al-Ghashiyah","الغاشية","The Overwhelming",26,"Meccan",30],
+        [89,"Al-Fajr","الفجر","The Dawn",30,"Meccan",30],
+        [90,"Al-Balad","البلد","The City",20,"Meccan",30],
+        [91,"Ash-Shams","الشمس","The Sun",15,"Meccan",30],
+        [92,"Al-Layl","الليل","The Night",21,"Meccan",30],
+        [93,"Ad-Duhaa","الضحى","The Morning Hours",11,"Meccan",30],
+        [94,"Ash-Sharh","الشرح","The Relief",8,"Meccan",30],
+        [95,"At-Tin","التين","The Fig",8,"Meccan",30],
+        [96,"Al-'Alaq","العلق","The Clot",19,"Meccan",30],
+        [97,"Al-Qadr","القدر","The Power",5,"Meccan",30],
+        [98,"Al-Bayyinah","البينة","The Clear Proof",8,"Medinan",30],
+        [99,"Az-Zalzalah","الزلزلة","The Earthquake",8,"Medinan",30],
+        [100,"Al-'Adiyat","العاديات","The Courser",11,"Meccan",30],
+        [101,"Al-Qari'ah","القارعة","The Calamity",11,"Meccan",30],
+        [102,"At-Takathur","التكاثر","The Rivalry in world increase",8,"Meccan",30],
+        [103,"Al-'Asr","العصر","The Declining Day",3,"Meccan",30],
+        [104,"Al-Humazah","الهمزة","The Traducer",9,"Meccan",30],
+        [105,"Al-Fil","الفيل","The Elephant",5,"Meccan",30],
+        [106,"Quraysh","قريش","Quraysh",4,"Meccan",30],
+        [107,"Al-Ma'un","الماعون","The Small kindnesses",7,"Meccan",30],
+        [108,"Al-Kawthar","الكوثر","The Abundance",3,"Meccan",30],
+        [109,"Al-Kafirun","الكافرون","The Disbelievers",6,"Meccan",30],
+        [110,"An-Nasr","النصر","The Divine Support",3,"Medinan",30],
+        [111,"Al-Masad","المسد","The Palm Fiber",5,"Meccan",30],
+        [112,"Al-Ikhlas","الإخلاص","The Sincerity",4,"Meccan",30],
+        [113,"Al-Falaq","الفلق","The Daybreak",5,"Meccan",30],
+        [114,"An-Nas","الناس","Mankind",6,"Meccan",30]
+      ];
+
+      /* =====================================================================
+         2. BUILT-IN OFFLINE FALLBACK VERSES
+      ===================================================================== */
+      const BUILTIN_VERSES = {
+        1: [
+          {
+            verse_key: "1:1", verse_number: 1,
+            text_uthmani: "بِسْمِ اللَّهِ الرَّحْمَـٰنِ الرَّحِيمِ",
+            translation: "In the Name of Allah—the Most Compassionate, Most Merciful.",
+            words: [
+              { a: "بِسْمِ", t: "In (the) name", tr: "bismi" },
+              { a: "اللَّهِ", t: "(of) Allah", tr: "Allahi" },
+              { a: "الرَّحْمَـٰنِ", t: "the Most Gracious", tr: "ar-rahmani" },
+              { a: "الرَّحِيمِ", t: "the Most Merciful", tr: "ar-rahimi" }
+            ],
+            tafsir: "Ibn Kathir notes that the Companions began every Surah (except At-Tawbah) with the Bismillah, seeking Allah's blessing and help before reciting or acting. Ar-Rahman signifies Allah's vast mercy encompassing all creation, while Ar-Rahim highlights His special, enduring mercy for the believers."
+          },
+          {
+            verse_key: "1:2", verse_number: 2,
+            text_uthmani: "الْحَمْدُ لِلَّهِ رَبِّ الْعَـٰلَمِينَ",
+            translation: "All praise is for Allah—Lord of all worlds,",
+            words: [
+              { a: "الْحَمْدُ", t: "All praises and thanks", tr: "al-hamdu" },
+              { a: "لِلَّهِ", t: "(be) to Allah", tr: "lillahi" },
+              { a: "رَبِّ", t: "(the) Lord", tr: "rabbi" },
+              { a: "الْعَـٰلَمِينَ", t: "(of) the worlds", tr: "al-'alamin" }
+            ],
+            tafsir: "Al-Hamd combines gratitude and loving praise for Allah's perfection and blessings. Rabb means the Creator, Sustainer, Owner, and Nurturer of everything in existence."
+          },
+          {
+            verse_key: "1:3", verse_number: 3,
+            text_uthmani: "الرَّحْمَـٰنِ الرَّحِيمِ",
+            translation: "the Most Compassionate, Most Merciful,",
+            words: [
+              { a: "الرَّحْمَـٰنِ", t: "The Most Gracious", tr: "ar-rahmani" },
+              { a: "الرَّحِيمِ", t: "the Most Merciful", tr: "ar-rahimi" }
+            ],
+            tafsir: "Following the mention of His Lordship over all worlds, Allah immediately emphasizes His mercy, balancing awe with hope so the believer turns to Him with love and trust."
+          },
+          {
+            verse_key: "1:4", verse_number: 4,
+            text_uthmani: "مَـٰلِكِ يَوْمِ الدِّينِ",
+            translation: "Master of the Day of Judgment.",
+            words: [
+              { a: "مَـٰلِكِ", t: "(The) Master", tr: "maliki" },
+              { a: "يَوْمِ", t: "(of the) Day", tr: "yawmi" },
+              { a: "الدِّينِ", t: "(of) Judgment", tr: "ad-din" }
+            ],
+            tafsir: "On the Day of Recompense (Yawm ad-Din), all worldly authority vanishes and sovereignty belongs exclusively to Allah, Who will judge every soul with absolute justice."
+          },
+          {
+            verse_key: "1:5", verse_number: 5,
+            text_uthmani: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+            translation: "You alone we worship and You alone we ask for help.",
+            words: [
+              { a: "إِيَّاكَ", t: "You Alone", tr: "iyyaka" },
+              { a: "نَعْبُدُ", t: "we worship", tr: "na'budu" },
+              { a: "وَإِيَّاكَ", t: "and You Alone", tr: "wa-iyyaka" },
+              { a: "نَسْتَعِينُ", t: "we ask for help", tr: "nasta'in" }
+            ],
+            tafsir: "Ibn Kathir explains that placing 'You alone' before the verb establishes pure Tawhid (exclusivity in worship) and complete reliance (Tawakkul) upon Allah alone."
+          },
+          {
+            verse_key: "1:6", verse_number: 6,
+            text_uthmani: "اهْدِنَا الصِّرَٰطَ الْمُسْتَقِيمَ",
+            translation: "Guide us along the Straight Path,",
+            words: [
+              { a: "اهْدِنَا", t: "Guide us", tr: "ihdina" },
+              { a: "الصِّرَٰطَ", t: "(to) the path", tr: "as-sirata" },
+              { a: "الْمُسْتَقِيمَ", t: "the straight", tr: "al-mustaqim" }
+            ],
+            tafsir: "The believer asks not only for initial guidance to Islam, but for firmness, deeper clarity, and perseverance upon the Straight Path in every moment of life."
+          },
+          {
+            verse_key: "1:7", verse_number: 7,
+            text_uthmani: "صِرَٰطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّآلِّينَ",
+            translation: "the Path of those You have blessed—not those You are displeased with, or those who are astray.",
+            words: [
+              { a: "صِرَٰطَ", t: "(The) path", tr: "sirata" },
+              { a: "الَّذِينَ", t: "(of) those", tr: "alladhina" },
+              { a: "أَنْعَمْتَ", t: "You have bestowed favor", tr: "an'amta" },
+              { a: "عَلَيْهِمْ", t: "upon them", tr: "'alayhim" },
+              { a: "غَيْرِ", t: "not (of)", tr: "ghayri" },
+              { a: "الْمَغْضُوبِ", t: "those who earned wrath", tr: "al-maghdubi" },
+              { a: "عَلَيْهِمْ", t: "upon themselves", tr: "'alayhim" },
+              { a: "وَلَا", t: "and not", tr: "wa-la" },
+              { a: "الضَّآلِّينَ", t: "(of) those who go astray", tr: "ad-dallin" }
+            ],
+            tafsir: "Those blessed by Allah are described in Surah An-Nisa 4:69: the prophets, the truthful, the martyrs, and the righteous."
+          }
+        ],
+        54: [
+          {
+            verse_key: "54:40", verse_number: 40,
+            text_uthmani: "وَلَقَدْ يَسَّرْنَا الْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ",
+            translation: "And We have certainly made the Qur'an easy for remembrance, so is there any who will remember?",
+            words: [
+              { a: "وَلَقَدْ", t: "And certainly", tr: "wa-laqad" },
+              { a: "يَسَّرْنَا", t: "We have made easy", tr: "yassarna" },
+              { a: "الْقُرْءَانَ", t: "the Quran", tr: "al-qur'ana" },
+              { a: "لِلذِّكْرِ", t: "for remembrance", tr: "lidh-dhikri" },
+              { a: "فَهَلْ", t: "so is (there)", tr: "fa-hal" },
+              { a: "مِن", t: "any", tr: "min" },
+              { a: "مُّدَّكِرٍ", t: "who will receive admonition?", tr: "muddakir" }
+            ],
+            tafsir: "Repeated four times in Surah Al-Qamar, this verse reminds humanity that Allah has made the Quran's recitation, memorization, and core lessons accessible to every sincere heart that turns to it."
+          }
+        ],
+        112: [
+          {
+            verse_key: "112:1", verse_number: 1,
+            text_uthmani: "قُلْ هُوَ اللَّهُ أَحَدٌ",
+            translation: "Say, 'He is Allah—One and Indivisible;'",
+            words: [
+              { a: "قُلْ", t: "Say", tr: "qul" },
+              { a: "هُوَ", t: "He", tr: "huwa" },
+              { a: "اللَّهُ", t: "(is) Allah", tr: "Allahu" },
+              { a: "أَحَدٌ", t: "the One", tr: "ahad" }
+            ],
+            tafsir: "Surah Al-Ikhlas equals one-third of the Quran in reward (Sahih Bukhari) because it encapsulates pure Islamic monotheism (Tawhid)."
+          },
+          {
+            verse_key: "112:2", verse_number: 2,
+            text_uthmani: "اللَّهُ الصَّمَدُ",
+            translation: "Allah—the Sustainer needed by all.",
+            words: [
+              { a: "اللَّهُ", t: "Allah", tr: "Allahu" },
+              { a: "الصَّمَدُ", t: "the Eternal Refuge", tr: "as-samad" }
+            ],
+            tafsir: "As-Samad means the Master Who is completely self-sufficient while all creation depends entirely upon Him for every need."
+          },
+          {
+            verse_key: "112:3", verse_number: 3,
+            text_uthmani: "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+            translation: "He has never had offspring, nor was He born.",
+            words: [
+              { a: "لَمْ", t: "Not", tr: "lam" },
+              { a: "يَلِدْ", t: "He begets", tr: "yalid" },
+              { a: "وَلَمْ", t: "and not", tr: "wa-lam" },
+              { a: "يُولَدْ", t: "He is begotten", tr: "yulad" }
+            ],
+            tafsir: "Allah is above all creaturely limitations: He has no parent, no child, and no partner."
+          },
+          {
+            verse_key: "112:4", verse_number: 4,
+            text_uthmani: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ",
+            translation: "And there is none comparable to Him.",
+            words: [
+              { a: "وَلَمْ", t: "And not", tr: "wa-lam" },
+              { a: "يَكُن", t: "is", tr: "yakun" },
+              { a: "لَّهُۥ", t: "for Him", tr: "lahu" },
+              { a: "كُفُوًا", t: "equivalent", tr: "kufuwan" },
+              { a: "أَحَدٌۢ", t: "any one", tr: "ahad" }
+            ],
+            tafsir: "Nothing in creation resembles Allah in His essence, attributes, or actions."
+          }
+        ],
+        113: [
+          {
+            verse_key: "113:1", verse_number: 1,
+            text_uthmani: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ",
+            translation: "Say, 'I seek refuge in the Lord of the daybreak'",
+            words: [
+              { a: "قُلْ", t: "Say", tr: "qul" },
+              { a: "أَعُوذُ", t: "I seek refuge", tr: "a'udhu" },
+              { a: "بِرَبِّ", t: "in (the) Lord", tr: "bi-rabbi" },
+              { a: "الْفَلَقِ", t: "(of) the daybreak", tr: "al-falaq" }
+            ],
+            tafsir: "The Prophet (SAW) recited Surah Al-Falaq and An-Nas (Al-Mu'awwidhatayn) for protection every morning, evening, and before sleep."
+          },
+          {
+            verse_key: "113:2", verse_number: 2,
+            text_uthmani: "مِن شَرِّ مَا خَلَقَ",
+            translation: "from the evil of whatever He has created,",
+            words: [
+              { a: "مِن", t: "From", tr: "min" },
+              { a: "شَرِّ", t: "(the) evil", tr: "sharri" },
+              { a: "مَا", t: "(of) what", tr: "ma" },
+              { a: "خَلَقَ", t: "He created", tr: "khalaqa" }
+            ],
+            tafsir: "A comprehensive plea for protection from any harm arising from any created being."
+          },
+          {
+            verse_key: "113:3", verse_number: 3,
+            text_uthmani: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",
+            translation: "and from the evil of the night when it grows dark,",
+            words: [
+              { a: "وَمِن", t: "And from", tr: "wa-min" },
+              { a: "شَرِّ", t: "(the) evil", tr: "sharri" },
+              { a: "غَاسِقٍ", t: "(of) darkness", tr: "ghasiqin" },
+              { a: "إِذَا", t: "when", tr: "idha" },
+              { a: "وَقَبَ", t: "it settles", tr: "waqaba" }
+            ],
+            tafsir: "Seeking refuge from dangers and hidden harms that spread in the cover of darkness."
+          },
+          {
+            verse_key: "113:4", verse_number: 4,
+            text_uthmani: "وَمِن شَرِّ النَّفَّـٰثَـٰتِ فِى الْعُقَدِ",
+            translation: "and from the evil of those who practice sorcery when they blow in knots,",
+            words: [
+              { a: "وَمِن", t: "And from", tr: "wa-min" },
+              { a: "شَرِّ", t: "(the) evil", tr: "sharri" },
+              { a: "النَّفَّـٰثَـٰتِ", t: "(of) the blowers", tr: "an-naffathati" },
+              { a: "فِى", t: "in", tr: "fi" },
+              { a: "الْعُقَدِ", t: "the knots", tr: "al-'uqad" }
+            ],
+            tafsir: "Refers to practitioners of magic who blow upon tied knots; nothing can harm anyone except by Allah's permission."
+          },
+          {
+            verse_key: "113:5", verse_number: 5,
+            text_uthmani: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+            translation: "and from the evil of an envier when they envy.",
+            words: [
+              { a: "وَمِن", t: "And from", tr: "wa-min" },
+              { a: "شَرِّ", t: "(the) evil", tr: "sharri" },
+              { a: "حَاسِدٍ", t: "(of) an envier", tr: "hasidin" },
+              { a: "إِذَا", t: "when", tr: "idha" },
+              { a: "حَسَدَ", t: "he envies", tr: "hasada" }
+            ],
+            tafsir: "Seeking refuge from destructive jealousy when an envious person acts upon or projects their envy."
+          }
+        ],
+        114: [
+          {
+            verse_key: "114:1", verse_number: 1,
+            text_uthmani: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ",
+            translation: "Say, 'I seek refuge in the Lord of humankind,'",
+            words: [
+              { a: "قُلْ", t: "Say", tr: "qul" },
+              { a: "أَعُوذُ", t: "I seek refuge", tr: "a'udhu" },
+              { a: "بِرَبِّ", t: "in (the) Lord", tr: "bi-rabbi" },
+              { a: "النَّاسِ", t: "(of) mankind", tr: "an-nas" }
+            ],
+            tafsir: "We turn to Allah by three majestic attributes—Lord, Sovereign, and God of humanity—for protection against internal spiritual whispering."
+          },
+          {
+            verse_key: "114:2", verse_number: 2,
+            text_uthmani: "مَلِكِ النَّاسِ",
+            translation: "the Master of humankind,",
+            words: [
+              { a: "مَلِكِ", t: "(The) King", tr: "maliki" },
+              { a: "النَّاسِ", t: "(of) mankind", tr: "an-nas" }
+            ],
+            tafsir: "Allah is the true Sovereign over every human heart and destiny."
+          },
+          {
+            verse_key: "114:3", verse_number: 3,
+            text_uthmani: "إِلَـٰهِ النَّاسِ",
+            translation: "the God of humankind,",
+            words: [
+              { a: "إِلَـٰهِ", t: "(The) God", tr: "ilahi" },
+              { a: "النَّاسِ", t: "(of) mankind", tr: "an-nas" }
+            ],
+            tafsir: "The One and Only Deity worthy of all worship, devotion, and obedience."
+          },
+          {
+            verse_key: "114:4", verse_number: 4,
+            text_uthmani: "مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ",
+            translation: "from the evil of the lurking whisperer—",
+            words: [
+              { a: "مِن", t: "From", tr: "min" },
+              { a: "شَرِّ", t: "(the) evil", tr: "sharri" },
+              { a: "الْوَسْوَاسِ", t: "(of) the whisperer", tr: "al-waswasi" },
+              { a: "الْخَنَّاسِ", t: "the one who withdraws", tr: "al-khannas" }
+            ],
+            tafsir: "Al-Khannas describes Shaytan, who whispers when a person becomes heedless and retreats immediately when the believer remembers Allah."
+          },
+          {
+            verse_key: "114:5", verse_number: 5,
+            text_uthmani: "الَّذِى يُوَسْوِسُ فِى صُدُورِ النَّاسِ",
+            translation: "who whispers into the hearts of humankind—",
+            words: [
+              { a: "الَّذِى", t: "The one who", tr: "alladhi" },
+              { a: "يُوَسْوِسُ", t: "whispers", tr: "yuwaswisu" },
+              { a: "فِى", t: "in", tr: "fi" },
+              { a: "صُدُورِ", t: "(the) breasts", tr: "suduri" },
+              { a: "النَّاسِ", t: "(of) mankind", tr: "an-nas" }
+            ],
+            tafsir: "Whispering targets the heart and mind with doubts, temptations, and distractions."
+          },
+          {
+            verse_key: "114:6", verse_number: 6,
+            text_uthmani: "مِنَ الْجِنَّةِ وَالنَّاسِ",
+            translation: "from among jinn and humankind.",
+            words: [
+              { a: "مِنَ", t: "From", tr: "mina" },
+              { a: "الْجِنَّةِ", t: "the jinn", tr: "al-jinnati" },
+              { a: "وَالنَّاسِ", t: "and mankind", tr: "wan-nas" }
+            ],
+            tafsir: "Evil incitement comes both from unseen devils among the jinn and from harmful companions among people."
+          }
+        ]
+      };
+
+      const ALQURAN_CLOUD_EDITIONS = {
+        "131": "en.asad",
+        "20": "en.sahih",
+        "161": "bn.bengali",
+        "213": "bn.bengali",
+        "97": "ur.jalandhry",
+        "33": "id.indonesian"
+      };
+
+      const RECITERS = [
+        { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary" },
+        { id: "Alafasy_128kbps", name: "Mishary Rashid Alafasy" },
+        { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)" },
+        { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi" },
+        { id: "Abdurrahmaan_As-Sudais_192kbps", name: "Abdur-Rahman As-Sudais" },
+        { id: "MaherAlMuaiqly128kbps", name: "Maher Al-Muaiqly" },
+        { id: "Yasser_Ad-Dussary_128kbps", name: "Yasser Al-Dosari" }
+      ];
+
+      const DEFAULT_PLANS = [
+        { id: "plan-month", category: "Read Complete Quran", title: "Quran in a Month", days: 30, startSurah: 1, desc: "Read 1 Juz per day to complete all 30 Juz in 30 days." },
+        { id: "plan-4months", category: "Read Complete Quran", title: "Quran in 4 Months", days: 120, startSurah: 1, desc: "A steady pace of ~5 pages daily for consistent reflection." },
+        { id: "plan-year", category: "Read Complete Quran", title: "Quran in a Year", days: 365, startSurah: 1, desc: "Less than 2 pages a day to finish the entire Quran in a year." },
+        { id: "plan-reflection", category: "Understand Quran", title: "Journey Of Reflection", days: 10, startSurah: 1, desc: "10 foundational Surahs with word-by-word meaning and Tafsir." },
+        { id: "plan-juz30", category: "Understand Quran", title: "Understand the Juz 30", days: 37, startSurah: 78, desc: "One Surah a day from An-Naba (78) to An-Nas (114)." },
+        { id: "plan-last20", category: "Understand Quran", title: "Tafsir of Last 20 Surahs", days: 60, startSurah: 95, desc: "Deepen your Salah by mastering the Tafsir of the final 20 Surahs." },
+        { id: "plan-123", category: "Understand Quran", title: "Deep Dive into 123 Ayahs", days: 123, startSurah: 2, desc: "Study one transformative Ayah and its commentary every day." },
+        { id: "plan-prayer", category: "Understand Quran", title: "Meaningful Prayer", days: 33, startSurah: 1, desc: "Understand every word recited during daily prayers." }
+      ];
+
+      const TOPICS = [
+        {
+          id: "allah", title: "Allah ﷻ", icon: "sparkles",
+          verses: [
+            { surah: 2, ayah: 255, arabic: "اللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ الْحَىُّ الْقَيُّومُ", text: "Allah! There is no deity worthy of worship except Him, the Ever-Living, All-Sustaining." },
+            { surah: 112, ayah: 1, arabic: "قُلْ هُوَ اللَّهُ أَحَدٌ", text: "Say, 'He is Allah—One and Indivisible.'" }
+          ]
+        },
+        {
+          id: "aqidah", title: "Aqidah (Belief)", icon: "shield-check",
+          verses: [
+            { surah: 2, ayah: 285, arabic: "ءَامَنَ الرَّسُولُ بِمَآ أُنزِلَ إِلَيْهِ مِن رَّبِّهِۦ وَالْمُؤْمِنُونَ", text: "The Messenger firmly believes in what has been revealed to him from his Lord, and so do the believers." },
+            { surah: 1, ayah: 5, arabic: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", text: "You alone we worship and You alone we ask for help." }
+          ]
+        },
+        {
+          id: "ibadah", title: "Ibadah (Worship of Allah)", icon: "heart-handshake",
+          verses: [
+            { surah: 51, ayah: 56, arabic: "وَمَا خَلَقْتُ الْجِنَّ وَالْإِنسَ إِلَّا لِيَعْبُدُونِ", text: "I did not create jinn and humans except to worship Me." },
+            { surah: 29, ayah: 45, arabic: "إِنَّ الصَّلَوٰةَ تَنْهَىٰ عَنِ الْفَحْشَآءِ وَالْمُنكَرِ", text: "Indeed, prayer prohibits immorality and wrongdoing." }
+          ]
+        },
+        {
+          id: "akhirah", title: "Akhirah (Afterlife)", icon: "sunrise",
+          verses: [
+            { surah: 3, ayah: 185, arabic: "كُلُّ نَفْسٍ ذَآئِقَةُ الْمَوْتِ", text: "Every soul will taste death, and you will only be given your full compensation on the Day of Resurrection." },
+            { surah: 99, ayah: 7, arabic: "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ", text: "So whoever does an atom's weight of good will see it." }
+          ]
+        },
+        {
+          id: "etiquette", title: "Etiquette and Manners", icon: "award",
+          verses: [
+            { surah: 49, ayah: 11, arabic: "لَا يَسْخَرْ قَوْمٌ مِّن قَوْمٍ عَسَىٰٓ أَن يَكُونُوا۟ خَيْرًا مِّنْهُمْ", text: "Do not let some people ridicule others; perhaps they are better than them." },
+            { surah: 17, ayah: 23, arabic: "وَبِالْوَٰلِدَيْنِ إِحْسَـٰنًا", text: "And be dutiful and good to parents." }
+          ]
+        },
+        {
+          id: "history", title: "History & Biographies", icon: "hourglass",
+          verses: [
+            { surah: 12, ayah: 3, arabic: "نَحْنُ نَقُصُّ عَلَيْكَ أَحْسَنَ الْقَصَصِ", text: "We relate to you the best of stories through what We have revealed to you of this Quran." },
+            { surah: 18, ayah: 10, arabic: "رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا", text: "Our Lord! Grant us mercy from Yourself and guide us rightly through our ordeal." }
+          ]
+        },
+        {
+          id: "muamalat", title: "Mu'amalat (Dealings)", icon: "scale",
+          verses: [
+            { surah: 2, ayah: 275, arabic: "وَأَحَلَّ اللَّهُ الْبَيْعَ وَحَرَّمَ الرِّبَوٰا۟", text: "Allah has permitted trade and forbidden interest (riba)." },
+            { surah: 4, ayah: 58, arabic: "إِنَّ اللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا۟ الْأَمَـٰنَـٰتِ إِلَىٰٓ أَهْلِهَا", text: "Indeed, Allah commands you to return trusts to their rightful owners." }
+          ]
+        },
+        {
+          id: "family", title: "Family", icon: "users",
+          verses: [
+            { surah: 30, ayah: 21, arabic: "وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً", text: "And He placed between you affection and mercy." },
+            { surah: 25, ayah: 74, arabic: "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَٰجِنَا وَذُرِّيَّـٰتِنَا قُرَّةَ أَعْيُنٍ", text: "Our Lord! Bless us with righteous spouses and offspring who will be the joy of our hearts." }
+          ]
+        },
+        {
+          id: "emotions", title: "Emotions & Patience", icon: "heart",
+          verses: [
+            { surah: 94, ayah: 5, arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", text: "So surely with hardship comes ease." },
+            { surah: 13, ayah: 28, arabic: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", text: "Surely in the remembrance of Allah do hearts find comfort." }
+          ]
+        }
+      ];
+
+      const DAILY_AYAHS = [
+        { ref: "Surah Al-Qamar 54:40", arabic: "وَلَقَدْ يَسَّرْنَا الْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ", text: "And We have certainly made the Qur'an easy for remembrance, so is there any who will remember?" },
+        { ref: "Surah Al-Muddaththir 74:55", arabic: "فَمَن شَآءَ ذَكَرَهُۥ", text: "Then whoever wills will remember it." },
+        { ref: "Surah Ash-Sharh 94:5-6", arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا", text: "So surely with hardship comes ease. Surely with that hardship comes more ease." },
+        { ref: "Surah Ar-Ra'd 13:28", arabic: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", text: "Surely in the remembrance of Allah do hearts find comfort." },
+        { ref: "Surah Al-Baqarah 2:286", arabic: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", text: "Allah does not require of any soul more than what it can afford." }
+      ];
+
+      /* =====================================================================
+         3. PERSISTENT STATE
+      ===================================================================== */
+      const STORAGE_KEY = "f4t_alquran_wbw_v2";
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return null;
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            settings: state.settings,
+            lastRead: state.lastRead,
+            bookmarks: state.bookmarks,
+            notes: state.notes,
+            myPlans: state.myPlans,
+            customPlans: state.customPlans,
+            stats: state.stats
+          }));
+        } catch (_) {}
+      }
+
+      const saved = loadSavedState() || {};
+      const todayIndex = new Date().getDay();
+
+      const state = {
+        activeTab: "home",
+        inReader: false,
+        currentSurah: (saved.lastRead && saved.lastRead.surah) || 1,
+        currentAyah: (saved.lastRead && saved.lastRead.ayah) || 1,
+        readerMode: "wbw",
+        scriptMode: "uthmani",
+        surahFilter: "all",
+        plannerSubtab: "find",
+        librarySubtab: "bookmarks",
+        dailyAyahIdx: 0,
+        versesCache: {},
+        tafsirCache: {},
+        settings: Object.assign({
+          translationId: "131",
+          arabicSize: 28,
+          showWbw: true,
+          showTranslit: false,
+          tajweed: true,
+          darkMode: false,
+          autoFollowRoom: true
+        }, saved.settings || {}),
+        lastRead: saved.lastRead || { surah: 1, ayah: 1 },
+        bookmarks: Array.isArray(saved.bookmarks) ? saved.bookmarks : ["1:1", "54:40"],
+        notes: saved.notes || {},
+        myPlans: saved.myPlans || {},
+        customPlans: Array.isArray(saved.customPlans) ? saved.customPlans : [],
+        stats: Object.assign({
+          todayMin: 2,
+          goalMin: 10,
+          streak: 1,
+          weekMinutes: [0, 0, 0, 0, 0, 0, 0],
+          usedAudio: false,
+          usedTafsir: false,
+          usedSearch: false
+        }, saved.stats || {}),
+        audio: {
+          playing: false,
+          reciter: "Husary_128kbps",
+          startAyah: 1,
+          endAyah: 7,
+          currentAyah: 1,
+          repeatAyah: 1,
+          repeatAyahLeft: 1,
+          repeatRange: 1,
+          repeatRangeLeft: 1,
+          speed: 1
+        }
+      };
+
+      if (!Array.isArray(state.stats.weekMinutes) || state.stats.weekMinutes.length !== 7) {
+        state.stats.weekMinutes = [0, 0, 0, 0, 0, 0, 0];
+      }
+      if (state.stats.weekMinutes[todayIndex] < state.stats.todayMin) {
+        state.stats.weekMinutes[todayIndex] = state.stats.todayMin;
+      }
+
+      /* =====================================================================
+         4. FREE4TALK EXTERNAL APP SDK BRIDGE
+      ===================================================================== */
+      const Free4Talk = (() => {
+        let parentOrigin = "*";
+        const sdk = {
+          me: null,
+          participants: [],
+          displayMode: "NORMAL",
+          ready: false,
+          readySent: false,
+          isEmbedded: Boolean(window.parent && window.parent !== window)
+        };
+
+        window.addEventListener("message", (event) => {
+          if (!sdk.isEmbedded || event.source !== window.parent) return;
+          if (
+            parentOrigin !== "*" &&
+            event.origin !== parentOrigin &&
+            event.origin !== "https://www.free4talk.com" &&
+            event.origin !== "https://free4talk.com" &&
+            !event.origin.startsWith("http://localhost:")
+          ) {
+            return;
+          }
+          parentOrigin = event.origin || "*";
+          const payload = event.data;
+          if (!payload || typeof payload !== "object" || typeof payload.cmd !== "string") return;
+
+          switch (payload.cmd) {
+            case "ME":
+              if (payload.data && typeof payload.data.id === "string") {
+                sdk.me = { id: payload.data.id, role: payload.data.role || "GUEST" };
+                updateRoomUI();
+              }
+              break;
+            case "PARTICIPANT_LIST":
+              if (Array.isArray(payload.data)) {
+                sdk.participants = payload.data
+                  .filter((p) => p && typeof p.id === "string")
+                  .map((p) => ({ id: p.id, role: p.role || "GUEST" }));
+                updateRoomUI();
+              }
+              break;
+            case "DISPLAY_MODE":
+              if (payload.data === "NORMAL" || payload.data === "MINIMIZED") {
+                sdk.displayMode = payload.data;
+                if (payload.data === "MINIMIZED" && state.audio.playing) {
+                  stopAudio();
+                }
+              }
+              break;
+            case "READY":
+              sdk.ready = true;
+              updateRoomUI();
+              break;
+            case "MESSAGE":
+              if (typeof payload.from === "string" && payload.data) {
+                handleIncomingRoomMessage(payload.data, payload.from);
+              }
+              break;
+            default:
+              break;
+          }
+        });
+
+        function sendReady() {
+          if (!sdk.isEmbedded || sdk.readySent) return false;
+          sdk.readySent = true;
+          try {
+            window.parent.postMessage({ cmd: "READY" }, parentOrigin);
+            return true;
+          } catch (_) {
+            try {
+              window.parent.postMessage({ cmd: "READY" }, "*");
+              return true;
+            } catch (_e) {
+              return false;
+            }
+          }
+        }
+
+        function broadcastTcp(data) {
+          if (!sdk.isEmbedded || !sdk.ready) return false;
+          const myId = sdk.me ? sdk.me.id : null;
+          const recipients = Array.from(
+            new Set(
+              sdk.participants
+                .map((p) => (p && typeof p.id === "string" ? p.id.trim() : ""))
+                .filter((id) => id.length > 0 && id !== myId)
+            )
+          );
+          if (recipients.length === 0) return false;
+          try {
+            window.parent.postMessage(
+              { cmd: "MESSAGE", protocol: "TCP", to: recipients.join("|"), data },
+              parentOrigin
+            );
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function createClientIframe(type, id, styleOpts = {}) {
+          const opts = {
+            fontFamily: "Inter, sans-serif", fontSize: "12px", fontWeight: "600",
+            color: state.settings.darkMode ? "#eef6f0" : "#142419",
+            width: type === "avatar" ? "28px" : "140px",
+            height: type === "avatar" ? "28px" : "20px",
+            ...styleOpts
+          };
+          const params = new window.URLSearchParams({ type, id, ...opts });
+          const iframe = document.createElement("iframe");
+          const base = parentOrigin && parentOrigin.startsWith("http") ? parentOrigin : "https://www.free4talk.com";
+          iframe.src = `${base}/external-app-client.html?${params.toString()}`;
+          iframe.setAttribute("sandbox", "allow-scripts allow-same-origin");
+          iframe.setAttribute("scrolling", "no");
+          iframe.setAttribute("tabindex", "-1");
+          iframe.style.border = "0";
+          iframe.style.width = opts.width;
+          iframe.style.height = opts.height;
+          return iframe;
+        }
+
+        return { sdk, sendReady, broadcastTcp, createClientIframe };
+      })();
+
+      function handleIncomingRoomMessage(data) {
+        if (!data || typeof data !== "object") return;
+        if (data.type === "SYNC_AYAH" && state.settings.autoFollowRoom) {
+          const surahNum = Number(data.surah);
+          const ayahNum = Number(data.ayah) || 1;
+          if (surahNum >= 1 && surahNum <= 114) {
+            if (data.mode === "wbw" || data.mode === "mushaf") {
+              state.readerMode = data.mode;
+            }
+            openSurahReader(surahNum, ayahNum, true);
+            showToast(`Room synced to ${getSurah(surahNum)[1]} ${surahNum}:${ayahNum}`);
+          }
+        }
+      }
+
+      function syncCurrentAyahToRoom(surahNum, ayahNum) {
+        const sent = Free4Talk.broadcastTcp({
+          type: "SYNC_AYAH",
+          surah: surahNum,
+          ayah: ayahNum,
+          mode: state.readerMode
+        });
+        if (sent) {
+          showToast(`Synced ${getSurah(surahNum)[1]} ${surahNum}:${ayahNum} to room`);
+        } else {
+          showToast(`Ready to sync ${getSurah(surahNum)[1]} ${surahNum}:${ayahNum} in Free4Talk`);
+        }
+      }
+
+      /* =====================================================================
+         5. HELPERS & UTILITIES
+      ===================================================================== */
+      const $ = (id) => document.getElementById(id);
+      const isDesktopSplit = () => window.innerWidth >= 1024;
+
+      function getSurah(num) {
+        return SURAHS[num - 1] || SURAHS[0];
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function stripHtmlTags(str) {
+        return String(str || "").replace(/<[^>]*>/g, "");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toastEl");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard")).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("Copied to clipboard"); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function applyTajweedVisual(arabic) {
+        arabic = String(arabic || '').replace(/\u0671/g, '\u0627');
+        if (!state.settings.tajweed) return escapeHtml(arabic);
+        const safe = escapeHtml(arabic);
+        return safe
+          .replace(/([نم]ّ[\u064B-\u0652]?)/g, '<span class="tj-ghunnah">$1</span>')
+          .replace(/([قطبجد]ْ)/g, '<span class="tj-qalqalah">$1</span>')
+          .replace(/(آ|ـٰ|ٰ)/g, '<span class="tj-madd">$1</span>');
+      }
+
+      function openModal(id) {
+        $(id).classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
+      }
+      function closeModal(id) {
+        $(id).classList.add("hidden");
+      }
+
+      function applyThemeAndFonts() {
+        document.documentElement.classList.toggle("dark", Boolean(state.settings.darkMode));
+        document.documentElement.style.setProperty("--arabic-size", `${state.settings.arabicSize}px`);
+        $("arabicFontSizeVal").textContent = `${state.settings.arabicSize}px`;
+        $("arabicFontSizeRange").value = state.settings.arabicSize;
+        $("translationSelect").value = state.settings.translationId;
+        $("toggleWbw").checked = state.settings.showWbw;
+        $("toggleTranslit").checked = state.settings.showTranslit;
+        $("toggleTajweed").checked = state.settings.tajweed;
+        $("toggleDarkMode").checked = state.settings.darkMode;
+        $("toggleAutoFollow").checked = state.settings.autoFollowRoom;
+      }
+
+      /* =====================================================================
+         6. DESKTOP SURAH SIDEBAR & NAVIGATION
+      ===================================================================== */
+      function renderDesktopSurahSidebar() {
+        const listEl = $("desktopSurahList");
+        if (!listEl) return;
+        const q = ($("desktopSurahSearch").value || "").trim().toLowerCase();
+        const items = SURAHS.filter((s) =>
+          !q || String(s[0]) === q || s[1].toLowerCase().includes(q) || s[3].toLowerCase().includes(q) || s[2].includes(q)
+        );
+        listEl.innerHTML = items.map((s) => {
+          const active = state.inReader && state.currentSurah === s[0];
+          return `
+            <button type="button" data-open-surah="${s[0]}" class="w-full px-2.5 py-2 rounded-xl border border-transparent hover:bg-primary-soft/60 flex items-center justify-between gap-2 text-left transition ${active ? "desktop-surah-active" : ""}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-primary-soft text-primary font-bold text-[11px] flex items-center justify-center shrink-0">${s[0]}</span>
+                <div class="min-w-0">
+                  <div class="font-semibold text-xs truncate">${escapeHtml(s[1])}</div>
+                  <div class="text-[10px] opacity-65 truncate">${escapeHtml(s[3])}</div>
+                </div>
+              </div>
+              <span class="arabic-uthmani text-base text-primary font-bold shrink-0">${s[2]}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        state.inReader = false;
+
+        ["home", "reader", "planner", "topics", "library", "stats"].forEach((v) => {
+          const sec = $(`view-${v}`);
+          if (sec) sec.classList.toggle("hidden", v !== tab);
+        });
+
+        $("headerBackBtn").classList.add("hidden");
+        $("surahSwitcherBtn").classList.add("hidden");
+        $("surahSwitcherBtn").classList.remove("flex");
+        $("mushafToggleBtn").classList.add("hidden");
+        $("headerTitleWrap").classList.remove("hidden");
+        $("miniAudioBar").classList.add("hidden");
+
+        const titles = {
+          home: ["Al Quran (Tafsir & by Word)", "Word-by-Word • Tafsir • Mushaf"],
+          planner: ["Planner", "Structured daily Quran goals"],
+          topics: ["Explore by Topic", "Curated Quranic themes & verses"],
+          library: ["Library", "Saved bookmarks & reflections"],
+          stats: ["Stats", "Daily reading habit & streaks"]
+        };
+        $("headerTitle").textContent = titles[tab][0];
+        $("headerSubtitle").textContent = titles[tab][1];
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          const isMatch = btn.dataset.tab === tab;
+          btn.classList.toggle("bg-white/20", isMatch);
+          btn.classList.toggle("text-white", isMatch);
+          btn.classList.toggle("text-white/75", !isMatch);
+        });
+
+        renderDesktopSurahSidebar();
+        if (tab === "home") renderHomeView();
+        if (tab === "planner") renderPlannerView();
+        if (tab === "topics") renderTopicsView();
+        if (tab === "library") renderLibraryView();
+        if (tab === "stats") renderStatsView();
+
+        $("mainViewport").scrollTop = 0;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function updateRoomUI() {
+        const count = Math.max(1, Free4Talk.sdk.participants.length);
+        $("roomCountBadge").textContent = String(count);
+        $("sidebarRoomCount").textContent = count > 1 ? `${count} Live` : "Room";
+
+        if (Free4Talk.sdk.isEmbedded) {
+          const role = Free4Talk.sdk.me ? Free4Talk.sdk.me.role : "GUEST";
+          $("roomStatusSubtitle").textContent = `Connected to Free4Talk • ${count} in room (${role})`;
+          $("statsUserName").textContent = role === "OWNER" ? "Room Host" : "Room Participant";
+        } else {
+          $("roomStatusSubtitle").textContent = "Standalone preview — Live TCP sync activates inside Free4Talk rooms";
+        }
+
+        const list = $("roomParticipantsList");
+        list.innerHTML = "";
+        if (Free4Talk.sdk.participants.length > 0) {
+          Free4Talk.sdk.participants.forEach((p) => {
+            const row = document.createElement("div");
+            row.className = "flex items-center justify-between p-2 rounded-xl surface-muted";
+            const left = document.createElement("div");
+            left.className = "flex items-center gap-2";
+            left.appendChild(Free4Talk.createClientIframe("avatar", p.id));
+            left.appendChild(Free4Talk.createClientIframe("name", p.id));
+            const badge = document.createElement("span");
+            badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-soft text-primary";
+            badge.textContent = p.role || "GUEST";
+            row.appendChild(left);
+            row.appendChild(badge);
+            list.appendChild(row);
+          });
+        } else {
+          list.innerHTML = `<div class="p-3 rounded-xl surface-muted text-xs opacity-75">You (Local Preview). Open this app inside a Free4Talk voice room to sync Surahs &amp; Ayahs live with everyone.</div>`;
+        }
+      }
+
+      /* =====================================================================
+         7. HOME VIEW (114 SURAHS)
+      ===================================================================== */
+      function renderHomeView() {
+        const lr = getSurah(state.lastRead.surah);
+        $("lastReadTitle").textContent = `${lr[0]}. ${lr[1]} — Ayah ${state.lastRead.ayah}`;
+        $("lastReadMeta").textContent = `${lr[5]} • ${lr[4]} Ayahs • ${lr[3]}`;
+
+        const query = ($("surahSearchInput").value || "").trim().toLowerCase();
+        const filtered = SURAHS.filter((s) => {
+          if (state.surahFilter !== "all" && s[5] !== state.surahFilter) return false;
+          if (!query) return true;
+          return (
+            String(s[0]) === query ||
+            s[1].toLowerCase().includes(query) ||
+            s[3].toLowerCase().includes(query) ||
+            s[2].includes(query)
+          );
+        });
+
+        const grid = $("surahListGrid");
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="col-span-full surface-card rounded-2xl p-6 text-center text-sm opacity-70">No Surahs matched "${escapeHtml(query)}".</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((s) => `
+          <button type="button" data-open-surah="${s[0]}" class="surah-card text-left surface-card hover:border-emerald-500 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-2 transition shadow-sm">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">${s[0]}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm truncate">${escapeHtml(s[1])}</div>
+                <div class="text-[11px] opacity-65 truncate">${escapeHtml(s[3])} • ${s[4]} Ayahs</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="arabic-uthmani text-lg font-bold text-primary leading-tight">${s[2]}</div>
+              <div class="text-[10px] opacity-60">${s[5] === "Meccan" ? "Makki" : "Madani"}</div>
+            </div>
+          </button>
+        `).join("");
+      }
+
+      /* =====================================================================
+         8. READER VIEW (DUAL PUBLIC API FAILOVER + BUILT-IN OFFLINE)
+      ===================================================================== */
+      async function fetchFromAlQuranCloud(surahNum, transId) {
+        const edition = ALQURAN_CLOUD_EDITIONS[transId] || "en.sahih";
+        const url = `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,${edition}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Cloud HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json.data || json.data.length < 2) throw new Error("Incomplete cloud payload");
+        const arAyahs = json.data[0].ayahs || [];
+        const trAyahs = json.data[1].ayahs || [];
+        return arAyahs.map((a, i) => ({
+          verse_key: `${surahNum}:${a.numberInSurah}`,
+          verse_number: a.numberInSurah,
+          text_uthmani: a.text,
+          text_indopak: a.text,
+          translation: (trAyahs[i] && trAyahs[i].text) || "",
+          words: a.text.split(/\s+/).filter(Boolean).map((w) => ({ a: w, indopak: w, t: "", tr: "" }))
+        }));
+      }
+
+      async function fetchSurahVerses(surahNum) {
+        const transId = state.settings.translationId;
+        const cacheKey = `${surahNum}_${transId}`;
+        if (state.versesCache[cacheKey]) return state.versesCache[cacheKey];
+
+        const statusBanner = $("readerStatusBanner");
+        const statusText = $("readerStatusText");
+        const retryBtn = $("retryFetchBtn");
+        statusBanner.classList.remove("hidden");
+        retryBtn.classList.add("hidden");
+        statusText.textContent = `Loading Surah ${getSurah(surahNum)[1]} (Word-by-Word & Translation)...`;
+
+        // Primary: Quran.com v4 Public Keyless API (full Word-by-Word + Uthmani/IndoPak + Multi-language)
+        try {
+          const allVerses = [];
+          let page = 1;
+          let totalPages = 1;
+          while (page <= totalPages && page <= 6) {
+            const url = `https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?language=en&words=true&translations=${transId}&word_fields=text_uthmani,text_indopak&fields=text_uthmani,text_indopak&per_page=50&page=${page}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (Array.isArray(data.verses)) {
+              data.verses.forEach((v) => {
+                const words = (v.words || [])
+                  .filter((w) => w.char_type_name === "word")
+                  .map((w) => ({
+                    a: w.text_uthmani || w.text || "",
+                    indopak: w.text_indopak || w.text_uthmani || w.text || "",
+                    t: (w.translation && w.translation.text) || "",
+                    tr: (w.transliteration && w.transliteration.text) || ""
+                  }));
+                const trText = v.translations && v.translations[0] ? stripHtmlTags(v.translations[0].text) : "";
+                allVerses.push({
+                  verse_key: v.verse_key,
+                  verse_number: v.verse_number,
+                  text_uthmani: v.text_uthmani || words.map((w) => w.a).join(" "),
+                  text_indopak: v.text_indopak || words.map((w) => w.indopak).join(" "),
+                  translation: trText,
+                  words
+                });
+              });
+            }
+            totalPages = (data.pagination && data.pagination.total_pages) || 1;
+            page++;
+          }
+
+          if (allVerses.length > 0) {
+            state.versesCache[cacheKey] = allVerses;
+            statusBanner.classList.add("hidden");
+            return allVerses;
+          }
+          throw new Error("Empty primary response");
+        } catch (_) {
+          // Secondary: AlQuran.cloud Public Keyless API failover
+          try {
+            const cloudVerses = await fetchFromAlQuranCloud(surahNum, transId);
+            if (cloudVerses.length > 0) {
+              state.versesCache[cacheKey] = cloudVerses;
+              statusBanner.classList.add("hidden");
+              return cloudVerses;
+            }
+          } catch (_e) {}
+
+          // Tertiary: Built-in offline fallback
+          if (BUILTIN_VERSES[surahNum]) {
+            statusText.textContent = "Showing built-in offline copy (connect to internet for full 114-Surah API).";
+            return BUILTIN_VERSES[surahNum];
+          }
+          statusText.textContent = "Could not reach Quran API right now. Built-in offline Surahs: Al-Fatihah (1), Al-Qamar (54:40), Al-Ikhlas (112), Al-Falaq (113), An-Nas (114).";
+          retryBtn.classList.remove("hidden");
+          return [];
+        }
+      }
+
+      async function openSurahReader(surahNum, targetAyah = 1, fromSync = false) {
+        state.inReader = true;
+        state.currentSurah = surahNum;
+        state.currentAyah = targetAyah;
+        state.lastRead = { surah: surahNum, ayah: targetAyah };
+        saveState();
+
+        const s = getSurah(surahNum);
+        ["home", "planner", "topics", "library", "stats"].forEach((v) => $(`view-${v}`).classList.add("hidden"));
+        $("view-reader").classList.remove("hidden");
+
+        $("headerBackBtn").classList.remove("hidden");
+        $("headerTitleWrap").classList.add("hidden");
+        $("surahSwitcherBtn").classList.remove("hidden");
+        $("surahSwitcherBtn").classList.add("flex");
+        $("surahSwitcherLabel").textContent = `${s[0]}. ${s[1]}`;
+        $("mushafToggleBtn").classList.remove("hidden");
+        $("miniAudioBar").classList.remove("hidden");
+
+        $("readerMetaLine").textContent = `Juz ${s[6]} • ${s[5]} • ${s[4]} Ayahs`;
+        $("readerSurahNum").textContent = String(s[0]);
+        $("readerSurahName").textContent = s[1];
+        $("readerSurahEnglish").textContent = `${s[3]} • ${s[4]} Ayahs`;
+        $("readerSurahArabic").textContent = s[2];
+        $("bismillahBanner").classList.toggle("hidden", surahNum === 9 || surahNum === 1);
+
+        state.audio.startAyah = targetAyah;
+        state.audio.endAyah = s[4];
+        state.audio.currentAyah = targetAyah;
+        updateMiniAudioUI();
+        renderDesktopSurahSidebar();
+
+        $("prevSurahBtn").disabled = surahNum <= 1;
+        $("prevSurahBtn").classList.toggle("opacity-40", surahNum <= 1);
+        $("nextSurahBtn").disabled = surahNum >= 114;
+        $("nextSurahBtn").classList.toggle("opacity-40", surahNum >= 114);
+
+        const verses = await fetchSurahVerses(surahNum);
+        renderReaderVerses(verses);
+
+        if (targetAyah > 1) {
+          setTimeout(() => {
+            const targetEl = document.getElementById(`ayah-card-${surahNum}-${targetAyah}`);
+            if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 120);
+        } else {
+          $("mainViewport").scrollTop = 0;
+        }
+
+        if (!fromSync && window.lucide) lucide.createIcons();
+      }
+
+      function renderReaderVerses(verses) {
+        const s = getSurah(state.currentSurah);
+        const isMushaf = state.readerMode === "mushaf";
+
+        $("readerModeWbwBtn").className = isMushaf
+          ? "px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold surface-muted transition"
+          : "px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-primary text-white transition";
+        $("readerModeMushafBtn").className = isMushaf
+          ? "px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-primary text-white transition"
+          : "px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold surface-muted transition";
+
+        $("wbwContainer").classList.toggle("hidden", isMushaf);
+        $("mushafContainer").classList.toggle("hidden", !isMushaf);
+
+        if (!verses || verses.length === 0) {
+          $("wbwContainer").innerHTML = "";
+          $("mushafBody").innerHTML = "";
+          return;
+        }
+
+        const scriptClass = state.scriptMode === "indopak" ? "arabic-indopak" : "arabic-uthmani";
+        $("wbwContainer").innerHTML = verses.map((v) => {
+          const isBookmarked = state.bookmarks.includes(v.verse_key);
+          const hasNote = Boolean(state.notes[v.verse_key]);
+          const isPlayingThis = state.audio.playing && state.audio.currentAyah === v.verse_number;
+          const hasWbwMeanings = v.words && v.words.some((w) => w.t);
+
+          const wordsHtml = state.settings.showWbw && hasWbwMeanings
+            ? `<div class="flex flex-wrap flex-row-reverse justify-start gap-x-2 sm:gap-x-3 gap-y-2.5 py-1.5">
+                ${v.words.map((w, idx) => {
+                  const arab = state.scriptMode === "indopak" && w.indopak ? w.indopak : w.a;
+                  return `
+                    <button type="button" data-word-surah="${state.currentSurah}" data-word-ayah="${v.verse_number}" data-word-idx="${idx}"
+                      class="wbw-word-btn group flex flex-col items-center px-1.5 sm:px-2 py-1 rounded-xl hover:bg-primary-soft border border-transparent hover:border-[var(--primary-border)] transition">
+                      <span class="${scriptClass} wbw-arabic">${applyTajweedVisual(arab)}</span>
+                      ${state.settings.showTranslit && w.tr ? `<span class="text-[10px] text-primary font-medium mt-0.5">${escapeHtml(w.tr)}</span>` : ""}
+                      <span class="text-[10px] sm:text-[11px] opacity-75 text-center max-w-[115px] leading-snug mt-0.5">${escapeHtml(w.t)}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>`
+            : `<div class="${scriptClass} wbw-arabic text-right py-2">${applyTajweedVisual(state.scriptMode === "indopak" && v.text_indopak ? v.text_indopak : v.text_uthmani)}</div>`;
+
+          return `
+            <article id="ayah-card-${state.currentSurah}-${v.verse_number}" class="surface-card rounded-2xl p-3 sm:p-4 space-y-2.5 shadow-sm transition ${isPlayingThis ? "ayah-playing" : ""}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary text-[11px] sm:text-xs font-bold">${v.verse_key}</span>
+                  ${hasNote ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">Note</span>` : ""}
+                </div>
+                <button type="button" data-sync-ayah="${v.verse_number}" class="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1" title="Sync this Ayah to Free4Talk room">
+                  <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                  <span>Sync</span>
+                </button>
+              </div>
+
+              ${wordsHtml}
+
+              <div class="text-xs sm:text-sm leading-relaxed pt-2 border-t border-[var(--border)]">
+                ${escapeHtml(v.translation)}
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-play-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Play Ayah">
+                    <i data-lucide="play-circle" class="w-4 h-4 text-primary"></i>
+                    <span>Play</span>
+                  </button>
+                  <button type="button" data-tafsir-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Read Tafsir">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-primary"></i>
+                    <span>Tafsir</span>
+                  </button>
+                  <button type="button" data-bookmark-key="${v.verse_key}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Bookmark Ayah">
+                    <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? "text-primary fill-current" : ""}"></i>
+                  </button>
+                </div>
+                <button type="button" data-copy-ayah="${v.verse_number}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Copy Ayah">
+                  <i data-lucide="copy" class="w-4 h-4 opacity-70"></i>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        $("mushafTopSurah").textContent = s[1];
+        $("mushafTopJuz").textContent = `Juz ${s[6]}`;
+        $("mushafBannerTitle").textContent = `سورة ${s[2]}`;
+        $("mushafBody").className = `${scriptClass} text-right leading-[2.35] text-xl sm:text-3xl px-0.5 sm:px-3`;
+        $("mushafBody").innerHTML = verses.map((v) => {
+          const arab = state.scriptMode === "indopak" && v.text_indopak ? v.text_indopak : v.text_uthmani;
+          return `<span data-tafsir-ayah="${v.verse_number}" class="cursor-pointer hover:bg-primary-soft rounded-lg px-1 transition">${applyTajweedVisual(arab)}<span class="ayah-medallion">${v.verse_number}</span></span>`;
+        }).join(" ");
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      /* =====================================================================
+         9. TAFSIR MODAL
+      ===================================================================== */
+      let activeTafsirVerse = null;
+
+      async function openTafsirForAyah(surahNum, ayahNum) {
+        const verses = state.versesCache[`${surahNum}_${state.settings.translationId}`] || BUILTIN_VERSES[surahNum] || [];
+        const v = verses.find((item) => item.verse_number === ayahNum) || {
+          verse_key: `${surahNum}:${ayahNum}`,
+          text_uthmani: "",
+          translation: ""
+        };
+        activeTafsirVerse = v;
+        state.stats.usedTafsir = true;
+        saveState();
+
+        const s = getSurah(surahNum);
+        $("tafsirModalTitle").textContent = `Tafsir — ${s[1]}`;
+        $("tafsirModalRef").textContent = `Surah ${s[0]}:${ayahNum}`;
+        $("tafsirAyahPreview").textContent = v.text_uthmani || "";
+        $("tafsirNoteInput").value = state.notes[v.verse_key] || "";
+        openModal("tafsirModal");
+
+        await loadTafsirContent(v.verse_key, v.tafsir || "");
+      }
+
+      async function loadTafsirContent(verseKey, fallbackText) {
+        const tafsirId = $("tafsirSourceSelect").value;
+        const cacheKey = `${tafsirId}_${verseKey}`;
+        const body = $("tafsirContentBody");
+
+        if (state.tafsirCache[cacheKey]) {
+          body.innerHTML = state.tafsirCache[cacheKey];
+          return;
+        }
+
+        body.innerHTML = `<div class="py-6 text-center text-xs opacity-70">Fetching authentic Tafsir...</div>`;
+        try {
+          const res = await fetch(`https://api.quran.com/api/v4/tafsirs/${tafsirId}/by_ayah/${verseKey}`);
+          if (!res.ok) throw new Error("Tafsir HTTP error");
+          const data = await res.json();
+          const rawText = data.tafsir && data.tafsir.text ? data.tafsir.text : "";
+          if (rawText) {
+            const cleaned = rawText
+              .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+              .replace(/on\w+="[^"]*"/gi, "");
+            state.tafsirCache[cacheKey] = cleaned;
+            body.innerHTML = cleaned;
+            return;
+          }
+          throw new Error("Empty tafsir");
+        } catch (_) {
+          if (fallbackText) {
+            body.innerHTML = `<p>${escapeHtml(fallbackText)}</p>`;
+          } else {
+            body.innerHTML = `<p class="opacity-75">Tafsir commentary for ${escapeHtml(verseKey)} could not be fetched from Quran.com right now. Try switching the Tafsir source above or check your internet connection.</p>`;
+          }
+        }
+      }
+
+      /* =====================================================================
+         10. AUDIO RECITATION ENGINE (EveryAyah MP3)
+      ===================================================================== */
+      const audioEl = $("quranAudioEl");
+
+      function pad3(n) {
+        return String(n).padStart(3, "0");
+      }
+
+      function getAyahAudioUrl(surahNum, ayahNum, reciterFolder) {
+        return `https://everyayah.com/data/${reciterFolder}/${pad3(surahNum)}${pad3(ayahNum)}.mp3`;
+      }
+
+      function updateMiniAudioUI() {
+        const s = getSurah(state.currentSurah);
+        $("miniAudioTitle").textContent = `${s[1]} ${s[0]}:${state.audio.currentAyah}`;
+        const rec = RECITERS.find((r) => r.id === state.audio.reciter) || RECITERS[0];
+        $("miniAudioReciter").textContent = rec.name;
+        const icon = $("miniPlayIcon");
+        if (icon) {
+          icon.setAttribute("data-lucide", state.audio.playing ? "pause" : "play");
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+
+      function highlightPlayingAyah() {
+        document.querySelectorAll("#wbwContainer article").forEach((el) => el.classList.remove("ayah-playing"));
+        if (state.audio.playing) {
+          const el = document.getElementById(`ayah-card-${state.currentSurah}-${state.audio.currentAyah}`);
+          if (el) {
+            el.classList.add("ayah-playing");
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      }
+
+      function playAyah(ayahNum) {
+        const s = getSurah(state.currentSurah);
+        state.audio.currentAyah = Math.max(1, Math.min(s[4], ayahNum));
+        state.audio.playing = true;
+        state.stats.usedAudio = true;
+        saveState();
+
+        audioEl.src = getAyahAudioUrl(state.currentSurah, state.audio.currentAyah, state.audio.reciter);
+        audioEl.playbackRate = Number(state.audio.speed) || 1;
+        audioEl.play().catch(() => {
+          state.audio.playing = false;
+          updateMiniAudioUI();
+          showToast("Audio stream unavailable — check internet connection");
+        });
+        updateMiniAudioUI();
+        highlightPlayingAyah();
+      }
+
+      function stopAudio() {
+        audioEl.pause();
+        state.audio.playing = false;
+        updateMiniAudioUI();
+        highlightPlayingAyah();
+      }
+
+      audioEl.addEventListener("ended", () => {
+        if (!state.audio.playing) return;
+        if (state.audio.repeatAyahLeft > 1) {
+          state.audio.repeatAyahLeft--;
+          playAyah(state.audio.currentAyah);
+          return;
+        }
+        state.audio.repeatAyahLeft = state.audio.repeatAyah;
+
+        if (state.audio.currentAyah < state.audio.endAyah) {
+          playAyah(state.audio.currentAyah + 1);
+        } else if (state.audio.repeatRangeLeft > 1) {
+          if (state.audio.repeatRangeLeft < 999) state.audio.repeatRangeLeft--;
+          playAyah(state.audio.startAyah);
+        } else {
+          stopAudio();
+        }
+      });
+
+      function populateAudioModal() {
+        const s = getSurah(state.currentSurah);
+        const startSel = $("audioStartSelect");
+        const endSel = $("audioEndSelect");
+        let opts = "";
+        for (let i = 1; i <= s[4]; i++) {
+          opts += `<option value="${i}">${s[1]} ${s[0]}:${i}</option>`;
+        }
+        startSel.innerHTML = opts;
+        endSel.innerHTML = opts;
+        startSel.value = String(state.audio.startAyah);
+        endSel.value = String(state.audio.endAyah);
+
+        $("audioReciterSelect").innerHTML = RECITERS.map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join("");
+        $("audioReciterSelect").value = state.audio.reciter;
+        $("audioRepeatRangeSelect").value = String(state.audio.repeatRange);
+        $("audioRepeatAyahSelect").value = String(state.audio.repeatAyah);
+        $("audioSpeedSelect").value = String(state.audio.speed);
+      }
+
+      /* =====================================================================
+         11. PLANNER VIEW
+      ===================================================================== */
+      function getAllPlans() {
+        return [...DEFAULT_PLANS, ...state.customPlans];
+      }
+
+      function renderPlannerView() {
+        document.querySelectorAll(".planner-subtab").forEach((btn) => {
+          const active = btn.dataset.plannerTab === state.plannerSubtab;
+          btn.className = active
+            ? "planner-subtab py-2 rounded-lg text-xs font-semibold bg-primary text-white transition"
+            : "planner-subtab py-2 rounded-lg text-xs font-semibold transition opacity-75";
+        });
+
+        const container = $("plannerListContainer");
+        const plans = getAllPlans();
+
+        if (state.plannerSubtab === "find") {
+          const groups = {};
+          plans.forEach((p) => {
+            if (!groups[p.category]) groups[p.category] = [];
+            groups[p.category].push(p);
+          });
+
+          container.innerHTML = Object.entries(groups).map(([cat, list]) => `
+            <div class="space-y-2">
+              <h3 class="text-xs font-bold uppercase tracking-wide text-primary px-1">${escapeHtml(cat)}</h3>
+              <div class="space-y-2">
+                ${list.map((p) => {
+                  const active = Boolean(state.myPlans[p.id]);
+                  return `
+                    <div class="surface-card rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                          <div class="font-bold text-sm truncate">${escapeHtml(p.title)}</div>
+                          <div class="text-xs opacity-65">${p.days} Days • ${escapeHtml(p.desc)}</div>
+                        </div>
+                      </div>
+                      <button type="button" data-start-plan="${p.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${active ? "surface-muted text-primary" : "bg-primary-soft text-primary hover:bg-primary hover:text-white"}">
+                        ${active ? "Active" : "Start"}
+                      </button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `).join("");
+        } else if (state.plannerSubtab === "my") {
+          const activeList = plans.filter((p) => state.myPlans[p.id] && state.myPlans[p.id].completedDays < p.days);
+          if (activeList.length === 0) {
+            container.innerHTML = `<div class="surface-card rounded-2xl p-6 text-center space-y-2">
+              <p class="text-sm font-semibold">No active plans yet</p>
+              <p class="text-xs opacity-70">Pick a plan from Find Planners or create your own custom schedule.</p>
+            </div>`;
+          } else {
+            container.innerHTML = activeList.map((p) => {
+              const prog = state.myPlans[p.id];
+              const pct = Math.min(100, Math.round((prog.completedDays / p.days) * 100));
+              return `
+                <div class="surface-card rounded-2xl p-4 space-y-3 shadow-sm">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-sm">${escapeHtml(p.title)}</div>
+                      <div class="text-xs opacity-65">Day ${prog.completedDays} of ${p.days} (${pct}%)</div>
+                    </div>
+                    <button type="button" data-open-surah="${p.startSurah}" class="px-3 py-1.5 rounded-xl surface-muted text-xs font-semibold">Read</button>
+                  </div>
+                  <div class="w-full h-2 rounded-full surface-muted overflow-hidden">
+                    <div class="h-full bg-primary rounded-full transition-all" style="width:${pct}%"></div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <button type="button" data-remove-plan="${p.id}" class="text-xs text-red-500 font-semibold">Remove</button>
+                    <button type="button" data-complete-day="${p.id}" class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold">Mark Today Done (+1 Day)</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+          }
+        } else {
+          const doneList = plans.filter((p) => state.myPlans[p.id] && state.myPlans[p.id].completedDays >= p.days);
+          if (doneList.length === 0) {
+            container.innerHTML = `<div class="surface-card rounded-2xl p-6 text-center text-xs opacity-70">Completed Quran plans will appear here.</div>`;
+          } else {
+            container.innerHTML = doneList.map((p) => `
+              <div class="surface-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-sm">${escapeHtml(p.title)}</div>
+                  <div class="text-xs text-primary font-semibold">Completed all ${p.days} days!</div>
+                </div>
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-primary"></i>
+              </div>
+            `).join("");
+          }
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      /* =====================================================================
+         12. TOPICS VIEW
+      ===================================================================== */
+      let expandedTopicId = "allah";
+
+      function renderTopicsView() {
+        const q = ($("topicSearchInput").value || "").trim().toLowerCase();
+        const filtered = TOPICS.filter((t) =>
+          !q ||
+          t.title.toLowerCase().includes(q) ||
+          t.verses.some((v) => v.text.toLowerCase().includes(q))
+        );
+
+        $("topicsContainer").innerHTML = filtered.map((t) => {
+          const open = expandedTopicId === t.id || Boolean(q);
+          return `
+            <div class="surface-card rounded-2xl overflow-hidden shadow-sm">
+              <button type="button" data-toggle-topic="${t.id}" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-primary-soft/50 transition">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                    <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="font-bold text-sm">${escapeHtml(t.title)}</div>
+                    <div class="text-[11px] opacity-65">${t.verses.length} featured verses</div>
+                  </div>
+                </div>
+                <i data-lucide="${open ? "chevron-up" : "chevron-down"}" class="w-4 h-4 opacity-60"></i>
+              </button>
+              ${open ? `
+                <div class="px-3.5 pb-3.5 space-y-2.5 border-t border-[var(--border)] pt-3">
+                  ${t.verses.map((v) => {
+                    const s = getSurah(v.surah);
+                    return `
+                      <div class="p-3 rounded-xl surface-muted space-y-1.5">
+                        <div class="arabic-uthmani text-xl text-right">${escapeHtml(v.arabic)}</div>
+                        <div class="text-xs leading-relaxed">${escapeHtml(v.text)}</div>
+                        <div class="flex items-center justify-between pt-1">
+                          <span class="text-[11px] font-bold text-primary">${s[1]} ${v.surah}:${v.ayah}</span>
+                          <button type="button" data-jump-surah="${v.surah}" data-jump-ayah="${v.ayah}" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-primary text-white">Open in Reader</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      /* =====================================================================
+         13. LIBRARY VIEW
+      ===================================================================== */
+      function renderLibraryView() {
+        document.querySelectorAll(".lib-subtab").forEach((btn) => {
+          const active = btn.dataset.libTab === state.librarySubtab;
+          btn.className = active
+            ? "lib-subtab px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white"
+            : "lib-subtab px-3 py-1.5 rounded-lg text-xs font-semibold surface-card";
+        });
+
+        const container = $("libraryContainer");
+        if (state.librarySubtab === "bookmarks") {
+          if (state.bookmarks.length === 0) {
+            container.innerHTML = `<div class="surface-card rounded-2xl p-6 text-center text-xs opacity-70">No bookmarks yet. Tap the bookmark icon on any Ayah while reading.</div>`;
+            return;
+          }
+          container.innerHTML = state.bookmarks.map((key) => {
+            const [sNum, aNum] = key.split(":").map(Number);
+            const s = getSurah(sNum);
+            return `
+              <div class="surface-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold text-xs shrink-0">${sNum}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm truncate">${escapeHtml(s[1])} — Ayah ${aNum}</div>
+                    <div class="text-[11px] opacity-65 truncate">${escapeHtml(s[3])} • ${key}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold">Open</button>
+                  <button type="button" data-bookmark-key="${key}" class="p-1.5 rounded-lg surface-muted text-red-500" title="Remove"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          const entries = Object.entries(state.notes).filter(([, txt]) => txt && txt.trim());
+          if (entries.length === 0) {
+            container.innerHTML = `<div class="surface-card rounded-2xl p-6 text-center text-xs opacity-70">No notes yet. Open Tafsir on any Ayah to save a reflection note.</div>`;
+            return;
+          }
+          container.innerHTML = entries.map(([key, txt]) => {
+            const [sNum, aNum] = key.split(":").map(Number);
+            const s = getSurah(sNum);
+            return `
+              <div class="surface-card rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-primary">${escapeHtml(s[1])} ${key}</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="text-xs font-semibold text-primary">Open</button>
+                    <button type="button" data-delete-note="${key}" class="text-xs text-red-500 font-semibold">Delete</button>
+                  </div>
+                </div>
+                <p class="text-xs leading-relaxed">${escapeHtml(txt)}</p>
+              </div>
+            `;
+          }).join("");
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      /* =====================================================================
+         14. STATS VIEW
+      ===================================================================== */
+      function renderStatsView() {
+        $("statsTodayMin").textContent = `${state.stats.todayMin} min`;
+        $("statsGoalMin").textContent = `/ ${state.stats.goalMin} min`;
+        $("dailyGoalSelect").value = String(state.stats.goalMin);
+        $("statsStreakText").textContent = `${state.stats.streak} ${state.stats.streak === 1 ? "day" : "days"}`;
+
+        const goalMet = state.stats.todayMin >= state.stats.goalMin;
+        $("statsGoalRing").className = goalMet
+          ? "w-18 h-18 sm:w-20 sm:h-20 p-4 rounded-full bg-primary text-white flex items-center justify-center shrink-0 shadow-md"
+          : "w-18 h-18 sm:w-20 sm:h-20 p-4 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0";
+
+        const days = ["S", "M", "Tu", "W", "Th", "F", "S"];
+        const weekVals = state.stats.weekMinutes;
+        const maxVal = Math.max(10, ...weekVals);
+        const totalWeek = weekVals.reduce((a, b) => a + b, 0);
+        $("statsWeekTotal").textContent = `${totalWeek} min total`;
+
+        $("weeklyChartBars").innerHTML = weekVals.map((val, idx) => {
+          const pct = Math.max(16, Math.round((val / maxVal) * 100));
+          const isToday = idx === todayIndex;
+          return `
+            <div class="flex flex-col items-center justify-end h-full gap-1.5">
+              <div class="w-full max-w-[34px] flex-1 flex items-end justify-center">
+                <div class="w-6 sm:w-7 rounded-full transition-all duration-300 flex items-end justify-center pb-1 text-[10px] font-bold ${val > 0 ? "bg-primary text-white" : "surface-muted opacity-70"}" style="height:${val > 0 ? pct : 22}%">
+                  ${days[idx]}
+                </div>
+              </div>
+              <span class="text-[10px] ${isToday ? "font-bold text-primary underline" : "opacity-65"}">${val}m</span>
+            </div>
+          `;
+        }).join("");
+
+        const nextMilestone = state.stats.streak < 3 ? 3 : state.stats.streak < 7 ? 7 : state.stats.streak < 30 ? 30 : 45;
+        $("milestoneCurrent").textContent = `${state.stats.streak}d Current Streak`;
+        $("milestoneNext").textContent = `${nextMilestone}d Next Milestone`;
+        $("milestoneBarFill").style.width = `${Math.min(100, Math.round((state.stats.streak / nextMilestone) * 100))}%`;
+
+        const badges = [
+          { label: "Daily Reader", icon: "book-open", unlocked: state.stats.todayMin >= 1 },
+          { label: "Audio Explorer", icon: "headphones", unlocked: state.stats.usedAudio },
+          { label: "Tafsir Seeker", icon: "graduation-cap", unlocked: state.stats.usedTafsir },
+          { label: "Goal Achiever", icon: "trophy", unlocked: goalMet }
+        ];
+        $("badgesGrid").innerHTML = badges.map((b) => `
+          <div class="p-3 rounded-xl text-center space-y-1.5 ${b.unlocked ? "bg-primary-soft text-primary" : "surface-muted opacity-55"}">
+            <div class="w-9 h-9 mx-auto rounded-full ${b.unlocked ? "bg-primary text-white" : "bg-black/10"} flex items-center justify-center">
+              <i data-lucide="${b.unlocked ? b.icon : "lock"}" class="w-4 h-4"></i>
+            </div>
+            <div class="text-[11px] font-semibold">${b.label}</div>
+          </div>
+        `).join("");
+
+        const da = DAILY_AYAHS[state.dailyAyahIdx % DAILY_AYAHS.length];
+        $("dailyAyahArabic").textContent = da.arabic;
+        $("dailyAyahText").textContent = da.text;
+        $("dailyAyahRef").textContent = da.ref;
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      /* =====================================================================
+         15. EVENT WIRING
+      ===================================================================== */
+      function wireEvents() {
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+        });
+        $("sidebarLogoBtn").addEventListener("click", () => setActiveTab("home"));
+        $("headerBackBtn").addEventListener("click", () => setActiveTab("home"));
+
+        // Desktop Surah Sidebar search & click
+        $("desktopSurahSearch").addEventListener("input", renderDesktopSurahSidebar);
+        $("desktopSurahList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-open-surah]");
+          if (btn) openSurahReader(Number(btn.dataset.openSurah), 1);
+        });
+
+        // Quick jump buttons (both desktop sidebar & home)
+        document.querySelectorAll(".quick-jump-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [sNum, aNum] = btn.dataset.quickJump.split(":").map(Number);
+            openSurahReader(sNum, aNum || 1);
+          });
+        });
+
+        // Home quick buttons
+        $("continueReadingBtn").addEventListener("click", () => openSurahReader(state.lastRead.surah, state.lastRead.ayah));
+        $("openQamarDemoBtn").addEventListener("click", () => openSurahReader(54, 40));
+
+        // Home search & filters
+        $("surahSearchInput").addEventListener("input", () => {
+          state.stats.usedSearch = true;
+          renderHomeView();
+        });
+        document.querySelectorAll(".surah-filter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.surahFilter = btn.dataset.filter;
+            document.querySelectorAll(".surah-filter-btn").forEach((b) => {
+              const active = b.dataset.filter === state.surahFilter;
+              b.className = active
+                ? "surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-primary text-white transition"
+                : "surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold surface-card transition";
+            });
+            renderHomeView();
+          });
+        });
+
+        $("surahListGrid").addEventListener("click", (e) => {
+          const card = e.target.closest("[data-open-surah]");
+          if (card) openSurahReader(Number(card.dataset.openSurah), 1);
+        });
+
+        // Reader controls
+        $("mushafToggleBtn").addEventListener("click", () => {
+          state.readerMode = state.readerMode === "wbw" ? "mushaf" : "wbw";
+          const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+          renderReaderVerses(verses);
+        });
+        $("readerModeWbwBtn").addEventListener("click", () => {
+          state.readerMode = "wbw";
+          const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+          renderReaderVerses(verses);
+        });
+        $("readerModeMushafBtn").addEventListener("click", () => {
+          state.readerMode = "mushaf";
+          const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+          renderReaderVerses(verses);
+        });
+
+        document.querySelectorAll(".script-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.scriptMode = btn.dataset.script;
+            document.querySelectorAll(".script-pill").forEach((b) => {
+              const active = b.dataset.script === state.scriptMode;
+              b.className = active
+                ? "script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-white"
+                : "script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold surface-muted";
+            });
+            const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+            renderReaderVerses(verses);
+          });
+        });
+
+        $("prevSurahBtn").addEventListener("click", () => {
+          if (state.currentSurah > 1) openSurahReader(state.currentSurah - 1, 1);
+        });
+        $("nextSurahBtn").addEventListener("click", () => {
+          if (state.currentSurah < 114) openSurahReader(state.currentSurah + 1, 1);
+        });
+        $("retryFetchBtn").addEventListener("click", () => openSurahReader(state.currentSurah, state.currentAyah));
+
+        // Delegated clicks inside Reader
+        $("view-reader").addEventListener("click", (e) => {
+          const wordBtn = e.target.closest(".wbw-word-btn");
+          if (wordBtn) {
+            const sNum = Number(wordBtn.dataset.wordSurah);
+            const aNum = Number(wordBtn.dataset.wordAyah);
+            const idx = Number(wordBtn.dataset.wordIdx);
+            const verses = state.versesCache[`${sNum}_${state.settings.translationId}`] || BUILTIN_VERSES[sNum] || [];
+            const v = verses.find((item) => item.verse_number === aNum);
+            if (v && v.words && v.words[idx]) {
+              const w = v.words[idx];
+              $("wordModalRef").textContent = `${getSurah(sNum)[1]} ${sNum}:${aNum} • Word ${idx + 1}`;
+              $("wordModalArabic").textContent = state.scriptMode === "indopak" && w.indopak ? w.indopak : w.a;
+              $("wordModalTranslit").textContent = w.tr || "";
+              $("wordModalMeaning").textContent = w.t || "";
+              $("wordModalPlayAyahBtn").dataset.ayah = String(aNum);
+              openModal("wordModal");
+            }
+            return;
+          }
+
+          const playBtn = e.target.closest("[data-play-ayah]");
+          if (playBtn) {
+            const aNum = Number(playBtn.dataset.playAyah);
+            state.audio.startAyah = aNum;
+            state.audio.endAyah = getSurah(state.currentSurah)[4];
+            state.audio.repeatAyahLeft = state.audio.repeatAyah;
+            state.audio.repeatRangeLeft = state.audio.repeatRange;
+            playAyah(aNum);
+            return;
+          }
+
+          const tafsirBtn = e.target.closest("[data-tafsir-ayah]");
+          if (tafsirBtn) {
+            openTafsirForAyah(state.currentSurah, Number(tafsirBtn.dataset.tafsirAyah));
+            return;
+          }
+
+          const bmBtn = e.target.closest("[data-bookmark-key]");
+          if (bmBtn) {
+            const key = bmBtn.dataset.bookmarkKey;
+            const idx = state.bookmarks.indexOf(key);
+            if (idx >= 0) {
+              state.bookmarks.splice(idx, 1);
+              showToast(`Removed bookmark ${key}`);
+            } else {
+              state.bookmarks.unshift(key);
+              showToast(`Bookmarked ${key}`);
+            }
+            saveState();
+            const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+            renderReaderVerses(verses);
+            return;
+          }
+
+          const copyBtn = e.target.closest("[data-copy-ayah]");
+          if (copyBtn) {
+            const aNum = Number(copyBtn.dataset.copyAyah);
+            const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+            const v = verses.find((item) => item.verse_number === aNum);
+            if (v) {
+              copyText(`${v.text_uthmani}\n${v.translation}\n— ${getSurah(state.currentSurah)[1]} ${v.verse_key}`);
+            }
+            return;
+          }
+
+          const syncBtn = e.target.closest("[data-sync-ayah]");
+          if (syncBtn) {
+            syncCurrentAyahToRoom(state.currentSurah, Number(syncBtn.dataset.syncAyah));
+          }
+        });
+
+        $("wordModalPlayAyahBtn").addEventListener("click", () => {
+          const aNum = Number($("wordModalPlayAyahBtn").dataset.ayah) || 1;
+          closeModal("wordModal");
+          playAyah(aNum);
+        });
+
+        // Tafsir source switcher & note save
+        $("tafsirSourceSelect").addEventListener("change", () => {
+          if (activeTafsirVerse) loadTafsirContent(activeTafsirVerse.verse_key, activeTafsirVerse.tafsir || "");
+        });
+        $("saveTafsirNoteBtn").addEventListener("click", () => {
+          if (!activeTafsirVerse) return;
+          const val = $("tafsirNoteInput").value.trim();
+          if (val) {
+            state.notes[activeTafsirVerse.verse_key] = val;
+            showToast("Reflection note saved to Library");
+          } else {
+            delete state.notes[activeTafsirVerse.verse_key];
+            showToast("Note cleared");
+          }
+          saveState();
+          const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+          if (state.inReader) renderReaderVerses(verses);
+        });
+
+        // Mini Audio Bar & Sheet
+        $("miniPlayPauseBtn").addEventListener("click", () => {
+          if (state.audio.playing) {
+            stopAudio();
+          } else {
+            playAyah(state.audio.currentAyah || 1);
+          }
+        });
+        $("miniPrevBtn").addEventListener("click", () => {
+          if (state.audio.currentAyah > 1) playAyah(state.audio.currentAyah - 1);
+        });
+        $("miniNextBtn").addEventListener("click", () => {
+          const maxA = getSurah(state.currentSurah)[4];
+          if (state.audio.currentAyah < maxA) playAyah(state.audio.currentAyah + 1);
+        });
+        $("openAudioSheetBtn").addEventListener("click", () => {
+          populateAudioModal();
+          openModal("audioModal");
+        });
+        $("audioApplyPlayBtn").addEventListener("click", () => {
+          const startA = Number($("audioStartSelect").value);
+          const endA = Number($("audioEndSelect").value);
+          state.audio.startAyah = Math.min(startA, endA);
+          state.audio.endAyah = Math.max(startA, endA);
+          state.audio.reciter = $("audioReciterSelect").value;
+          state.audio.repeatRange = Number($("audioRepeatRangeSelect").value);
+          state.audio.repeatRangeLeft = state.audio.repeatRange;
+          state.audio.repeatAyah = Number($("audioRepeatAyahSelect").value);
+          state.audio.repeatAyahLeft = state.audio.repeatAyah;
+          state.audio.speed = Number($("audioSpeedSelect").value);
+          closeModal("audioModal");
+          playAyah(state.audio.startAyah);
+        });
+
+        // Surah Switcher Modal
+        $("surahSwitcherBtn").addEventListener("click", () => {
+          renderSurahModalList("");
+          $("surahModalSearch").value = "";
+          openModal("surahModal");
+        });
+        $("surahModalSearch").addEventListener("input", (e) => renderSurahModalList(e.target.value));
+        $("surahModalList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-pick-surah]");
+          if (btn) {
+            closeModal("surahModal");
+            openSurahReader(Number(btn.dataset.pickSurah), 1);
+          }
+        });
+
+        // Settings Modal
+        $("openSettingsBtn").addEventListener("click", () => {
+          applyThemeAndFonts();
+          openModal("settingsModal");
+        });
+        $("translationSelect").addEventListener("change", (e) => {
+          state.settings.translationId = e.target.value;
+          saveState();
+          if (state.inReader) openSurahReader(state.currentSurah, state.currentAyah);
+        });
+        $("arabicFontSizeRange").addEventListener("input", (e) => {
+          state.settings.arabicSize = Number(e.target.value);
+          applyThemeAndFonts();
+          saveState();
+        });
+        $("toggleWbw").addEventListener("change", (e) => {
+          state.settings.showWbw = e.target.checked;
+          saveState();
+          if (state.inReader) renderReaderVerses(state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || []);
+        });
+        $("toggleTranslit").addEventListener("change", (e) => {
+          state.settings.showTranslit = e.target.checked;
+          saveState();
+          if (state.inReader) renderReaderVerses(state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || []);
+        });
+        $("toggleTajweed").addEventListener("change", (e) => {
+          state.settings.tajweed = e.target.checked;
+          saveState();
+          if (state.inReader) renderReaderVerses(state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || []);
+        });
+        $("toggleDarkMode").addEventListener("change", (e) => {
+          state.settings.darkMode = e.target.checked;
+          applyThemeAndFonts();
+          saveState();
+        });
+
+        // Room Sync Modal
+        $("roomSyncPill").addEventListener("click", () => {
+          updateRoomUI();
+          openModal("roomModal");
+        });
+        $("sidebarRoomBtn").addEventListener("click", () => {
+          updateRoomUI();
+          openModal("roomModal");
+        });
+        $("toggleAutoFollow").addEventListener("change", (e) => {
+          state.settings.autoFollowRoom = e.target.checked;
+          saveState();
+        });
+        $("broadcastCurrentAyahBtn").addEventListener("click", () => {
+          syncCurrentAyahToRoom(state.currentSurah, state.currentAyah);
+          closeModal("roomModal");
+        });
+
+        // Planner Events
+        document.querySelectorAll(".planner-subtab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.plannerSubtab = btn.dataset.plannerTab;
+            renderPlannerView();
+          });
+        });
+        $("plannerListContainer").addEventListener("click", (e) => {
+          const startBtn = e.target.closest("[data-start-plan]");
+          if (startBtn) {
+            const id = startBtn.dataset.startPlan;
+            if (!state.myPlans[id]) {
+              state.myPlans[id] = { completedDays: 0, startedAt: new Date().toISOString() };
+              saveState();
+              showToast("Plan added to My Planners");
+            }
+            state.plannerSubtab = "my";
+            renderPlannerView();
+            return;
+          }
+          const doneBtn = e.target.closest("[data-complete-day]");
+          if (doneBtn) {
+            const id = doneBtn.dataset.completeDay;
+            const plan = getAllPlans().find((p) => p.id === id);
+            if (plan && state.myPlans[id]) {
+              state.myPlans[id].completedDays = Math.min(plan.days, state.myPlans[id].completedDays + 1);
+              state.stats.todayMin += 5;
+              state.stats.weekMinutes[todayIndex] = state.stats.todayMin;
+              saveState();
+              showToast("Logged today's session (+5 min)");
+              renderPlannerView();
+            }
+            return;
+          }
+          const remBtn = e.target.closest("[data-remove-plan]");
+          if (remBtn) {
+            delete state.myPlans[remBtn.dataset.removePlan];
+            saveState();
+            renderPlannerView();
+            return;
+          }
+          const openBtn = e.target.closest("[data-open-surah]");
+          if (openBtn) openSurahReader(Number(openBtn.dataset.openSurah), 1);
+        });
+
+        $("openCustomPlanBtn").addEventListener("click", () => {
+          $("customPlanStartSurah").innerHTML = SURAHS.map((s) => `<option value="${s[0]}">${s[0]}. ${escapeHtml(s[1])}</option>`).join("");
+          $("customPlanTitle").value = "";
+          openModal("customPlanModal");
+        });
+        $("saveCustomPlanBtn").addEventListener("click", () => {
+          const title = $("customPlanTitle").value.trim() || "My Quran Study Plan";
+          const days = Math.max(3, Math.min(365, Number($("customPlanDays").value) || 30));
+          const startSurah = Number($("customPlanStartSurah").value) || 1;
+          const id = `custom-${Date.now()}`;
+          state.customPlans.push({
+            id, category: "Custom Plans", title, days, startSurah,
+            desc: `Starts from Surah ${getSurah(startSurah)[1]}`
+          });
+          state.myPlans[id] = { completedDays: 0, startedAt: new Date().toISOString() };
+          saveState();
+          closeModal("customPlanModal");
+          state.plannerSubtab = "my";
+          renderPlannerView();
+          showToast("Custom plan created");
+        });
+
+        // Topics Events
+        $("topicSearchInput").addEventListener("input", renderTopicsView);
+        $("topicsContainer").addEventListener("click", (e) => {
+          const toggle = e.target.closest("[data-toggle-topic]");
+          if (toggle) {
+            const id = toggle.dataset.toggleTopic;
+            expandedTopicId = expandedTopicId === id ? null : id;
+            renderTopicsView();
+            return;
+          }
+          const jump = e.target.closest("[data-jump-surah]");
+          if (jump) {
+            openSurahReader(Number(jump.dataset.jumpSurah), Number(jump.dataset.jumpAyah) || 1);
+          }
+        });
+
+        // Library Events
+        document.querySelectorAll(".lib-subtab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.librarySubtab = btn.dataset.libTab;
+            renderLibraryView();
+          });
+        });
+        $("libraryContainer").addEventListener("click", (e) => {
+          const jump = e.target.closest("[data-jump-surah]");
+          if (jump) {
+            openSurahReader(Number(jump.dataset.jumpSurah), Number(jump.dataset.jumpAyah) || 1);
+            return;
+          }
+          const bm = e.target.closest("[data-bookmark-key]");
+          if (bm) {
+            state.bookmarks = state.bookmarks.filter((k) => k !== bm.dataset.bookmarkKey);
+            saveState();
+            renderLibraryView();
+            return;
+          }
+          const delNote = e.target.closest("[data-delete-note]");
+          if (delNote) {
+            delete state.notes[delNote.dataset.deleteNote];
+            saveState();
+            renderLibraryView();
+          }
+        });
+
+        // Stats Events
+        $("logReadingMinBtn").addEventListener("click", () => {
+          state.stats.todayMin += 5;
+          state.stats.weekMinutes[todayIndex] = state.stats.todayMin;
+          saveState();
+          renderStatsView();
+          showToast("Added 5 minutes to today's reading");
+        });
+        $("dailyGoalSelect").addEventListener("change", (e) => {
+          state.stats.goalMin = Number(e.target.value) || 10;
+          saveState();
+          renderStatsView();
+        });
+        $("nextDailyAyahBtn").addEventListener("click", () => {
+          state.dailyAyahIdx = (state.dailyAyahIdx + 1) % DAILY_AYAHS.length;
+          renderStatsView();
+        });
+        $("copyDailyAyahBtn").addEventListener("click", () => {
+          const da = DAILY_AYAHS[state.dailyAyahIdx % DAILY_AYAHS.length];
+          copyText(`${da.arabic}\n${da.text}\n— ${da.ref}`);
+        });
+
+        // Modal close buttons & backdrop clicks
+        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+        });
+        ["audioModal", "tafsirModal", "wordModal", "settingsModal", "surahModal", "roomModal", "customPlanModal"].forEach((id) => {
+          $(id).addEventListener("click", (e) => {
+            if (e.target === $(id)) closeModal(id);
+          });
+        });
+      }
+
+      function renderSurahModalList(q) {
+        const query = (q || "").trim().toLowerCase();
+        const matches = SURAHS.filter((s) =>
+          !query || String(s[0]) === query || s[1].toLowerCase().includes(query) || s[3].toLowerCase().includes(query)
+        );
+        $("surahModalList").innerHTML = matches.map((s) => `
+          <button type="button" data-pick-surah="${s[0]}" class="w-full px-3 py-2 rounded-xl surface-muted hover:bg-primary-soft flex items-center justify-between text-left transition">
+            <span class="text-xs font-semibold">${s[0]}. ${escapeHtml(s[1])} <span class="opacity-60 font-normal">(${escapeHtml(s[3])})</span></span>
+            <span class="arabic-uthmani text-base text-primary">${s[2]}</span>
+          </button>
+        `).join("");
+      }
+
+      setInterval(() => {
+        if (state.inReader && document.visibilityState === "visible") {
+          state.stats.todayMin += 1;
+          state.stats.weekMinutes[todayIndex] = state.stats.todayMin;
+          saveState();
+        }
+      }, 60000);
+
+      /* =====================================================================
+         16. BOOTSTRAP (Desktop opens split-pane straight into Reader; Phone opens Home)
+      ===================================================================== */
+      applyThemeAndFonts();
+      wireEvents();
+      renderDesktopSurahSidebar();
+      if (isDesktopSplit()) {
+        openSurahReader(state.lastRead.surah || 1, state.lastRead.ayah || 1);
+      } else {
+        setActiveTab("home");
+      }
+      updateRoomUI();
+      Free4Talk.sendReady();
+    })();
+  </script>
+</body>
+</html>
