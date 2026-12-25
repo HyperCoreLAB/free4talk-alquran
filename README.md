@@ -1,11 +1,12 @@
 # Al Quran (Tafsir & by Word) — Free4Talk External App
 
-Read and study the Quran word-by-word with Tafsir, Mushaf mode, audio recitation, and live room sync. Made by Riajul.
+Hosted at: `https://hypercorelab.github.io/free4talk-alquran/alquran`
 
 ## Features
-- **Host-Controlled Real-Time Sync**: Only the Room Host can navigate pages, switch Surahs/Ayahs, open Tafsir, scroll, and play audio. All other participants automatically see the exact same page and hear recitation audio in real time (view-only).
-- **Word-by-Word & Mushaf Mode**: Native RTL Arabic rendering with Madani (Uthmani) and IndoPak scripts, plus progressive 20-Ayah API loading.
-- **Audio Recitation**: EveryAyah MP3 reciters with start/end range, repeat controls, speed adjustment, and live drift-corrected room audio sync.
-
-## Free4Talk Endpoint
-`https://hypercorelab.github.io/free4talk-alquran/alquran`
+- 100% `quran.gtaf.org` default text & translation parity (`Sahih International` default + 118+ multi-select translations)
+- Word-by-Word meanings in all 12 GTAF languages (English, Bangla, Urdu, Indonesian, Turkish, French, German, Russian, Hindi, Farsi, Chinese, Albanian) + instant single-word pronunciation audio
+- 83+ Tafsirs dynamically loaded (default: `English - Tafsir Ibn Kathir (Abridged)`) with Prev/Next Ayah navigation
+- All 6 GTAF Arabic fonts (`KFGQPC Hafs`, `Me Quran`, `Kitab`, `Noore Hidayat`, `Noore Hira`, `Noore Huda`) + Arabic/Translation font sizes + Page Zoom
+- Surah, Page (1–604), Juz (1–30), Hizb (1–60), and Ruku navigation + Mushaf mode + Autoscroll
+- Bookmarks, Pins, Reflection Notes, Import/Export JSON Library, Planner, Topics, and Stats
+- Host-only real-time Free4Talk room sync with ultra-low-latency multi-CDN audio failover and translation voice

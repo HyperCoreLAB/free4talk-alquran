@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://api.qurancdn.com" crossorigin />
   <link rel="dns-prefetch" href="https://everyayah.com" />
   <link rel="dns-prefetch" href="https://api.alquran.cloud" />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -29,6 +29,7 @@
       --text-muted: #5b6d60;
       --border: #e2ebe4;
       --arabic-size: 28px;
+      --trans-size: 16px;
       --mushaf-bg: #fffdf7;
       --mushaf-border: #d9cbb0;
     }
@@ -70,10 +71,34 @@
     }
 
     .arabic-indopak {
-      font-family: 'Noto Naskh Arabic', 'Amiri Quran', serif;
+      font-family: 'Noto Naskh Arabic', 'Lateef', 'Amiri Quran', serif;
       direction: rtl;
       unicode-bidi: isolate;
       line-height: 2.0;
+    }
+
+    .arabic-font-kfgqpc { font-family: 'Amiri Quran', 'Scheherazade New', serif !important; }
+    .arabic-font-me_quran { font-family: 'Scheherazade New', 'Amiri Quran', serif !important; }
+    .arabic-font-kitab { font-family: 'Amiri', 'Noto Naskh Arabic', serif !important; }
+    .arabic-font-noore_hidayat { font-family: 'Noto Naskh Arabic', 'Lateef', serif !important; }
+    .arabic-font-noore_hira { font-family: 'Lateef', 'Noto Naskh Arabic', serif !important; }
+    .arabic-font-noore_huda { font-family: 'Scheherazade New', 'Noto Naskh Arabic', serif !important; }
+
+    .trans-text { font-size: var(--trans-size); line-height: 1.72; }
+    .ayah-menu-pop { position: absolute; right: 0; top: 100%; margin-top: 4px; min-width: 175px; z-index: 35; }
+    .app-nav-dropdown {
+      transform-origin: top left;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-nav-dropdown.dropdown-closed {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+    }
+    .app-nav-dropdown.dropdown-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
     }
 
     .wbw-arabic {
@@ -91,8 +116,10 @@
     }
 
     .islamic-pattern {
-      background-image: radial-gradient(circle at 1px 1px, rgba(59, 129, 71, 0.075) 1px, transparent 0);
-      background-size: 20px 20px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(21, 115, 71, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 90%, rgba(21, 115, 71, 0.06) 0%, transparent 45%);
     }
 
     .bg-primary { background-color: var(--primary); }
@@ -246,7 +273,7 @@
       }
     }
     /* Hide sidebar mode (tablet/desktop distraction-free reading) */
-    body.sidebar-hidden #desktopSidebar,
+    /* sidebar rail moved to header dropdown */
     body.sidebar-hidden #desktopSurahPane {
       display: none !important;
     }
@@ -261,11 +288,14 @@
       transition: max-height 220ms ease, min-height 220ms ease, opacity 180ms ease, padding 220ms ease;
     }
     body.chrome-hidden #appHeader,
+    body.chrome-hidden #appHeader,
     body.chrome-hidden #miniAudioBar,
     body.chrome-hidden #mobileBottomNav {
       max-height: 0 !important;
       height: 0 !important;
       min-height: 0 !important;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
       padding-top: 0 !important;
       padding-bottom: 0 !important;
       opacity: 0 !important;
@@ -273,50 +303,53 @@
       border-width: 0 !important;
       pointer-events: none !important;
     }
+
+    /* Clean Solid Rounded Surfaces (no glass/blur) */
+    .glass-emerald {
+      background-color: var(--primary) !important;
+      box-shadow: 0 2px 10px rgba(20, 36, 25, 0.12);
+    }
+
+    .glass-panel {
+      background-color: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      box-shadow: 0 2px 10px rgba(20, 36, 25, 0.05);
+    }
+
+    .glass-filter-bar {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(20, 36, 25, 0.04);
+      border-radius: 1.25rem;
+    }
+
+    .glass-pill {
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+    }
+
+    /* Super-Fast Rendering: skip offscreen layout/paint on long Surahs & Surah lists */
+    .ayah-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 220px;
+      contain: layout style;
+    }
+    .surah-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 66px;
+      contain: layout style;
+    }
+    #mainViewport {
+      -webkit-overflow-scrolling: touch;
+      will-change: scroll-position;
+    }
   </style>
 </head>
 <body class="overflow-hidden">
-  <div id="appShell" class="flex h-full w-full overflow-hidden">
-    <!-- 1. Desktop / Tablet Left Emerald Rail -->
-    <aside id="desktopSidebar" class="hidden md:flex flex-col items-center w-[76px] lg:w-20 bg-primary text-white py-3.5 shrink-0 select-none z-20 shadow-lg">
-      <button id="sidebarLogoBtn" type="button" title="Al Quran (Tafsir & by Word)" class="w-11 h-11 rounded-xl overflow-hidden shadow-md ring-1 ring-white/25 hover:opacity-90 flex items-center justify-center mb-5 transition">
-        <img src="./icon.png" alt="Al Quran" class="w-full h-full object-cover" />
-      </button>
-
-      <nav class="flex flex-col gap-1.5 w-full px-1.5 flex-1" aria-label="Main navigation">
-        <button data-tab="home" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
-          <i data-lucide="home" class="w-5 h-5"></i>
-          <span class="text-[11px] font-medium mt-1">Home</span>
-        </button>
-        <button data-tab="planner" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
-          <i data-lucide="calendar-check" class="w-5 h-5"></i>
-          <span class="text-[11px] font-medium mt-1">Planner</span>
-        </button>
-        <button data-tab="topics" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
-          <i data-lucide="layout-grid" class="w-5 h-5"></i>
-          <span class="text-[11px] font-medium mt-1">Topics</span>
-        </button>
-        <button data-tab="library" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
-          <i data-lucide="bookmark" class="w-5 h-5"></i>
-          <span class="text-[11px] font-medium mt-1">Library</span>
-        </button>
-        <button data-tab="stats" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-xl text-white/80 hover:bg-white/15 transition">
-          <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
-          <span class="text-[11px] font-medium mt-1">Stats</span>
-        </button>
-      </nav>
-
-      <button id="sidebarRoomBtn" type="button" title="Free4Talk Room Sync" class="mt-auto flex flex-col items-center justify-center py-2 px-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition w-14">
-        <div class="relative">
-          <i data-lucide="radio" class="w-4 h-4"></i>
-          <span id="sidebarSyncDot" class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-lime-300"></span>
-        </div>
-        <span id="sidebarRoomCount" class="text-[10px] font-semibold mt-1">Room</span>
-      </button>
-    </aside>
-
+  <div id="appShell" class="flex h-full w-full overflow-hidden p-1.5 sm:p-2.5 gap-1.5 sm:gap-2.5 islamic-pattern">
     <!-- 2. Desktop Persistent Surah Navigation Drawer (GTAF Desktop Split-Pane) -->
-    <aside id="desktopSurahPane" class="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] h-full overflow-hidden z-10">
+    <aside id="desktopSurahPane" class="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 glass-panel rounded-2xl h-full overflow-hidden z-10">
       <div class="p-3 border-b border-[var(--border)] space-y-2.5 shrink-0">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wide text-primary">Quran Navigation</span>
@@ -324,7 +357,7 @@
         </div>
         <div class="relative">
           <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
-          <input id="desktopSurahSearch" type="text" placeholder="Filter Surah or number..." class="w-full pl-8 pr-3 py-1.5 rounded-xl surface-muted text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-emerald-600/30" />
+          <input id="desktopSurahSearch" type="text" placeholder="Filter Surah or number..." class="w-full pl-8 pr-3 py-1.5 rounded-full glass-pill text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/35" />
         </div>
         <div class="flex flex-wrap gap-1">
           <button data-quick-jump="1:1" class="quick-jump-btn px-2 py-1 rounded-lg bg-primary-soft text-primary text-[11px] font-semibold hover:opacity-85 transition">Al-Fatihah</button>
@@ -338,11 +371,57 @@
     </aside>
 
     <!-- 3. Main Content Column -->
-    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden gap-1.5 sm:gap-2">
       <!-- Top Emerald App Header (compact 48px on phone, 56px on desktop) -->
-      <header id="appHeader" class="bg-primary text-white px-2.5 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-2 shrink-0 shadow-sm z-20">
+      <header id="appHeader" class="glass-emerald rounded-2xl text-white px-2.5 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-2 shrink-0 z-20">
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <button id="toggleSidebarBtn" type="button" class="hidden md:flex w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/15 items-center justify-center shrink-0 transition" title="Hide / Show Sidebar" aria-label="Hide or show sidebar">
+          <!-- Click-to-Slide-Down Deep Green App Icon Menu -->
+          <div class="relative shrink-0">
+            <button id="sidebarLogoBtn" type="button" title="Menu: Home, Planner, Topics, Library, Stats, Rooms" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-1 p-0.5 pr-1.5 rounded-xl bg-black/20 hover:bg-black/30 ring-1 ring-white/25 transition">
+              <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+                <img src="./icon.png" alt="Al Quran" class="w-full h-full object-cover" />
+              </span>
+              <i id="appMenuChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/90 transition-transform duration-200"></i>
+            </button>
+
+            <!-- Slide-Down Navigation Menu -->
+            <div id="appNavDropdown" class="app-nav-dropdown dropdown-closed absolute left-0 top-full mt-2 w-52 surface-card text-[var(--text)] rounded-2xl shadow-2xl border border-[var(--border)] p-1.5 z-50">
+              <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider opacity-60">Navigation</div>
+              <button data-tab="home" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-primary-soft transition text-left">
+                <i data-lucide="home" class="w-4 h-4 text-primary shrink-0"></i>
+                <span>Home</span>
+              </button>
+              <button data-tab="planner" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-primary-soft transition text-left">
+                <i data-lucide="calendar-check" class="w-4 h-4 text-primary shrink-0"></i>
+                <span>Planner</span>
+              </button>
+              <button data-tab="topics" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-primary-soft transition text-left">
+                <i data-lucide="layout-grid" class="w-4 h-4 text-primary shrink-0"></i>
+                <span>Topics</span>
+              </button>
+              <button data-tab="library" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-primary-soft transition text-left">
+                <i data-lucide="bookmark" class="w-4 h-4 text-primary shrink-0"></i>
+                <span>Library</span>
+              </button>
+              <button data-tab="stats" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-primary-soft transition text-left">
+                <i data-lucide="chart-column" class="w-4 h-4 text-primary shrink-0"></i>
+                <span>Stats</span>
+              </button>
+              <div class="my-1 border-t border-[var(--border)]"></div>
+              <button id="sidebarRoomBtn" type="button" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-primary-soft transition text-left">
+                <span class="flex items-center gap-2.5">
+                  <span class="relative flex items-center justify-center">
+                    <i data-lucide="radio" class="w-4 h-4 text-primary shrink-0"></i>
+                    <span id="sidebarSyncDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+                  </span>
+                  <span>Rooms</span>
+                </span>
+                <span id="sidebarRoomCount" class="px-1.5 py-0.5 rounded-full bg-primary-soft text-primary text-[10px] font-bold">1</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="toggleSidebarBtn" type="button" class="hidden lg:flex w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/15 items-center justify-center shrink-0 transition" title="Hide / Show Surah Sidebar" aria-label="Hide or show Surah sidebar">
             <i id="toggleSidebarIcon" data-lucide="panel-left-close" class="w-4 h-4 sm:w-5 sm:h-5"></i>
           </button>
           <button id="headerBackBtn" type="button" class="hidden lg:hidden w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center shrink-0 transition" aria-label="Back to Surah list">
@@ -350,9 +429,6 @@
           </button>
 
           <div id="headerTitleWrap" class="flex items-center gap-2 min-w-0">
-            <div id="mobileLogoIcon" class="md:hidden w-8 h-8 rounded-lg overflow-hidden ring-1 ring-white/25 shrink-0">
-              <img src="./icon.png" alt="Al Quran" class="w-full h-full object-cover" />
-            </div>
             <div class="min-w-0">
               <h1 id="headerTitle" class="font-bold text-xs sm:text-base truncate leading-tight">Al Quran (Tafsir &amp; by Word)</h1>
               <p id="headerSubtitle" class="text-[10px] sm:text-[11px] text-white/80 truncate leading-tight">Word-by-Word • Tafsir • Mushaf</p>
@@ -368,6 +444,22 @@
 
         <!-- Header Right Actions -->
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <!-- Viewer Live Controls (inline inside header for non-host viewers) -->
+          <div id="viewerLiveBar" class="hidden items-center gap-1 bg-black/20 px-1.5 py-0.5 rounded-full text-[11px] shrink-0">
+            <span class="hidden xl:inline-flex items-center gap-1.5 pl-1 pr-1.5 text-emerald-100 font-semibold max-w-[200px] truncate" title="Following Host in real time">
+              <span class="w-2 h-2 rounded-full bg-lime-300 animate-pulse shrink-0"></span>
+              <span id="viewerLiveStatusText" class="truncate">View Only • Live</span>
+            </span>
+            <button id="viewerAudioBtn" type="button" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] flex items-center gap-1 transition" title="Toggle Live Host Audio">
+              <i id="viewerAudioIcon" data-lucide="volume-2" class="w-3.5 h-3.5 shrink-0"></i>
+              <span id="viewerAudioLabel" class="hidden sm:inline">Audio Ready</span>
+            </button>
+            <button id="viewerResyncBtn" type="button" class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] flex items-center gap-1 transition" title="Re-sync with Host">
+              <i data-lucide="refresh-cw" class="w-3 h-3 shrink-0"></i>
+              <span class="hidden sm:inline">Sync</span>
+            </button>
+          </div>
+
           <!-- Zoom Controls (works for both Host & Viewers) -->
           <div class="flex items-center rounded-full bg-white/15 p-0.5 text-[11px] font-bold shrink-0" title="Zoom In / Out">
             <button id="zoomOutBtn" type="button" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition" aria-label="Zoom out" title="Zoom Out">
@@ -398,23 +490,6 @@
         </div>
       </header>
 
-      <!-- Viewer Live Mode Bar (shown only for non-host viewers inside Free4Talk) -->
-      <div id="viewerLiveBar" class="hidden shrink-0 px-3 sm:px-4 py-1.5 bg-emerald-950 text-emerald-50 border-b border-emerald-800/70 flex items-center justify-between gap-2 text-[11px] sm:text-xs z-10">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-          <span id="viewerLiveStatusText" class="font-semibold truncate">View Only • Following Host in real time</span>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="viewerAudioBtn" type="button" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] flex items-center gap-1 transition">
-            <i id="viewerAudioIcon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-            <span id="viewerAudioLabel">Audio Ready</span>
-          </button>
-          <button id="viewerResyncBtn" type="button" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/90 font-semibold text-[11px] transition" title="Re-sync with Host">
-            Sync
-          </button>
-        </div>
-      </div>
-
       <!-- Main Scrollable Viewport -->
       <main id="mainViewport" class="flex-1 overflow-y-auto overflow-x-hidden islamic-pattern relative">
         <!-- ================= VIEW 1: HOME (SURAH LIST — mobile/tablet primary, desktop overview) ================= -->
@@ -444,27 +519,38 @@
 
           <!-- Quick Links (matching quran.gtaf.org) -->
           <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
-            <button data-quick-jump="1:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Fatihah</button>
-            <button data-quick-jump="2:255" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ayatul Kursi</button>
             <button data-quick-jump="36:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ya-Sin</button>
             <button data-quick-jump="18:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Kahf</button>
             <button data-quick-jump="67:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Mulk</button>
+            <button data-quick-jump="2:255" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ayatul Kursi</button>
+            <button data-quick-jump="46:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Ahqaf</button>
+            <button data-quick-jump="1:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Fatihah</button>
             <button data-quick-jump="55:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ar-Rahman</button>
             <button data-quick-jump="112:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Ikhlas</button>
             <button data-quick-jump="113:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Falaq</button>
             <button data-quick-jump="114:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">An-Nas</button>
           </div>
 
-          <!-- Search & Filter Bar -->
-          <div class="flex flex-col sm:flex-row gap-2">
-            <div class="relative flex-1">
-              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50"></i>
-              <input id="surahSearchInput" type="text" placeholder="Search 114 Surahs by name, meaning, or number..." class="w-full pl-10 pr-4 py-2.5 rounded-xl surface-card text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+          <!-- Rounded Glass Filter & Navigation Bar -->
+          <div class="glass-filter-bar p-2.5 sm:p-3 space-y-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button data-home-browse="surah" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white transition shrink-0 shadow-sm">Surah</button>
+              <button data-home-browse="page" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill transition shrink-0">Page</button>
+              <button data-home-browse="juz" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill transition shrink-0">Juz</button>
+              <button data-home-browse="hizb" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill transition shrink-0">Hizb</button>
+              <button data-home-browse="ruku" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill transition shrink-0">Ruku</button>
             </div>
-            <div class="grid grid-cols-3 sm:flex gap-1.5 shrink-0">
-              <button data-filter="all" class="surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-primary text-white transition">All (114)</button>
-              <button data-filter="Meccan" class="surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold surface-card transition">Makki</button>
-              <button data-filter="Medinan" class="surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold surface-card transition">Madani</button>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50"></i>
+                <input id="surahSearchInput" type="text" placeholder="Search Surah, Page (1-604), Juz (1-30), Hizb, or Ayah (e.g. 2:255)..." class="w-full pl-10 pr-4 py-2 rounded-full glass-pill text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+              </div>
+              <div id="surahFilterPills" class="grid grid-cols-3 sm:flex gap-1.5 shrink-0">
+                <button data-filter="all" class="surah-filter-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-primary text-white transition shadow-sm">All (114)</button>
+                <button data-filter="Meccan" class="surah-filter-btn px-3.5 py-2 rounded-full text-xs font-semibold glass-pill transition">Makki</button>
+                <button data-filter="Medinan" class="surah-filter-btn px-3.5 py-2 rounded-full text-xs font-semibold glass-pill transition">Madani</button>
+              </div>
             </div>
           </div>
 
@@ -581,14 +667,18 @@
 
         <!-- ================= VIEW 5: LIBRARY ================= -->
         <section id="view-library" class="hidden max-w-4xl mx-auto px-3 sm:px-5 py-4 pb-8 space-y-4">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base sm:text-lg">My Library</h2>
-              <p class="text-xs opacity-70">Saved bookmarks and personal Quran study notes.</p>
+              <p class="text-xs opacity-70">Saved bookmarks, pins, and personal Quran reflection notes.</p>
             </div>
-            <div class="flex gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
               <button data-lib-tab="bookmarks" class="lib-subtab px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white">Bookmarks</button>
+              <button data-lib-tab="pins" class="lib-subtab px-3 py-1.5 rounded-lg text-xs font-semibold surface-card">Pins</button>
               <button data-lib-tab="notes" class="lib-subtab px-3 py-1.5 rounded-lg text-xs font-semibold surface-card">Notes</button>
+              <button id="exportLibraryBtn" type="button" class="px-2.5 py-1.5 rounded-lg surface-muted text-[11px] font-semibold hover:bg-primary-soft transition" title="Export bookmarks, pins, and notes">Export</button>
+              <button id="importLibraryBtn" type="button" class="px-2.5 py-1.5 rounded-lg surface-muted text-[11px] font-semibold hover:bg-primary-soft transition" title="Import saved library JSON">Import</button>
+              <input id="importLibraryFile" type="file" accept="application/json" class="hidden" />
             </div>
           </div>
 
@@ -681,7 +771,7 @@
       </main>
 
       <!-- Compact Mini Audio Bar (always sits cleanly above mobile bottom nav) -->
-      <div id="miniAudioBar" class="hidden bg-primary-dark text-white px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 shrink-0 z-20 border-t border-white/10">
+      <div id="miniAudioBar" class="hidden glass-emerald rounded-2xl text-white px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 shrink-0 z-20">
         <div class="flex items-center gap-2 min-w-0">
           <button id="miniPlayPauseBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-emerald-800 flex items-center justify-center shrink-0 shadow">
             <i id="miniPlayIcon" data-lucide="play" class="w-4 h-4"></i>
@@ -698,15 +788,19 @@
           <button id="miniNextBtn" type="button" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center" aria-label="Next Ayah">
             <i data-lucide="skip-forward" class="w-4 h-4"></i>
           </button>
+          <button id="autoscrollBtn" type="button" class="px-2 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold flex items-center gap-1" title="Toggle hands-free Autoscroll">
+            <i data-lucide="chevrons-down" class="w-3.5 h-3.5"></i>
+            <span id="autoscrollBtnLabel" class="hidden sm:inline">Scroll</span>
+          </button>
           <button id="openAudioSheetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold flex items-center gap-1">
-            <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Audio</span>
           </button>
         </div>
       </div>
 
       <!-- Mobile Bottom Navigation Bar -->
-      <nav id="mobileBottomNav" class="md:hidden bg-primary text-white grid grid-cols-5 min-h-[54px] shrink-0 z-20 shadow-[0_-2px_10px_rgba(0,0,0,0.08)] safe-bottom" aria-label="Mobile navigation">
+      <nav id="mobileBottomNav" class="md:hidden glass-emerald rounded-2xl text-white grid grid-cols-5 min-h-[54px] shrink-0 z-20 safe-bottom" aria-label="Mobile navigation">
         <button data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 text-white/80">
           <i data-lucide="home" class="w-5 h-5"></i>
           <span class="text-[10px] font-medium mt-0.5">Home</span>
@@ -724,7 +818,7 @@
           <span class="text-[10px] font-medium mt-0.5">Library</span>
         </button>
         <button data-tab="stats" class="nav-btn flex flex-col items-center justify-center py-1.5 text-white/80">
-          <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+          <i data-lucide="chart-column" class="w-5 h-5"></i>
           <span class="text-[10px] font-medium mt-0.5">Stats</span>
         </button>
       </nav>
@@ -798,18 +892,30 @@
           <p id="tafsirModalRef" class="text-xs opacity-70">Surah 1:1</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <select id="tafsirSourceSelect" class="surface-muted rounded-lg px-2 py-1 text-xs font-semibold border border-[var(--border)] max-w-[140px]">
-            <option value="169">Ibn Kathir (En)</option>
-            <option value="168">Ma'arif al-Qur'an (En)</option>
-            <option value="164">Tafsir Ibn Kathir (Bn)</option>
-            <option value="16">Tafsir Al-Muyassar (Ar)</option>
+          <button id="tafsirPrevAyahBtn" type="button" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft" title="Previous Ayah"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <button id="tafsirNextAyahBtn" type="button" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft" title="Next Ayah"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          <select id="tafsirSourceSelect" class="surface-muted rounded-lg px-2 py-1 text-xs font-semibold border border-[var(--border)] max-w-[165px]">
+            <option value="169">English — Tafsir Ibn Kathir (Abridged)</option>
+            <option value="168">English — Tafsir Maariful Quran</option>
+            <option value="817">English — Tazkirul Quran</option>
+            <option value="164">Bangla — Tafsir Ibn Kathir</option>
+            <option value="165">Bangla — Tafsir Ahsanul Bayaan</option>
+            <option value="166">Bangla — Tafsir Abu Bakr Zakaria</option>
+            <option value="381">Bangla — Tafsir Fathul Majid</option>
+            <option value="14">Arabic — Tafsir Ibn Kathir</option>
+            <option value="15">Arabic — Tafsir Tabari</option>
+            <option value="16">Arabic — Tafsir Muyassar</option>
+            <option value="90">Arabic — Tafsir Qurtubi</option>
+            <option value="91">Arabic — Tafsir as-Saadi</option>
+            <option value="93">Arabic — Tafsir Waseet</option>
+            <option value="94">Arabic — Tafsir Baghawy</option>
           </select>
           <button data-close-modal="tafsirModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
       </div>
 
       <div id="tafsirAyahPreview" class="p-3 rounded-xl bg-primary-soft text-right arabic-uthmani text-lg sm:text-xl shrink-0"></div>
-      <div id="tafsirContentBody" class="flex-1 overflow-y-auto text-xs sm:text-sm leading-relaxed space-y-2 pr-1"></div>
+      <div id="tafsirContentBody" class="flex-1 overflow-y-auto trans-text leading-relaxed space-y-2 pr-1"></div>
 
       <div class="pt-2 border-t border-[var(--border)] flex gap-2 shrink-0">
         <input id="tafsirNoteInput" type="text" placeholder="Save a reflection note for this Ayah..." class="flex-1 min-w-0 px-3 py-2 rounded-xl surface-muted text-xs border border-[var(--border)] focus:outline-none" />
@@ -850,14 +956,40 @@
       </div>
 
       <div class="space-y-3.5 text-sm">
+        <!-- Content Toggles (matching quran.gtaf.org) -->
+        <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl surface-muted">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-semibold">Arabic</span>
+            <input id="toggleArabic" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-semibold">Word by Word</span>
+            <input id="toggleWbw" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-semibold">Translation</span>
+            <input id="toggleTranslation" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-semibold">Tajweed</span>
+            <input id="toggleTajweed" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          </label>
+        </div>
+
+        <!-- Primary Translation (Default: Sahih International, matching quran.gtaf.org) -->
         <div>
           <label for="translationSelect" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
-            <span>Translation Language</span>
+            <span>Primary Translation</span>
             <span id="translationCountBadge" class="text-[10px] font-bold text-primary">All Languages</span>
           </label>
           <select id="translationSelect" class="w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]">
+            <option value="20">English — Sahih International</option>
             <option value="131">English — Dr. Mustafa Khattab (The Clear Quran)</option>
-            <option value="20">English — Saheeh International</option>
+            <option value="85">English — Abdul Haleem</option>
+            <option value="84">English — Mufti Taqi Usmani</option>
+            <option value="19">English — Pickthall</option>
+            <option value="22">English — Yusuf Ali</option>
+            <option value="203">English — Al-Hilali &amp; Khan</option>
             <option value="161">Bengali — Taisirul Quran</option>
             <option value="213">Bengali — Dr. Abu Bakr Muhammad Zakaria</option>
             <option value="97">Urdu — Fateh Muhammad Jalandhry</option>
@@ -889,20 +1021,68 @@
           </select>
         </div>
 
-        <label class="flex items-center justify-between py-1 cursor-pointer">
-          <div>
-            <div class="text-xs font-semibold">Auto-Speak Translation After Arabic</div>
-            <div class="text-[10px] opacity-65">Reads each Ayah's translation aloud in the selected language</div>
-          </div>
-          <input id="toggleTransVoice" type="checkbox" class="w-4 h-4 accent-emerald-600 shrink-0" />
-        </label>
-
+        <!-- Secondary / Multi-Select Translations (Popup Trigger) -->
         <div>
-          <label for="arabicFontSizeRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
-            <span>Arabic Font Size</span>
-            <span id="arabicFontSizeVal">28px</span>
-          </label>
-          <input id="arabicFontSizeRange" type="range" min="22" max="42" value="28" class="w-full accent-emerald-600" />
+          <button id="openMultiTransModalBtn" type="button" class="w-full surface-muted hover:bg-primary-soft/60 border border-[var(--border)] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-left transition">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold">Compare Additional Translations</div>
+              <div id="multiTransSummary" class="text-[11px] opacity-65 truncate">Sahih International</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="multiTransCountBadge" class="px-2 py-0.5 rounded-full bg-primary-soft text-primary text-[10px] font-bold">1 selected</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+            </div>
+          </button>
+        </div>
+
+        <!-- Word by Word Language (All 12 quran.gtaf.org languages) -->
+        <div>
+          <label for="wbwLanguageSelect" class="block text-xs font-semibold opacity-75 mb-1">Word by Word Language (12 Languages)</label>
+          <select id="wbwLanguageSelect" class="w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]">
+            <option value="en">English</option>
+            <option value="bn">Bangla (বাংলা)</option>
+            <option value="ur">Urdu (اردو)</option>
+            <option value="id">Indonesian</option>
+            <option value="tr">Turkish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="ru">Russian</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="fa">Farsi (فارسی)</option>
+            <option value="zh">Chinese (中文)</option>
+            <option value="sq">Albanian</option>
+          </select>
+        </div>
+
+        <!-- Arabic Font (All 6 quran.gtaf.org fonts) -->
+        <div>
+          <label for="arabicFontSelect" class="block text-xs font-semibold opacity-75 mb-1">Arabic Font</label>
+          <select id="arabicFontSelect" class="w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]">
+            <option value="kfgqpc">KFGQPC Hafs (Uthmani — Default)</option>
+            <option value="me_quran">Me Quran (Uthmani)</option>
+            <option value="kitab">Kitab (Uthmani)</option>
+            <option value="noore_hidayat">Noore Hidayat (IndoPak)</option>
+            <option value="noore_hira">Noore Hira (IndoPak)</option>
+            <option value="noore_huda">Noore Huda (IndoPak)</option>
+          </select>
+        </div>
+
+        <!-- Font Sizes & Zoom -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="arabicFontSizeRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
+              <span>Arabic Size</span>
+              <span id="arabicFontSizeVal">28px</span>
+            </label>
+            <input id="arabicFontSizeRange" type="range" min="22" max="44" value="28" class="w-full accent-emerald-600" />
+          </div>
+          <div>
+            <label for="transFontSizeRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
+              <span>Translation Size</span>
+              <span id="transFontSizeVal">16px</span>
+            </label>
+            <input id="transFontSizeRange" type="range" min="12" max="24" value="16" class="w-full accent-emerald-600" />
+          </div>
         </div>
 
         <div>
@@ -913,33 +1093,53 @@
           <input id="zoomRange" type="range" min="50" max="150" step="5" value="100" class="w-full accent-emerald-600" />
         </div>
 
-        <label class="flex items-center justify-between py-1 cursor-pointer">
-          <span class="text-xs font-semibold">Show Word-by-Word Translation</span>
-          <input id="toggleWbw" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+        <label class="flex items-center justify-between py-0.5 cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold">Auto-Speak Translation After Arabic</div>
+            <div class="text-[10px] opacity-65">Reads each Ayah's translation aloud in the selected language</div>
+          </div>
+          <input id="toggleTransVoice" type="checkbox" class="w-4 h-4 accent-emerald-600 shrink-0" />
         </label>
 
-        <label class="flex items-center justify-between py-1 cursor-pointer">
+        <label class="flex items-center justify-between py-0.5 cursor-pointer">
           <span class="text-xs font-semibold">Show Transliteration</span>
           <input id="toggleTranslit" type="checkbox" class="w-4 h-4 accent-emerald-600" />
         </label>
 
-        <label class="flex items-center justify-between py-1 cursor-pointer">
-          <span class="text-xs font-semibold">Tajweed Color Coding</span>
-          <input id="toggleTajweed" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
-        </label>
-
-        <label class="flex items-center justify-between py-1 cursor-pointer">
+        <label class="flex items-center justify-between py-0.5 cursor-pointer">
           <span class="text-xs font-semibold">Dark Mode</span>
           <input id="toggleDarkMode" type="checkbox" class="w-4 h-4 accent-emerald-600" />
         </label>
 
-        <label class="hidden md:flex items-center justify-between py-1 cursor-pointer">
+        <label class="hidden md:flex items-center justify-between py-0.5 cursor-pointer">
           <span class="text-xs font-semibold">Hide Sidebar</span>
           <input id="toggleHideSidebar" type="checkbox" class="w-4 h-4 accent-emerald-600" />
         </label>
       </div>
 
       <button data-close-modal="settingsModal" type="button" class="w-full py-2.5 rounded-xl bg-primary text-white font-semibold text-sm">Done</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: COMPARE TRANSLATIONS POPUP ================= -->
+  <div id="multiTransModal" class="hidden fixed inset-0 bg-black/55 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="surface-card w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xl max-h-[84dvh] flex flex-col safe-bottom">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="font-bold text-base">Select Translations</h3>
+          <p id="multiTransModalSubtitle" class="text-[11px] opacity-65">Choose one or more translations to compare</p>
+        </div>
+        <button data-close-modal="multiTransModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="relative shrink-0">
+        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
+        <input id="multiTransSearch" type="text" placeholder="Search language or translator..." class="w-full pl-9 pr-3 py-2 rounded-xl surface-muted text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+      </div>
+      <div id="multiTransList" class="flex-1 overflow-y-auto rounded-xl surface-muted border border-[var(--border)] p-2 space-y-1 text-xs"></div>
+      <div class="flex items-center gap-2 pt-1 shrink-0">
+        <button id="resetMultiTransBtn" type="button" class="px-3 py-2 rounded-xl surface-muted hover:bg-primary-soft text-xs font-semibold transition">Reset Default</button>
+        <button data-close-modal="multiTransModal" type="button" class="flex-1 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition">Done</button>
+      </div>
     </div>
   </div>
 
@@ -1151,69 +1351,69 @@
         1: [
           {
             verse_key: "1:1", verse_number: 1,
-            text_uthmani: "بِسْمِ اللَّهِ الرَّحْمَـٰنِ الرَّحِيمِ",
-            translation: "In the Name of Allah—the Most Compassionate, Most Merciful.",
+            text_uthmani: "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+            translation: "In the name of Allāh, the Entirely Merciful, the Especially Merciful.",
             words: [
-              { a: "بِسْمِ", t: "In (the) name", tr: "bismi" },
-              { a: "اللَّهِ", t: "(of) Allah", tr: "Allahi" },
-              { a: "الرَّحْمَـٰنِ", t: "the Most Gracious", tr: "ar-rahmani" },
-              { a: "الرَّحِيمِ", t: "the Most Merciful", tr: "ar-rahimi" }
+              { a: "بِسۡمِ", t: "In (the) name", tr: "bismi" },
+              { a: "ٱللَّهِ", t: "(of) Allah", tr: "Allahi" },
+              { a: "ٱلرَّحۡمَٰنِ", t: "the Most Gracious", tr: "ar-rahmani" },
+              { a: "ٱلرَّحِيمِ", t: "the Most Merciful", tr: "ar-rahimi" }
             ],
             tafsir: "Ibn Kathir notes that the Companions began every Surah (except At-Tawbah) with the Bismillah, seeking Allah's blessing and help before reciting or acting. Ar-Rahman signifies Allah's vast mercy encompassing all creation, while Ar-Rahim highlights His special, enduring mercy for the believers."
           },
           {
             verse_key: "1:2", verse_number: 2,
-            text_uthmani: "الْحَمْدُ لِلَّهِ رَبِّ الْعَـٰلَمِينَ",
-            translation: "All praise is for Allah—Lord of all worlds,",
+            text_uthmani: "ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ",
+            translation: "[All] praise is [due] to Allāh, Lord of the worlds -",
             words: [
-              { a: "الْحَمْدُ", t: "All praises and thanks", tr: "al-hamdu" },
-              { a: "لِلَّهِ", t: "(be) to Allah", tr: "lillahi" },
-              { a: "رَبِّ", t: "(the) Lord", tr: "rabbi" },
-              { a: "الْعَـٰلَمِينَ", t: "(of) the worlds", tr: "al-'alamin" }
+              { a: "ٱلۡحَمۡدُ", t: "All praises and thanks", tr: "al-hamdu" },
+              { a: "لِلَّهِ", t: "(be) to Allah", tr: "lillahi" },
+              { a: "رَبِّ", t: "(the) Lord", tr: "rabbi" },
+              { a: "ٱلۡعَٰلَمِينَ", t: "(of all) the worlds", tr: "al-'alamin" }
             ],
             tafsir: "Al-Hamd combines gratitude and loving praise for Allah's perfection and blessings. Rabb means the Creator, Sustainer, Owner, and Nurturer of everything in existence."
           },
           {
             verse_key: "1:3", verse_number: 3,
-            text_uthmani: "الرَّحْمَـٰنِ الرَّحِيمِ",
-            translation: "the Most Compassionate, Most Merciful,",
+            text_uthmani: "ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+            translation: "The Entirely Merciful, the Especially Merciful,",
             words: [
-              { a: "الرَّحْمَـٰنِ", t: "The Most Gracious", tr: "ar-rahmani" },
-              { a: "الرَّحِيمِ", t: "the Most Merciful", tr: "ar-rahimi" }
+              { a: "ٱلرَّحۡمَٰنِ", t: "The Most Gracious", tr: "ar-rahmani" },
+              { a: "ٱلرَّحِيمِ", t: "the Most Merciful", tr: "ar-rahimi" }
             ],
             tafsir: "Following the mention of His Lordship over all worlds, Allah immediately emphasizes His mercy, balancing awe with hope so the believer turns to Him with love and trust."
           },
           {
             verse_key: "1:4", verse_number: 4,
-            text_uthmani: "مَـٰلِكِ يَوْمِ الدِّينِ",
-            translation: "Master of the Day of Judgment.",
+            text_uthmani: "مَٰلِكِ يَوۡمِ ٱلدِّينِ",
+            translation: "Sovereign of the Day of Recompense.",
             words: [
-              { a: "مَـٰلِكِ", t: "(The) Master", tr: "maliki" },
-              { a: "يَوْمِ", t: "(of the) Day", tr: "yawmi" },
-              { a: "الدِّينِ", t: "(of) Judgment", tr: "ad-din" }
+              { a: "مَٰلِكِ", t: "(The) Master", tr: "maliki" },
+              { a: "يَوۡمِ", t: "(of the) Day", tr: "yawmi" },
+              { a: "ٱلدِّينِ", t: "(of) Judgment", tr: "ad-din" }
             ],
             tafsir: "On the Day of Recompense (Yawm ad-Din), all worldly authority vanishes and sovereignty belongs exclusively to Allah, Who will judge every soul with absolute justice."
           },
           {
             verse_key: "1:5", verse_number: 5,
-            text_uthmani: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
-            translation: "You alone we worship and You alone we ask for help.",
+            text_uthmani: "إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ",
+            translation: "It is You we worship and You we ask for help.",
             words: [
-              { a: "إِيَّاكَ", t: "You Alone", tr: "iyyaka" },
-              { a: "نَعْبُدُ", t: "we worship", tr: "na'budu" },
-              { a: "وَإِيَّاكَ", t: "and You Alone", tr: "wa-iyyaka" },
-              { a: "نَسْتَعِينُ", t: "we ask for help", tr: "nasta'in" }
+              { a: "إِيَّاكَ", t: "You Alone", tr: "iyyaka" },
+              { a: "نَعۡبُدُ", t: "we worship", tr: "na'budu" },
+              { a: "وَإِيَّاكَ", t: "and You Alone", tr: "wa-iyyaka" },
+              { a: "نَسۡتَعِينُ", t: "we ask for help", tr: "nasta'in" }
             ],
             tafsir: "Ibn Kathir explains that placing 'You alone' before the verb establishes pure Tawhid (exclusivity in worship) and complete reliance (Tawakkul) upon Allah alone."
           },
           {
             verse_key: "1:6", verse_number: 6,
-            text_uthmani: "اهْدِنَا الصِّرَٰطَ الْمُسْتَقِيمَ",
-            translation: "Guide us along the Straight Path,",
+            text_uthmani: "ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ",
+            translation: "Guide us to the straight path -",
             words: [
-              { a: "اهْدِنَا", t: "Guide us", tr: "ihdina" },
-              { a: "الصِّرَٰطَ", t: "(to) the path", tr: "as-sirata" },
-              { a: "الْمُسْتَقِيمَ", t: "the straight", tr: "al-mustaqim" }
+              { a: "ٱهۡدِنَا", t: "Guide us", tr: "ihdina" },
+              { a: "ٱلصِّرَٰطَ", t: "(to) the path", tr: "as-sirata" },
+              { a: "ٱلۡمُسۡتَقِيمَ", t: "the straight", tr: "al-mustaqim" }
             ],
             tafsir: "The believer asks not only for initial guidance to Islam, but for firmness, deeper clarity, and perseverance upon the Straight Path in every moment of life."
           },
@@ -1621,11 +1821,110 @@
           return `<optgroup label="${escapeHtml(langLabel)}">${opts}</optgroup>`;
         }).join("");
         sel.value = currentVal;
-        if (!sel.value && sel.options.length > 0) sel.value = "131";
+        if (!sel.value && sel.options.length > 0) sel.value = "20";
         if ($("translationCountBadge")) {
           $("translationCountBadge").textContent = `${sortedLangs.length} Languages • ${list.length} Editions`;
         }
+        window.__allTranslationsList = list;
+        renderMultiTransChecklist();
       }
+
+      function renderMultiTransChecklist() {
+        const box = $("multiTransList");
+        const q = ($("multiTransSearch") ? $("multiTransSearch").value : "").trim().toLowerCase();
+        const selected = getSelectedTranslationIds();
+        if ($("multiTransCountBadge")) {
+          $("multiTransCountBadge").textContent = `${selected.length} selected`;
+        }
+        if ($("multiTransModalSubtitle")) {
+          $("multiTransModalSubtitle").textContent = `${selected.length} translation${selected.length > 1 ? "s" : ""} selected`;
+        }
+        const source = Array.isArray(window.__allTranslationsList) && window.__allTranslationsList.length
+          ? window.__allTranslationsList
+          : Array.from(($("translationSelect") ? $("translationSelect").options : [])).map((o) => {
+              const parts = o.textContent.split("—");
+              return { id: String(o.value), lang: (parts[0] || "english").trim().toLowerCase(), name: (parts[1] || o.textContent).trim() };
+            });
+        if ($("multiTransSummary")) {
+          const names = selected.map((id) => {
+            const m = translationMetaById[id] || source.find((x) => String(x.id) === String(id));
+            return m ? m.name : (id === "20" ? "Sahih International" : `Edition ${id}`);
+          });
+          $("multiTransSummary").textContent = names.join(" • ");
+        }
+        if (!box) return;
+        const filtered = source
+          .filter((t) => !q || t.name.toLowerCase().includes(q) || t.lang.includes(q) || t.id === q)
+          .sort((a, b) => {
+            const aSel = selected.includes(String(a.id)) ? 0 : 1;
+            const bSel = selected.includes(String(b.id)) ? 0 : 1;
+            if (aSel !== bSel) return aSel - bSel;
+            return a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name);
+          });
+        box.innerHTML = filtered.map((t) => {
+          const checked = selected.includes(String(t.id));
+          const langCap = t.lang.charAt(0).toUpperCase() + t.lang.slice(1);
+          return `<label class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg ${checked ? "bg-primary-soft/80" : "hover:bg-primary-soft/50"} cursor-pointer transition">
+            <input type="checkbox" data-multi-trans-id="${escapeHtml(t.id)}" ${checked ? "checked" : ""} class="w-4 h-4 accent-emerald-600 shrink-0" />
+            <span class="truncate"><strong>${escapeHtml(langCap)}</strong> — ${escapeHtml(t.name)}</span>
+          </label>`;
+        }).join("") || `<div class="text-center opacity-60 py-4">No translations matched</div>`;
+      }
+
+      async function loadAllTafsirsCatalog() {
+        const cacheKey = "tafsirs_catalog_v1";
+        let list = getSessionCache(cacheKey);
+        if (!Array.isArray(list) || list.length === 0) {
+          for (const base of QURAN_API_BASES) {
+            try {
+              const res = await fetch(`${base}/resources/tafsirs`);
+              if (!res.ok) continue;
+              const data = await res.json();
+              if (data && Array.isArray(data.tafsirs) && data.tafsirs.length > 0) {
+                list = data.tafsirs.map((t) => ({
+                  id: String(t.id),
+                  name: t.name || t.author_name || `Tafsir ${t.id}`,
+                  lang: (t.language_name || "other").toLowerCase()
+                }));
+                setSessionCache(cacheKey, list);
+                break;
+              }
+            } catch (_) {}
+          }
+        }
+        if (!Array.isArray(list) || list.length === 0) return;
+        const sel = $("tafsirSourceSelect");
+        if (!sel) return;
+        const cur = sel.value || "169";
+        const grouped = {};
+        list.forEach((t) => {
+          const label = t.lang.charAt(0).toUpperCase() + t.lang.slice(1);
+          if (!grouped[label]) grouped[label] = [];
+          grouped[label].push(t);
+        });
+        const sortedLangs = Object.keys(grouped).sort((a, b) => a.localeCompare(b));
+        sel.innerHTML = sortedLangs.map((langLabel) => {
+          const opts = grouped[langLabel]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(langLabel)} — ${escapeHtml(t.name)}</option>`)
+            .join("");
+          return `<optgroup label="${escapeHtml(langLabel)}">${opts}</optgroup>`;
+        }).join("");
+        sel.value = cur;
+        if (!sel.value && sel.options.length > 0) sel.value = "169";
+      }
+
+      // Authentic 30 Juz starting points (Surah:Ayah)
+      const JUZ_STARTS = [
+        [1,1,1],[2,2,142],[3,2,253],[4,3,93],[5,4,24],[6,4,148],[7,5,82],[8,6,111],[9,7,88],[10,8,41],
+        [11,9,93],[12,11,6],[13,12,53],[14,15,1],[15,17,1],[16,18,75],[17,21,1],[18,23,1],[19,25,21],[20,27,56],
+        [21,29,46],[22,33,31],[23,36,28],[24,39,32],[25,41,47],[26,46,1],[27,51,31],[28,58,1],[29,67,1],[30,78,1]
+      ];
+      const JUZ_NAMES = [
+        "Alif-Lam-Mim","Sayaqul","Tilkar-Rusul","Lan Tanalu","Wal-Muhsanat","La Yuhibbullah","Wa Iza Sami'u","Wa Lau Annana","Qalal-Mala'u","Wa'lamu",
+        "Ya'taziruna","Wa Ma Min Dabbah","Wa Ma Ubarri'u","Rubama","Subhanallazi","Qal Alam","Iqtaraba","Qad Aflaha","Wa Qalallazina","Amman Khalaqa",
+        "Utlu Ma Uhiya","Wa Man Yaqnut","Wa Mali","Faman Azlamu","Ilaihi Yuraddu","Ha-Mim","Qala Fama Khatbukum","Qad Sami'allah","Tabarakallazi","Amma"
+      ];
 
       const RECITERS = [
         { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary", islamic: "ar.husary", bitrate: 128, qcom: "Husary/mp3" },
@@ -1767,6 +2066,7 @@
             settings: state.settings,
             lastRead: state.lastRead,
             bookmarks: state.bookmarks,
+            pins: state.pins,
             notes: state.notes,
             myPlans: state.myPlans,
             customPlans: state.customPlans,
@@ -1786,18 +2086,25 @@
         readerMode: "wbw",
         scriptMode: "uthmani",
         surahFilter: "all",
+        homeBrowseTab: "surah",
         plannerSubtab: "find",
         librarySubtab: "bookmarks",
         dailyAyahIdx: 0,
         versesCache: {},
         tafsirCache: {},
         settings: Object.assign({
-          translationId: "131",
+          translationId: "20",
+          translationIds: ["20"],
+          wbwLanguage: "en",
+          arabicFont: "kfgqpc",
           arabicSize: 28,
+          transSize: 16,
           zoomLevel: window.innerHeight <= 480 ? 80 : 100,
+          showArabic: true,
           showWbw: true,
+          showTranslation: true,
           showTranslit: false,
-          tajweed: true,
+          tajweed: false,
           darkMode: false,
           hideSidebar: false,
           autoSpeakTranslation: false,
@@ -1805,6 +2112,7 @@
         }, saved.settings || {}),
         lastRead: saved.lastRead || { surah: 1, ayah: 1 },
         bookmarks: Array.isArray(saved.bookmarks) ? saved.bookmarks : ["1:1", "54:40"],
+        pins: Array.isArray(saved.pins) ? saved.pins : [],
         notes: saved.notes || {},
         myPlans: saved.myPlans || {},
         customPlans: Array.isArray(saved.customPlans) ? saved.customPlans : [],
@@ -1833,6 +2141,18 @@
 
       if (!Array.isArray(state.stats.weekMinutes) || state.stats.weekMinutes.length !== 7) {
         state.stats.weekMinutes = [0, 0, 0, 0, 0, 0, 0];
+      }
+      function getSelectedTranslationIds() {
+        const arr = Array.isArray(state.settings.translationIds) && state.settings.translationIds.length
+          ? state.settings.translationIds.map(String)
+          : [String(state.settings.translationId || "20")];
+        if (!arr.includes(String(state.settings.translationId))) {
+          arr.unshift(String(state.settings.translationId || "20"));
+        }
+        return Array.from(new Set(arr));
+      }
+      function getVerseCacheKey(surahNum) {
+        return `${surahNum}_${getSelectedTranslationIds().join("-")}_${state.settings.wbwLanguage || "en"}`;
       }
       if (state.stats.weekMinutes[todayIndex] < state.stats.todayMin) {
         state.stats.weekMinutes[todayIndex] = state.stats.todayMin;
@@ -2056,29 +2376,29 @@
         if (floatBtn) floatBtn.classList.toggle("hidden", !needsUnlock || !isViewerLocked());
         if (needsUnlock) {
           btn.classList.add("bg-amber-500", "hover:bg-amber-600", "text-gray-950", "audio-unlock-pulse");
-          icon.setAttribute("data-lucide", "volume-2");
+          setLucideIcon(icon, "volume-2");
           label.textContent = "Tap to Hear Audio";
         } else if (viewerAudioMuted) {
           btn.classList.add("bg-white/15", "hover:bg-white/25", "text-white");
-          icon.setAttribute("data-lucide", "volume-x");
+          setLucideIcon(icon, "volume-x");
           label.textContent = "Muted";
         } else if (state.audio.playing) {
           btn.classList.add("bg-white/15", "hover:bg-white/25", "text-white");
-          icon.setAttribute("data-lucide", "volume-2");
+          setLucideIcon(icon, "volume-2");
           label.textContent = "Listening Live";
         } else {
           btn.classList.add("bg-white/15", "hover:bg-white/25", "text-white");
-          icon.setAttribute("data-lucide", "volume-1");
+          setLucideIcon(icon, "volume-1");
           label.textContent = "Audio Ready";
         }
-        if (window.lucide) lucide.createIcons();
+        scheduleIconRefresh();
       }
 
       function applyRoleLockUI() {
         const locked = isViewerLocked();
         document.body.classList.toggle("viewer-locked", locked);
         const bar = $("viewerLiveBar");
-        if (bar) bar.classList.toggle("hidden", !locked);
+        if (bar) { bar.classList.toggle("hidden", !locked); bar.classList.toggle("flex", locked); }
         const pillText = $("roomPillText");
         if (pillText) {
           if (!Free4Talk.sdk.isEmbedded) {
@@ -2110,6 +2430,11 @@
           readerMode: state.readerMode,
           scriptMode: state.scriptMode,
           translationId: state.settings.translationId,
+          translationIds: getSelectedTranslationIds(),
+          wbwLanguage: state.settings.wbwLanguage || "en",
+          arabicFont: state.settings.arabicFont || "kfgqpc",
+          showArabic: state.settings.showArabic !== false,
+          showTranslation: state.settings.showTranslation !== false,
           autoSpeakTranslation: state.settings.autoSpeakTranslation,
           showWbw: state.settings.showWbw,
           showTranslit: state.settings.showTranslit,
@@ -2309,6 +2634,31 @@
             if ($("translationSelect")) $("translationSelect").value = state.settings.translationId;
             translationChanged = true;
           }
+          if (Array.isArray(data.translationIds) && data.translationIds.length && data.translationIds.join(",") !== getSelectedTranslationIds().join(",")) {
+            state.settings.translationIds = data.translationIds.map(String);
+            renderMultiTransChecklist();
+            translationChanged = true;
+          }
+          if (data.wbwLanguage && data.wbwLanguage !== state.settings.wbwLanguage) {
+            state.settings.wbwLanguage = data.wbwLanguage;
+            if ($("wbwLanguageSelect")) $("wbwLanguageSelect").value = data.wbwLanguage;
+            translationChanged = true;
+          }
+          if (data.arabicFont && data.arabicFont !== state.settings.arabicFont) {
+            state.settings.arabicFont = data.arabicFont;
+            if ($("arabicFontSelect")) $("arabicFontSelect").value = data.arabicFont;
+            needRerenderVerses = true;
+          }
+          if (typeof data.showArabic === "boolean" && state.settings.showArabic !== data.showArabic) {
+            state.settings.showArabic = data.showArabic;
+            if ($("toggleArabic")) $("toggleArabic").checked = data.showArabic;
+            needRerenderVerses = true;
+          }
+          if (typeof data.showTranslation === "boolean" && state.settings.showTranslation !== data.showTranslation) {
+            state.settings.showTranslation = data.showTranslation;
+            if ($("toggleTranslation")) $("toggleTranslation").checked = data.showTranslation;
+            needRerenderVerses = true;
+          }
           if (typeof data.showWbw === "boolean" && state.settings.showWbw !== data.showWbw) {
             state.settings.showWbw = data.showWbw;
             if ($("toggleWbw")) $("toggleWbw").checked = data.showWbw;
@@ -2331,7 +2681,7 @@
             if (needOpen) {
               await openSurahReader(surahNum, ayahNum, true);
             } else if (needRerenderVerses) {
-              const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+              const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || [];
               renderReaderVerses(verses);
             }
           } else {
@@ -2488,7 +2838,7 @@
       function openModal(id) {
         $(id).classList.remove("hidden");
         if (id === "tafsirModal") activeTafsirOpen = true;
-        if (window.lucide) lucide.createIcons();
+        scheduleIconRefresh();
       }
       function closeModal(id, fromSync = false) {
         $(id).classList.add("hidden");
@@ -2501,6 +2851,7 @@
       function applyThemeAndFonts() {
         document.documentElement.classList.toggle("dark", Boolean(state.settings.darkMode));
         document.documentElement.style.setProperty("--arabic-size", `${state.settings.arabicSize}px`);
+        document.documentElement.style.setProperty("--trans-size", `${state.settings.transSize || 16}px`);
         const z = Math.max(50, Math.min(150, Number(state.settings.zoomLevel) || 100));
         state.settings.zoomLevel = z;
         const vp = $("mainViewport");
@@ -2511,6 +2862,12 @@
         $("arabicFontSizeVal").textContent = `${state.settings.arabicSize}px`;
         $("arabicFontSizeRange").value = state.settings.arabicSize;
         $("translationSelect").value = state.settings.translationId;
+        if ($("wbwLanguageSelect")) $("wbwLanguageSelect").value = state.settings.wbwLanguage || "en";
+        if ($("arabicFontSelect")) $("arabicFontSelect").value = state.settings.arabicFont || "kfgqpc";
+        if ($("transFontSizeRange")) $("transFontSizeRange").value = String(state.settings.transSize || 16);
+        if ($("transFontSizeVal")) $("transFontSizeVal").textContent = `${state.settings.transSize || 16}px`;
+        if ($("toggleArabic")) $("toggleArabic").checked = state.settings.showArabic !== false;
+        if ($("toggleTranslation")) $("toggleTranslation").checked = state.settings.showTranslation !== false;
         $("toggleWbw").checked = state.settings.showWbw;
         $("toggleTranslit").checked = state.settings.showTranslit;
         $("toggleTajweed").checked = state.settings.tajweed;
@@ -2521,8 +2878,8 @@
         if ($("toggleTransVoice")) $("toggleTransVoice").checked = Boolean(state.settings.autoSpeakTranslation);
         const sbIcon = $("toggleSidebarIcon");
         if (sbIcon) {
-          sbIcon.setAttribute("data-lucide", hideSb ? "panel-left-open" : "panel-left-close");
-          if (window.lucide) lucide.createIcons();
+          setLucideIcon(sbIcon, hideSb ? "panel-left-open" : "panel-left-close");
+          scheduleIconRefresh();
         }
       }
 
@@ -2582,9 +2939,14 @@
 
         document.querySelectorAll(".nav-btn").forEach((btn) => {
           const isMatch = btn.dataset.tab === tab;
-          btn.classList.toggle("bg-white/20", isMatch);
-          btn.classList.toggle("text-white", isMatch);
-          btn.classList.toggle("text-white/75", !isMatch);
+          if (btn.closest("#appNavDropdown")) {
+            btn.classList.toggle("bg-primary-soft", isMatch);
+            btn.classList.toggle("text-primary", isMatch);
+          } else {
+            btn.classList.toggle("bg-white/20", isMatch);
+            btn.classList.toggle("text-white", isMatch);
+            btn.classList.toggle("text-white/75", !isMatch);
+          }
         });
 
         renderDesktopSurahSidebar();
@@ -2596,7 +2958,7 @@
 
         $("mainViewport").scrollTop = 0;
         document.body.classList.remove("chrome-hidden");
-        if (window.lucide) lucide.createIcons();
+        scheduleIconRefresh();
         if (!fromSync && isHost()) broadcastRoomState();
       }
 
@@ -2661,6 +3023,129 @@
         $("lastReadMeta").textContent = `${lr[5]} • ${lr[4]} Ayahs • ${lr[3]}`;
 
         const query = ($("surahSearchInput").value || "").trim().toLowerCase();
+        const tab = state.homeBrowseTab || "surah";
+        document.querySelectorAll(".home-browse-tab").forEach((b) => {
+          const active = b.dataset.homeBrowse === tab;
+          b.className = active
+            ? "home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white transition shrink-0 shadow-sm"
+            : "home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill transition shrink-0";
+        });
+        if ($("surahFilterPills")) $("surahFilterPills").classList.toggle("hidden", tab !== "surah");
+
+        const grid = $("surahListGrid");
+
+        // Direct Surah:Ayah jump if user typed e.g. "2:255"
+        const refMatch = query.match(/^(\d{1,3})\s*[:.\-]\s*(\d{1,3})$/);
+        if (refMatch) {
+          const sNum = Number(refMatch[1]);
+          const aNum = Number(refMatch[2]);
+          const s = getSurah(sNum);
+          if (s && aNum >= 1 && aNum <= s[4]) {
+            grid.innerHTML = `<button type="button" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="col-span-full text-left surface-card hover:border-emerald-500 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
+              <div>
+                <div class="text-xs font-bold text-primary">Direct Ayah Jump</div>
+                <div class="font-bold text-sm">${sNum}. ${escapeHtml(s[1])} — Ayah ${aNum}</div>
+                <div class="text-xs opacity-65">${escapeHtml(s[3])} • ${s[4]} Ayahs</div>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold">Open</span>
+            </button>`;
+            return;
+          }
+        }
+
+        if (tab === "juz") {
+          const items = JUZ_STARTS.filter(([j, sNum]) => {
+            if (!query) return true;
+            const s = getSurah(sNum);
+            return String(j) === query || `juz ${j}`.includes(query) || JUZ_NAMES[j - 1].toLowerCase().includes(query) || s[1].toLowerCase().includes(query);
+          });
+          grid.innerHTML = items.map(([j, sNum, aNum]) => {
+            const s = getSurah(sNum);
+            return `<button type="button" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="text-left surface-card hover:border-emerald-500 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">J${j}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">Juz ${j} — ${escapeHtml(JUZ_NAMES[j - 1])}</div>
+                  <div class="text-[11px] opacity-65 truncate">Starts at ${escapeHtml(s[1])} ${sNum}:${aNum}</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-primary shrink-0">${sNum}:${aNum}</span>
+            </button>`;
+          }).join("") || `<div class="col-span-full surface-card rounded-2xl p-6 text-center text-sm opacity-70">No Juz matched.</div>`;
+          return;
+        }
+
+        if (tab === "hizb") {
+          const items = Array.from({ length: 60 }, (_, idx) => {
+            const hizb = idx + 1;
+            const juzIdx = Math.floor(idx / 2);
+            const [, sNum, aNum] = JUZ_STARTS[juzIdx];
+            const isSecondHalf = idx % 2 === 1;
+            const s = getSurah(sNum);
+            const targetAyah = isSecondHalf ? Math.min(s[4], aNum + Math.max(1, Math.floor(s[4] / 3))) : aNum;
+            return { hizb, juz: juzIdx + 1, sNum, targetAyah, sName: s[1] };
+          }).filter((item) => !query || String(item.hizb) === query || `hizb ${item.hizb}`.includes(query) || item.sName.toLowerCase().includes(query));
+          grid.innerHTML = items.map((item) => `
+            <button type="button" data-jump-surah="${item.sNum}" data-jump-ayah="${item.targetAyah}" class="text-left surface-card hover:border-emerald-500 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">H${item.hizb}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">Hizb ${item.hizb} (Juz ${item.juz})</div>
+                  <div class="text-[11px] opacity-65 truncate">${escapeHtml(item.sName)} • ${item.sNum}:${item.targetAyah}</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-primary shrink-0">Open</span>
+            </button>
+          `).join("");
+          return;
+        }
+
+        if (tab === "page") {
+          const pageMatch = query.match(/^\d{1,3}$/);
+          const pages = pageMatch
+            ? [Math.max(1, Math.min(604, Number(pageMatch[0])))]
+            : Array.from({ length: 604 }, (_, i) => i + 1).filter((p) => !query || `page ${p}`.includes(query));
+          const displayPages = pages.slice(0, 60);
+          grid.innerHTML = displayPages.map((p) => {
+            const juzNum = Math.min(30, Math.max(1, Math.ceil((p - 1) / 20) || 1));
+            const [, sNum, aNum] = JUZ_STARTS[juzNum - 1];
+            return `<button type="button" data-jump-page="${p}" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="text-left surface-card hover:border-emerald-500 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">${p}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">Page ${p}</div>
+                  <div class="text-[11px] opacity-65 truncate">Madani Mushaf • Juz ${juzNum}</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-semibold text-primary shrink-0">Mushaf</span>
+            </button>`;
+          }).join("") + (pages.length > 60 ? `<div class="col-span-full text-center text-xs opacity-65 py-1">Type any page number (1–604) in the search box above to jump directly.</div>` : "");
+          return;
+        }
+
+        if (tab === "ruku") {
+          let rukuCounter = 1;
+          const items = SURAHS.map((s) => {
+            const estRukus = Math.max(1, Math.round(s[4] / 11));
+            const startRuku = rukuCounter;
+            rukuCounter += estRukus;
+            return { s, startRuku, estRukus };
+          }).filter((item) => !query || String(item.startRuku) === query || item.s[1].toLowerCase().includes(query) || String(item.s[0]) === query);
+          grid.innerHTML = items.map(({ s, startRuku, estRukus }) => `
+            <button type="button" data-open-surah="${s[0]}" class="text-left surface-card hover:border-emerald-500 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">R${startRuku}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${s[0]}. ${escapeHtml(s[1])}</div>
+                  <div class="text-[11px] opacity-65 truncate">${estRukus} Ruku${estRukus > 1 ? "s" : ""} • ${s[4]} Ayahs</div>
+                </div>
+              </div>
+              <div class="arabic-uthmani text-base font-bold text-primary shrink-0">${s[2]}</div>
+            </button>
+          `).join("");
+          return;
+        }
+
         const filtered = SURAHS.filter((s) => {
           if (state.surahFilter !== "all" && s[5] !== state.surahFilter) return false;
           if (!query) return true;
@@ -2672,7 +3157,6 @@
           );
         });
 
-        const grid = $("surahListGrid");
         if (filtered.length === 0) {
           grid.innerHTML = `<div class="col-span-full surface-card rounded-2xl p-6 text-center text-sm opacity-70">No Surahs matched "${escapeHtml(query)}".</div>`;
           return;
@@ -2705,16 +3189,54 @@
         "https://api.quran.com/api/v4"
       ];
 
+      const memCache = new Map();
       function getSessionCache(key) {
+        if (memCache.has(key)) return memCache.get(key);
         try {
-          const raw = sessionStorage.getItem("f4t_q_" + key);
-          return raw ? JSON.parse(raw) : null;
-        } catch (_) { return null; }
+          const raw = localStorage.getItem("f4t_q_" + key) || sessionStorage.getItem("f4t_q_" + key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            memCache.set(key, parsed);
+            return parsed;
+          }
+        } catch (_) {}
+        return null;
       }
       function setSessionCache(key, val) {
+        memCache.set(key, val);
+        const serialized = JSON.stringify(val);
         try {
-          sessionStorage.setItem("f4t_q_" + key, JSON.stringify(val));
-        } catch (_) {}
+          localStorage.setItem("f4t_q_" + key, serialized);
+        } catch (_) {
+          try { sessionStorage.setItem("f4t_q_" + key, serialized); } catch (__) {}
+        }
+      }
+
+      // Instant Lucide icon refresher + dynamic icon swapper
+      function scheduleIconRefresh() {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          try { window.lucide.createIcons(); } catch (_) {}
+        }
+      }
+
+      function setLucideIcon(el, iconName) {
+        if (!el || !iconName) return;
+        const fresh = document.createElement("i");
+        if (el.id) fresh.id = el.id;
+        fresh.className = el.getAttribute("class") || "";
+        fresh.setAttribute("data-lucide", iconName);
+        if (el.parentNode) {
+          el.parentNode.replaceChild(fresh, el);
+          scheduleIconRefresh();
+        }
+      }
+
+      function debounceFn(fn, ms = 70) {
+        let t = null;
+        return (...args) => {
+          clearTimeout(t);
+          t = setTimeout(() => fn(...args), ms);
+        };
       }
 
       async function fetchFromAlQuranCloud(surahNum, transId, signal) {
@@ -2737,7 +3259,9 @@
       }
 
       async function fetchQuranPage(surahNum, transId, pageNum, signal) {
-        const pageKey = `${surahNum}_${transId}_p${pageNum}`;
+        const transIds = getSelectedTranslationIds();
+        const wbwLang = state.settings.wbwLanguage || "en";
+        const pageKey = `${surahNum}_${transIds.join("-")}_${wbwLang}_p${pageNum}`;
         if (state.versesCache[pageKey]) return state.versesCache[pageKey];
         const sess = getSessionCache(pageKey);
         if (sess && Array.isArray(sess.verses) && sess.verses.length) {
@@ -2745,7 +3269,7 @@
           return sess;
         }
 
-        const qs = `language=en&words=true&translations=${transId}&word_fields=text_uthmani,text_indopak&fields=text_uthmani,text_indopak&per_page=${PAGE_SIZE}&page=${pageNum}`;
+        const qs = `language=${encodeURIComponent(wbwLang)}&words=true&translations=${encodeURIComponent(transIds.join(","))}&word_fields=text_uthmani,text_indopak&fields=text_uthmani,text_indopak&per_page=${PAGE_SIZE}&page=${pageNum}`;
         let lastErr = null;
         for (const base of QURAN_API_BASES) {
           try {
@@ -2763,13 +3287,26 @@
                   pos: Number(w.position) || (idx + 1),
                   audio: w.audio_url || ""
                 }));
-              const trText = v.translations && v.translations[0] ? stripHtmlTags(v.translations[0].text) : "";
+              const trList = Array.isArray(v.translations) && v.translations.length
+                ? v.translations.map((tr) => {
+                    const tid = String(tr.resource_id || transIds[0]);
+                    const meta = translationMetaById[tid] || { name: tid === "20" ? "Sahih International" : `Translation ${tid}`, lang: "english" };
+                    return {
+                      id: tid,
+                      name: meta.name,
+                      rtl: RTL_TRANSLATION_LANGS.has((meta.lang || "").toLowerCase()),
+                      text: stripHtmlTags(tr.text || "")
+                    };
+                  })
+                : [];
+              const trText = trList[0] ? trList[0].text : "";
               return {
                 verse_key: v.verse_key,
                 verse_number: v.verse_number,
                 text_uthmani: v.text_uthmani || words.map((w) => w.a).join(" "),
                 text_indopak: v.text_indopak || words.map((w) => w.indopak).join(" "),
                 translation: trText,
+                translationsList: trList,
                 words
               };
             });
@@ -2787,7 +3324,7 @@
       }
 
       function getLoadedSurahVerses(surahNum) {
-        const key = `${surahNum}_${state.settings.translationId}`;
+        const key = getVerseCacheKey(surahNum);
         return state.versesCache[key] || BUILTIN_VERSES[surahNum] || [];
       }
 
@@ -2813,7 +3350,7 @@
 
       async function loadMorePagesIfNeeded(surahNum, nextPage) {
         const transId = state.settings.translationId;
-        const fullKey = `${surahNum}_${transId}`;
+        const fullKey = getVerseCacheKey(surahNum);
         if (loadedPagesSet.has(nextPage) || nextPage > currentTotalPages) return;
         const btn = document.getElementById("loadMoreVersesBtn");
         if (btn) {
@@ -2831,6 +3368,10 @@
           const merged = Array.from(mergedMap.values()).sort((a, b) => a.verse_number - b.verse_number);
           state.versesCache[fullKey] = merged;
           renderReaderVerses(merged);
+          // Prefetch next page in background so pagination is instant
+          if (nextPage + 1 <= currentTotalPages) {
+            setTimeout(() => { fetchQuranPage(surahNum, transId, nextPage + 1).catch(() => {}); }, 120);
+          }
         } catch (err) {
           if (err && err.name === "AbortError") return;
           showToast("Could not load next page — tap Retry");
@@ -2888,7 +3429,7 @@
         $("nextSurahBtn").classList.toggle("opacity-40", surahNum >= 114);
 
         const transId = state.settings.translationId;
-        const fullKey = `${surahNum}_${transId}`;
+        const fullKey = getVerseCacheKey(surahNum);
         const targetPage = Math.max(1, Math.ceil(targetAyah / PAGE_SIZE));
         currentTotalPages = Math.max(1, Math.ceil(s[4] / PAGE_SIZE));
         loadedPagesSet = new Set();
@@ -2981,53 +3522,89 @@
           return;
         }
 
-        const scriptClass = state.scriptMode === "indopak" ? "arabic-indopak" : "arabic-uthmani";
+        const fontKey = state.settings.arabicFont || "kfgqpc";
+        const useIndopak = state.scriptMode === "indopak" || fontKey.startsWith("noore_");
+        const scriptClass = `${useIndopak ? "arabic-indopak" : "arabic-uthmani"} arabic-font-${fontKey}`;
+        const wbwIsRtl = ["ur", "fa", "ar"].includes(state.settings.wbwLanguage || "en");
+        const showArabic = state.settings.showArabic !== false;
+        const showTranslation = state.settings.showTranslation !== false;
+
         const cardsHtml = verses.map((v) => {
           const isBookmarked = state.bookmarks.includes(v.verse_key);
+          const isPinned = Array.isArray(state.pins) && state.pins.includes(v.verse_key);
           const hasNote = Boolean(state.notes[v.verse_key]);
           const isPlayingThis = state.audio.playing && state.audio.currentAyah === v.verse_number;
           const hasWbwMeanings = v.words && v.words.some((w) => w.t);
 
-          // True RTL flow (dir="rtl" + normal flex-wrap) guarantees Word 1 is always rightmost and wraps cleanly right-to-left
-          const wordsHtml = state.settings.showWbw && hasWbwMeanings
-            ? `<div dir="rtl" class="flex flex-wrap justify-start gap-x-2.5 sm:gap-x-3.5 gap-y-3 py-1.5">
-                ${v.words.map((w, idx) => {
-                  const arab = state.scriptMode === "indopak" && w.indopak ? w.indopak : w.a;
-                  return `
-                    <button type="button" data-word-surah="${state.currentSurah}" data-word-ayah="${v.verse_number}" data-word-idx="${idx}"
-                      class="wbw-word-btn group flex flex-col items-center justify-between px-2.5 py-2 rounded-xl hover:bg-primary-soft border-b border-[var(--border)] hover:border-[var(--primary-border)] transition">
-                      <span dir="rtl" class="${scriptClass} wbw-arabic">${formatArabicWord(arab)}</span>
-                      ${state.settings.showTranslit && w.tr ? `<span dir="ltr" class="text-[10px] text-primary font-medium mt-1">${escapeHtml(w.tr)}</span>` : ""}
-                      <span dir="ltr" class="text-[11px] opacity-80 text-center max-w-[130px] leading-snug mt-1.5">${escapeHtml(w.t)}</span>
-                    </button>
-                  `;
-                }).join("")}
-              </div>`
-            : `<div dir="rtl" class="${scriptClass} wbw-arabic text-right py-2">${formatArabicWord(state.scriptMode === "indopak" && v.text_indopak ? v.text_indopak : v.text_uthmani)}</div>`;
+          let wordsHtml = "";
+          if (showArabic) {
+            wordsHtml = state.settings.showWbw && hasWbwMeanings
+              ? `<div dir="rtl" class="flex flex-wrap justify-start gap-x-2.5 sm:gap-x-3.5 gap-y-3 py-1.5">
+                  ${v.words.map((w, idx) => {
+                    const arab = useIndopak && w.indopak ? w.indopak : w.a;
+                    return `
+                      <button type="button" data-word-surah="${state.currentSurah}" data-word-ayah="${v.verse_number}" data-word-idx="${idx}"
+                        class="wbw-word-btn group flex flex-col items-center justify-between px-2.5 py-2 rounded-xl hover:bg-primary-soft border-b border-[var(--border)] hover:border-[var(--primary-border)] transition">
+                        <span dir="rtl" class="${scriptClass} wbw-arabic">${formatArabicWord(arab)}</span>
+                        ${state.settings.showTranslit && w.tr ? `<span dir="ltr" class="text-[10px] text-primary font-medium mt-1">${escapeHtml(w.tr)}</span>` : ""}
+                        <span dir="${wbwIsRtl ? "rtl" : "ltr"}" class="text-[11px] opacity-80 text-center max-w-[135px] leading-snug mt-1.5">${escapeHtml(w.t)}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>`
+              : `<div dir="rtl" class="${scriptClass} wbw-arabic text-right py-2">${formatArabicWord(useIndopak && v.text_indopak ? v.text_indopak : v.text_uthmani)}</div>`;
+          }
+
+          let translationsHtml = "";
+          if (showTranslation) {
+            const list = Array.isArray(v.translationsList) && v.translationsList.length
+              ? v.translationsList
+              : [{ id: state.settings.translationId, name: "", rtl: isCurrentTranslationRtl(), text: v.translation }];
+            translationsHtml = `<div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
+              ${list.map((tr) => `
+                <div class="trans-text ${tr.rtl ? "text-right" : ""}" dir="${tr.rtl ? "rtl" : "ltr"}">
+                  ${list.length > 1 && tr.name ? `<div class="text-[10px] font-bold uppercase tracking-wide text-primary mb-0.5">${escapeHtml(tr.name)}</div>` : ""}
+                  <div>${escapeHtml(tr.text)}</div>
+                </div>
+              `).join("")}
+            </div>`;
+          }
 
           return `
-            <article id="ayah-card-${state.currentSurah}-${v.verse_number}" class="surface-card rounded-2xl p-3 sm:p-4 space-y-2.5 shadow-sm transition ${isPlayingThis ? "ayah-playing" : ""}">
+            <article id="ayah-card-${state.currentSurah}-${v.verse_number}" class="ayah-card surface-card rounded-2xl p-3 sm:p-4 space-y-2.5 shadow-sm transition ${isPlayingThis ? "ayah-playing" : ""}">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary text-[11px] sm:text-xs font-bold">${v.verse_key}</span>
+                  ${isPinned ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">Pinned</span>` : ""}
                   ${hasNote ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">Note</span>` : ""}
                 </div>
-                <button type="button" data-sync-ayah="${v.verse_number}" class="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1" title="Sync this Ayah to Free4Talk room">
-                  <i data-lucide="radio" class="w-3.5 h-3.5"></i>
-                  <span>Sync</span>
-                </button>
+                <div class="flex items-center gap-1.5 relative">
+                  <button type="button" data-sync-ayah="${v.verse_number}" class="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1" title="Sync this Ayah to Free4Talk room">
+                    <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                    <span>Sync</span>
+                  </button>
+                  <button type="button" data-ayah-menu-toggle="${v.verse_number}" class="p-1 rounded-lg surface-muted hover:bg-primary-soft transition" title="More Ayah Options">
+                    <i data-lucide="ellipsis" class="w-4 h-4"></i>
+                  </button>
+                  <div id="ayah-menu-${v.verse_number}" class="ayah-menu-pop hidden surface-card rounded-xl shadow-xl border border-[var(--border)] p-1 text-xs font-medium space-y-0.5">
+                    <button type="button" data-copy-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="copy" class="w-3.5 h-3.5"></i>Copy Text</button>
+                    <button type="button" data-copy-link="${v.verse_key}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="link" class="w-3.5 h-3.5"></i>Copy Link</button>
+                    <button type="button" data-play-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="play" class="w-3.5 h-3.5"></i>Play this Ayah</button>
+                    <button type="button" data-tafsir-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>Tafsir &amp; Notes</button>
+                    <button type="button" data-bookmark-key="${v.verse_key}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="bookmark" class="w-3.5 h-3.5"></i>${isBookmarked ? "Remove Bookmark" : "Add Bookmark"}</button>
+                    <button type="button" data-pin-key="${v.verse_key}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="pin" class="w-3.5 h-3.5"></i>${isPinned ? "Unpin Ayah" : "Pin Ayah"}</button>
+                    <button type="button" data-share-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="share-2" class="w-3.5 h-3.5"></i>Share</button>
+                  </div>
+                </div>
               </div>
 
               ${wordsHtml}
-
-              <div class="text-xs sm:text-sm leading-relaxed pt-2 border-t border-[var(--border)] ${isCurrentTranslationRtl() ? "text-right" : ""}" dir="${isCurrentTranslationRtl() ? "rtl" : "ltr"}">
-                ${escapeHtml(v.translation)}
-              </div>
+              ${translationsHtml}
 
               <div class="flex items-center justify-between pt-1">
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-play-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Play Arabic Ayah">
-                    <i data-lucide="play-circle" class="w-4 h-4 text-primary"></i>
+                    <i data-lucide="circle-play" class="w-4 h-4 text-primary"></i>
                     <span>Play</span>
                   </button>
                   <button type="button" data-speak-trans="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Speak Translation Voice">
@@ -3040,6 +3617,9 @@
                   </button>
                   <button type="button" data-bookmark-key="${v.verse_key}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Bookmark Ayah">
                     <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? "text-primary fill-current" : ""}"></i>
+                  </button>
+                  <button type="button" data-pin-key="${v.verse_key}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Pin Ayah">
+                    <i data-lucide="pin" class="w-4 h-4 ${isPinned ? "text-primary" : "opacity-65"}"></i>
                   </button>
                 </div>
                 <button type="button" data-copy-ayah="${v.verse_number}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Copy Ayah">
@@ -3077,7 +3657,7 @@
           return `<span data-tafsir-ayah="${v.verse_number}" class="cursor-pointer hover:bg-primary-soft rounded-lg px-1 transition">${formatArabicWord(arab)}<span class="ayah-medallion">${v.verse_number}</span></span>`;
         }).join(" ");
 
-        if (window.lucide) lucide.createIcons();
+        scheduleIconRefresh();
       }
 
       /* =====================================================================
@@ -3089,7 +3669,7 @@
         if (!fromSync && !guardHostControl()) return;
         activeTafsirSurah = surahNum;
         activeTafsirAyah = ayahNum;
-        const verses = state.versesCache[`${surahNum}_${state.settings.translationId}`] || BUILTIN_VERSES[surahNum] || [];
+        const verses = state.versesCache[getVerseCacheKey(surahNum)] || BUILTIN_VERSES[surahNum] || [];
         const v = verses.find((item) => item.verse_number === ayahNum) || {
           verse_key: `${surahNum}:${ayahNum}`,
           text_uthmani: "",
@@ -3260,8 +3840,8 @@
         $("miniAudioReciter").textContent = rec.name;
         const icon = $("miniPlayIcon");
         if (icon) {
-          icon.setAttribute("data-lucide", state.audio.playing ? "pause" : "play");
-          if (window.lucide) lucide.createIcons();
+          setLucideIcon(icon, state.audio.playing ? "pause" : "play");
+          scheduleIconRefresh();
         }
       }
 
@@ -3446,7 +4026,7 @@
       }
 
       function speakAyahTranslation(surahNum, ayahNum, onDone = null) {
-        const verses = state.versesCache[`${surahNum}_${state.settings.translationId}`] || BUILTIN_VERSES[surahNum] || [];
+        const verses = state.versesCache[getVerseCacheKey(surahNum)] || BUILTIN_VERSES[surahNum] || [];
         const v = verses.find((item) => item.verse_number === ayahNum);
         if (!v || !v.translation) {
           if (!onDone) showToast("Translation text not loaded yet");
@@ -3619,13 +4199,13 @@
                   <div class="font-bold text-sm">${escapeHtml(p.title)}</div>
                   <div class="text-xs text-primary font-semibold">Completed all ${p.days} days!</div>
                 </div>
-                <i data-lucide="check-circle-2" class="w-6 h-6 text-primary"></i>
+                <i data-lucide="circle-check" class="w-6 h-6 text-primary"></i>
               </div>
             `).join("");
           }
         }
 
-        if (window.lucide) lucide.createIcons();
+        scheduleIconRefresh();
       }
 
       /* =====================================================================
@@ -3678,7 +4258,7 @@
           `;
         }).join("");
 
-        if (window.lucide) lucide.createIcons();
+        scheduleIconRefresh();
       }
 
       /* =====================================================================
@@ -3717,6 +4297,31 @@
               </div>
             `;
           }).join("");
+        } else if (state.librarySubtab === "pins") {
+          const pins = Array.isArray(state.pins) ? state.pins : [];
+          if (pins.length === 0) {
+            container.innerHTML = `<div class="surface-card rounded-2xl p-6 text-center text-xs opacity-70">No pinned Ayahs yet. Tap the pin icon on any Ayah to mark your reading spot.</div>`;
+            return;
+          }
+          container.innerHTML = pins.map((key) => {
+            const [sNum, aNum] = key.split(":").map(Number);
+            const s = getSurah(sNum);
+            return `
+              <div class="surface-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold text-xs shrink-0">${sNum}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm truncate">${escapeHtml(s[1])} — Ayah ${aNum}</div>
+                    <div class="text-[11px] opacity-65 truncate">Pinned • ${key}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold">Open</button>
+                  <button type="button" data-pin-key="${key}" class="p-1.5 rounded-lg surface-muted text-red-500" title="Unpin"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+            `;
+          }).join("");
         } else {
           const entries = Object.entries(state.notes).filter(([, txt]) => txt && txt.trim());
           if (entries.length === 0) {
@@ -3740,7 +4345,7 @@
             `;
           }).join("");
         }
-        if (window.lucide) lucide.createIcons();
+        scheduleIconRefresh();
       }
 
       /* =====================================================================
@@ -3803,21 +4408,48 @@
         $("dailyAyahText").textContent = da.text;
         $("dailyAyahRef").textContent = da.ref;
 
-        if (window.lucide) lucide.createIcons();
+        scheduleIconRefresh();
       }
 
       /* =====================================================================
          15. EVENT WIRING
       ===================================================================== */
       function wireEvents() {
+        const toggleAppNavDropdown = (forceOpen = null) => {
+          const dd = $("appNavDropdown");
+          const btn = $("sidebarLogoBtn");
+          const chev = $("appMenuChevron");
+          if (!dd) return;
+          const isOpen = dd.classList.contains("dropdown-open");
+          const next = forceOpen === null ? !isOpen : Boolean(forceOpen);
+          dd.classList.toggle("dropdown-open", next);
+          dd.classList.toggle("dropdown-closed", !next);
+          if (btn) btn.setAttribute("aria-expanded", String(next));
+          if (chev) chev.style.transform = next ? "rotate(180deg)" : "";
+        };
+
         document.querySelectorAll(".nav-btn").forEach((btn) => {
-          btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+          btn.addEventListener("click", () => {
+            toggleAppNavDropdown(false);
+            setActiveTab(btn.dataset.tab);
+          });
         });
-        $("sidebarLogoBtn").addEventListener("click", () => setActiveTab("home"));
+        $("sidebarLogoBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleAppNavDropdown();
+        });
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest("#appNavDropdown") && !e.target.closest("#sidebarLogoBtn")) {
+            toggleAppNavDropdown(false);
+          }
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") toggleAppNavDropdown(false);
+        });
         $("headerBackBtn").addEventListener("click", () => setActiveTab("home"));
 
         // Desktop Surah Sidebar search & click
-        $("desktopSurahSearch").addEventListener("input", renderDesktopSurahSidebar);
+        $("desktopSurahSearch").addEventListener("input", debounceFn(renderDesktopSurahSidebar, 70));
         $("desktopSurahList").addEventListener("click", (e) => {
           const btn = e.target.closest("[data-open-surah]");
           if (btn) openSurahReader(Number(btn.dataset.openSurah), 1);
@@ -3836,10 +4468,10 @@
         $("openQamarDemoBtn").addEventListener("click", () => openSurahReader(54, 40));
 
         // Home search & filters
-        $("surahSearchInput").addEventListener("input", () => {
+        $("surahSearchInput").addEventListener("input", debounceFn(() => {
           state.stats.usedSearch = true;
           renderHomeView();
-        });
+        }, 70));
         document.querySelectorAll(".surah-filter-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             if (!guardHostControl()) return;
@@ -3847,8 +4479,8 @@
             document.querySelectorAll(".surah-filter-btn").forEach((b) => {
               const active = b.dataset.filter === state.surahFilter;
               b.className = active
-                ? "surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-primary text-white transition"
-                : "surah-filter-btn px-3 py-2 rounded-xl text-xs font-semibold surface-card transition";
+                ? "surah-filter-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-primary text-white transition shadow-sm"
+                : "surah-filter-btn px-3.5 py-2 rounded-full text-xs font-semibold glass-pill transition";
             });
             renderHomeView();
             broadcastRoomState();
@@ -3864,21 +4496,21 @@
         $("mushafToggleBtn").addEventListener("click", () => {
           if (!guardHostControl()) return;
           state.readerMode = state.readerMode === "wbw" ? "mushaf" : "wbw";
-          const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+          const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || [];
           renderReaderVerses(verses);
           broadcastRoomState();
         });
         $("readerModeWbwBtn").addEventListener("click", () => {
           if (!guardHostControl()) return;
           state.readerMode = "wbw";
-          const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+          const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || [];
           renderReaderVerses(verses);
           broadcastRoomState();
         });
         $("readerModeMushafBtn").addEventListener("click", () => {
           if (!guardHostControl()) return;
           state.readerMode = "mushaf";
-          const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+          const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || [];
           renderReaderVerses(verses);
           broadcastRoomState();
         });
@@ -3893,7 +4525,7 @@
                 ? "script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-white"
                 : "script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold surface-muted";
             });
-            const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+            const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || [];
             renderReaderVerses(verses);
             broadcastRoomState();
           });
@@ -3992,7 +4624,7 @@
               showToast(`Bookmarked ${key}`);
             }
             saveState();
-            const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+            const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || [];
             renderReaderVerses(verses);
             return;
           }
@@ -4000,7 +4632,7 @@
           const copyBtn = e.target.closest("[data-copy-ayah]");
           if (copyBtn) {
             const aNum = Number(copyBtn.dataset.copyAyah);
-            const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+            const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || [];
             const v = verses.find((item) => item.verse_number === aNum);
             if (v) {
               copyText(`${v.text_uthmani}\n${v.translation}\n— ${getSurah(state.currentSurah)[1]} ${v.verse_key}`);
@@ -4054,7 +4686,7 @@
             showToast("Note cleared");
           }
           saveState();
-          const verses = state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || [];
+          const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || [];
           if (state.inReader) renderReaderVerses(verses);
         });
 
@@ -4129,9 +4761,270 @@
             return;
           }
           state.settings.translationId = e.target.value;
+          state.settings.translationIds = [String(e.target.value)];
+          renderMultiTransChecklist();
           saveState();
           if (state.inReader) openSurahReader(state.currentSurah, state.currentAyah);
           else broadcastRoomState();
+        });
+
+        if ($("openMultiTransModalBtn")) {
+          $("openMultiTransModalBtn").addEventListener("click", () => {
+            if ($("multiTransSearch")) $("multiTransSearch").value = "";
+            renderMultiTransChecklist();
+            openModal("multiTransModal");
+            setTimeout(() => { if ($("multiTransSearch")) $("multiTransSearch").focus(); }, 60);
+          });
+        }
+        if ($("resetMultiTransBtn")) {
+          $("resetMultiTransBtn").addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            state.settings.translationId = "20";
+            state.settings.translationIds = ["20"];
+            if ($("translationSelect")) $("translationSelect").value = "20";
+            renderMultiTransChecklist();
+            saveState();
+            if (state.inReader) openSurahReader(state.currentSurah, state.currentAyah);
+            else broadcastRoomState();
+            showToast("Reset to Sahih International");
+          });
+        }
+        if ($("multiTransSearch")) {
+          $("multiTransSearch").addEventListener("input", debounceFn(() => renderMultiTransChecklist(), 70));
+        }
+        if ($("multiTransList")) {
+          $("multiTransList").addEventListener("change", (e) => {
+            const cb = e.target.closest("[data-multi-trans-id]");
+            if (!cb) return;
+            if (!guardHostControl()) {
+              cb.checked = !cb.checked;
+              return;
+            }
+            const id = String(cb.dataset.multiTransId);
+            let list = getSelectedTranslationIds();
+            if (cb.checked) {
+              if (!list.includes(id)) list.push(id);
+            } else {
+              list = list.filter((x) => x !== id);
+              if (list.length === 0) list = [id];
+            }
+            state.settings.translationIds = list;
+            state.settings.translationId = list[0];
+            if ($("translationSelect")) $("translationSelect").value = list[0];
+            renderMultiTransChecklist();
+            saveState();
+            if (state.inReader) openSurahReader(state.currentSurah, state.currentAyah);
+            else broadcastRoomState();
+          });
+        }
+
+        if ($("wbwLanguageSelect")) {
+          $("wbwLanguageSelect").addEventListener("change", (e) => {
+            if (!guardHostControl()) {
+              e.target.value = state.settings.wbwLanguage || "en";
+              return;
+            }
+            state.settings.wbwLanguage = e.target.value;
+            saveState();
+            if (state.inReader) openSurahReader(state.currentSurah, state.currentAyah);
+            else broadcastRoomState();
+          });
+        }
+
+        if ($("arabicFontSelect")) {
+          $("arabicFontSelect").addEventListener("change", (e) => {
+            if (!guardHostControl()) {
+              e.target.value = state.settings.arabicFont || "kfgqpc";
+              return;
+            }
+            state.settings.arabicFont = e.target.value;
+            state.scriptMode = e.target.value.startsWith("noore_") ? "indopak" : "uthmani";
+            saveState();
+            if (state.inReader) renderReaderVerses(getLoadedSurahVerses(state.currentSurah));
+            broadcastRoomState();
+          });
+        }
+
+        if ($("transFontSizeRange")) {
+          $("transFontSizeRange").addEventListener("input", (e) => {
+            state.settings.transSize = Number(e.target.value);
+            applyThemeAndFonts();
+            saveState();
+          });
+        }
+
+        if ($("toggleArabic")) {
+          $("toggleArabic").addEventListener("change", (e) => {
+            if (!guardHostControl()) { e.target.checked = state.settings.showArabic !== false; return; }
+            state.settings.showArabic = e.target.checked;
+            saveState();
+            if (state.inReader) renderReaderVerses(getLoadedSurahVerses(state.currentSurah));
+            broadcastRoomState();
+          });
+        }
+
+        if ($("toggleTranslation")) {
+          $("toggleTranslation").addEventListener("change", (e) => {
+            if (!guardHostControl()) { e.target.checked = state.settings.showTranslation !== false; return; }
+            state.settings.showTranslation = e.target.checked;
+            saveState();
+            if (state.inReader) renderReaderVerses(getLoadedSurahVerses(state.currentSurah));
+            broadcastRoomState();
+          });
+        }
+
+        // Home Browse Tabs (Surah / Page / Juz / Hizb / Ruku)
+        document.querySelectorAll(".home-browse-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            state.homeBrowseTab = btn.dataset.homeBrowse;
+            renderHomeView();
+          });
+        });
+
+        // Home grid jump for Juz / Hizb / Page / Direct Ayah
+        $("surahListGrid").addEventListener("click", (e) => {
+          const jumpBtn = e.target.closest("[data-jump-surah]");
+          if (jumpBtn) {
+            const sNum = Number(jumpBtn.dataset.jumpSurah);
+            const aNum = Number(jumpBtn.dataset.jumpAyah) || 1;
+            if (jumpBtn.dataset.jumpPage) state.readerMode = "mushaf";
+            openSurahReader(sNum, aNum);
+          }
+        });
+
+        // Tafsir Prev / Next Ayah navigation
+        if ($("tafsirPrevAyahBtn")) {
+          $("tafsirPrevAyahBtn").addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            const prev = Math.max(1, (activeTafsirAyah || 1) - 1);
+            if (prev !== activeTafsirAyah) openTafsirForAyah(activeTafsirSurah || state.currentSurah, prev);
+          });
+        }
+        if ($("tafsirNextAyahBtn")) {
+          $("tafsirNextAyahBtn").addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            const s = getSurah(activeTafsirSurah || state.currentSurah);
+            const next = Math.min(s[4], (activeTafsirAyah || 1) + 1);
+            if (next !== activeTafsirAyah) openTafsirForAyah(activeTafsirSurah || state.currentSurah, next);
+          });
+        }
+
+        // Working Autoscroll
+        let autoscrollTimer = null;
+        let autoscrollSpeed = 0;
+        if ($("autoscrollBtn")) {
+          $("autoscrollBtn").addEventListener("click", () => {
+            autoscrollSpeed = (autoscrollSpeed + 1) % 4;
+            if (autoscrollTimer) { clearInterval(autoscrollTimer); autoscrollTimer = null; }
+            const lbl = $("autoscrollBtnLabel");
+            if (autoscrollSpeed === 0) {
+              if (lbl) lbl.textContent = "Scroll";
+              $("autoscrollBtn").classList.remove("bg-emerald-500");
+              showToast("Autoscroll stopped");
+            } else {
+              const pxPerTick = autoscrollSpeed === 1 ? 1 : autoscrollSpeed === 2 ? 2 : 3;
+              if (lbl) lbl.textContent = `${autoscrollSpeed}x`;
+              $("autoscrollBtn").classList.add("bg-emerald-500");
+              showToast(`Autoscroll ${autoscrollSpeed}x`);
+              autoscrollTimer = setInterval(() => {
+                const vp = $("mainViewport");
+                if (vp) vp.scrollTop += pxPerTick;
+              }, 35);
+            }
+          });
+        }
+
+        // Library Export / Import JSON
+        if ($("exportLibraryBtn")) {
+          $("exportLibraryBtn").addEventListener("click", () => {
+            const payload = JSON.stringify({ bookmarks: state.bookmarks, pins: state.pins, notes: state.notes }, null, 2);
+            const blob = new Blob([payload], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "alquran-library-backup.json";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast("Library exported");
+          });
+        }
+        if ($("importLibraryBtn") && $("importLibraryFile")) {
+          $("importLibraryBtn").addEventListener("click", () => $("importLibraryFile").click());
+          $("importLibraryFile").addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result || "{}"));
+                if (Array.isArray(parsed.bookmarks)) state.bookmarks = Array.from(new Set([...state.bookmarks, ...parsed.bookmarks]));
+                if (Array.isArray(parsed.pins)) state.pins = Array.from(new Set([...(state.pins || []), ...parsed.pins]));
+                if (parsed.notes && typeof parsed.notes === "object") state.notes = Object.assign({}, state.notes, parsed.notes);
+                saveState();
+                renderLibraryView();
+                showToast("Library imported");
+              } catch (_) {
+                showToast("Invalid backup JSON file");
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+          });
+        }
+
+        // Per-Ayah '...' menu, Pins, Copy Link, Share
+        document.addEventListener("click", (e) => {
+          const toggleBtn = e.target.closest("[data-ayah-menu-toggle]");
+          if (toggleBtn) {
+            e.stopPropagation();
+            const num = toggleBtn.dataset.ayahMenuToggle;
+            const pop = document.getElementById(`ayah-menu-${num}`);
+            document.querySelectorAll(".ayah-menu-pop").forEach((el) => { if (el !== pop) el.classList.add("hidden"); });
+            if (pop) pop.classList.toggle("hidden");
+            return;
+          }
+          if (!e.target.closest(".ayah-menu-pop")) {
+            document.querySelectorAll(".ayah-menu-pop").forEach((el) => el.classList.add("hidden"));
+          }
+          const pinBtn = e.target.closest("[data-pin-key]");
+          if (pinBtn) {
+            const key = pinBtn.dataset.pinKey;
+            if (!Array.isArray(state.pins)) state.pins = [];
+            if (state.pins.includes(key)) {
+              state.pins = state.pins.filter((k) => k !== key);
+              showToast(`Unpinned ${key}`);
+            } else {
+              state.pins.unshift(key);
+              showToast(`Pinned ${key}`);
+            }
+            saveState();
+            if (state.inReader) renderReaderVerses(getLoadedSurahVerses(state.currentSurah));
+            if (state.activeTab === "library") renderLibraryView();
+            return;
+          }
+          const linkBtn = e.target.closest("[data-copy-link]");
+          if (linkBtn) {
+            const key = linkBtn.dataset.copyLink;
+            const shareUrl = `${window.location.origin}${window.location.pathname}#${key.replace(":", "/")}`;
+            navigator.clipboard?.writeText(shareUrl).then(() => showToast(`Link copied (${key})`)).catch(() => showToast(shareUrl));
+            return;
+          }
+          const shareBtn = e.target.closest("[data-share-ayah]");
+          if (shareBtn) {
+            const aNum = Number(shareBtn.dataset.shareAyah);
+            const v = getLoadedSurahVerses(state.currentSurah).find((x) => x.verse_number === aNum);
+            const s = getSurah(state.currentSurah);
+            const txt = v ? `${v.text_uthmani}
+
+${v.translation}
+— Quran ${s[1]} (${v.verse_key})` : `Quran ${s[1]} ${state.currentSurah}:${aNum}`;
+            if (navigator.share) {
+              navigator.share({ title: `Al Quran ${v ? v.verse_key : ""}`, text: txt }).catch(() => {});
+            } else {
+              navigator.clipboard?.writeText(txt).then(() => showToast("Ayah copied to share")).catch(() => {});
+            }
+          }
         });
         $("arabicFontSizeRange").addEventListener("input", (e) => {
           state.settings.arabicSize = Number(e.target.value);
@@ -4154,7 +5047,7 @@
           }
           state.settings.showWbw = e.target.checked;
           saveState();
-          if (state.inReader) renderReaderVerses(state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || []);
+          if (state.inReader) renderReaderVerses(state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || []);
           broadcastRoomState();
         });
         $("toggleTranslit").addEventListener("change", (e) => {
@@ -4164,13 +5057,13 @@
           }
           state.settings.showTranslit = e.target.checked;
           saveState();
-          if (state.inReader) renderReaderVerses(state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || []);
+          if (state.inReader) renderReaderVerses(state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || []);
           broadcastRoomState();
         });
         $("toggleTajweed").addEventListener("change", (e) => {
           state.settings.tajweed = e.target.checked;
           saveState();
-          if (state.inReader) renderReaderVerses(state.versesCache[`${state.currentSurah}_${state.settings.translationId}`] || BUILTIN_VERSES[state.currentSurah] || []);
+          if (state.inReader) renderReaderVerses(state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || []);
         });
         $("toggleDarkMode").addEventListener("change", (e) => {
           state.settings.darkMode = e.target.checked;
@@ -4194,6 +5087,7 @@
           openModal("roomModal");
         });
         $("sidebarRoomBtn").addEventListener("click", () => {
+          toggleAppNavDropdown(false);
           updateRoomUI();
           openModal("roomModal");
         });
@@ -4490,6 +5384,12 @@
       applyRoleLockUI();
       updateRoomUI();
       loadAllTranslationsCatalog();
+        loadAllTafsirsCatalog();
+        window.addEventListener('load', () => scheduleIconRefresh());
+        setTimeout(() => {
+          const warmSurah = (state.lastRead && state.lastRead.surah) || 1;
+          fetchQuranPage(warmSurah, state.settings.translationId, 1).catch(() => {});
+        }, 250);
       if (window.speechSynthesis && window.speechSynthesis.getVoices) {
         window.speechSynthesis.getVoices();
       }
