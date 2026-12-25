@@ -750,10 +750,16 @@
       <div id="wordModalArabic" class="arabic-uthmani text-4xl py-2"></div>
       <div id="wordModalTranslit" class="text-xs font-semibold uppercase tracking-wide opacity-70"></div>
       <div id="wordModalMeaning" class="text-base font-bold text-primary"></div>
-      <button id="wordModalPlayAyahBtn" type="button" class="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-semibold flex items-center justify-center gap-1.5">
-        <i data-lucide="volume-2" class="w-4 h-4"></i>
-        <span>Listen to this Ayah</span>
-      </button>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="wordModalPlayWordBtn" type="button" class="py-2.5 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <span>Pronounce Word</span>
+        </button>
+        <button id="wordModalPlayAyahBtn" type="button" class="py-2.5 px-3 rounded-xl surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span>Full Ayah</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -880,6 +886,7 @@
   <div id="toastEl" class="hidden fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-semibold shadow-lg transition max-w-[90vw] truncate"></div>
 
   <audio id="quranAudioEl" preload="none"></audio>
+  <audio id="wordAudioEl" preload="none"></audio>
 
   <script>
     (() => {
@@ -1309,13 +1316,13 @@
       };
 
       const RECITERS = [
-        { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary" },
-        { id: "Alafasy_128kbps", name: "Mishary Rashid Alafasy" },
-        { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)" },
-        { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi" },
-        { id: "Abdurrahmaan_As-Sudais_192kbps", name: "Abdur-Rahman As-Sudais" },
-        { id: "MaherAlMuaiqly128kbps", name: "Maher Al-Muaiqly" },
-        { id: "Yasser_Ad-Dussary_128kbps", name: "Yasser Al-Dosari" }
+        { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary", islamic: "ar.husary", bitrate: 128 },
+        { id: "Alafasy_128kbps", name: "Mishary Rashid Alafasy", islamic: "ar.alafasy", bitrate: 128 },
+        { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)", islamic: "ar.abdulbasitmurattal", bitrate: 192 },
+        { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi", islamic: "ar.minshawi", bitrate: 128 },
+        { id: "Abdurrahmaan_As-Sudais_192kbps", name: "Abdur-Rahman As-Sudais", islamic: "ar.abdurrahmaansudais", bitrate: 192 },
+        { id: "MaherAlMuaiqly128kbps", name: "Maher Al-Muaiqly", islamic: "ar.mahermuaiqly", bitrate: 128 },
+        { id: "Yasser_Ad-Dussary_128kbps", name: "Yasser Al-Dosari", islamic: "ar.alafasy", bitrate: 128 }
       ];
 
       const DEFAULT_PLANS = [
@@ -1828,7 +1835,8 @@
           return;
         }
 
-        const expectedUrl = getAyahAudioUrl(targetSurah, targetAyah, targetReciter);
+        const candidateUrls = getAyahAudioUrls(targetSurah, targetAyah, targetReciter);
+        const expectedUrl = candidateUrls[0];
         const elapsedSec = Math.max(0, (Date.now() - lastRemoteAudioSentAt) / 1000) * targetSpeed;
         const targetTime = Math.max(0, (Number(audioPayload.currentTime) || 0) + elapsedSec);
 
@@ -1990,6 +1998,8 @@
           applyRemoteRoomState(data);
         } else if (data.type === "AUDIO_SYNC" || data.type === "AUDIO_HEARTBEAT") {
           applyRemoteAudioState(data.audio || data, data.sentAt);
+        } else if (data.type === "WORD_AUDIO") {
+          playSingleWordAudio(Number(data.surah) || state.currentSurah, Number(data.ayah) || 1, Number(data.wordPos) || 1, data.audioPath || "", true);
         } else if (data.type === "SCROLL_SYNC") {
           if (typeof data.scrollRatio === "number" && isFinite(data.scrollRatio)) {
             const vp = $("mainViewport");
@@ -2331,11 +2341,13 @@
             const verses = (data.verses || []).map((v) => {
               const words = (v.words || [])
                 .filter((w) => w.char_type_name === "word")
-                .map((w) => ({
+                .map((w, idx) => ({
                   a: w.text_uthmani || w.text || "",
                   indopak: w.text_indopak || w.text_uthmani || w.text || "",
                   t: (w.translation && w.translation.text) || "",
-                  tr: (w.transliteration && w.transliteration.text) || ""
+                  tr: (w.transliteration && w.transliteration.text) || "",
+                  pos: Number(w.position) || (idx + 1),
+                  audio: w.audio_url || ""
                 }));
               const trText = v.translations && v.translations[0] ? stripHtmlTags(v.translations[0].text) : "";
               return {
@@ -2714,16 +2726,106 @@
       }
 
       /* =====================================================================
-         10. AUDIO RECITATION ENGINE (EveryAyah MP3)
+         10. AUDIO RECITATION ENGINE (Multi-CDN Ayah + Word-by-Word Pronunciation)
       ===================================================================== */
       const audioEl = $("quranAudioEl");
+      const wordAudioEl = $("wordAudioEl");
+      let activeAyahPlayToken = 0;
 
       function pad3(n) {
         return String(n).padStart(3, "0");
       }
 
-      function getAyahAudioUrl(surahNum, ayahNum, reciterFolder) {
-        return `https://everyayah.com/data/${reciterFolder}/${pad3(surahNum)}${pad3(ayahNum)}.mp3`;
+      function getGlobalAyahNumber(surahNum, ayahNum) {
+        let total = 0;
+        for (let i = 0; i < surahNum - 1 && i < SURAHS.length; i++) {
+          total += SURAHS[i][4];
+        }
+        return total + ayahNum;
+      }
+
+      function getAyahAudioUrls(surahNum, ayahNum, reciterId) {
+        const rec = RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
+        const globalNum = getGlobalAyahNumber(surahNum, ayahNum);
+        const urls = [];
+        if (rec.islamic) {
+          urls.push(`https://cdn.islamic.network/quran/audio/${rec.bitrate || 128}/${rec.islamic}/${globalNum}.mp3`);
+        }
+        urls.push(`https://everyayah.com/data/${rec.id}/${pad3(surahNum)}${pad3(ayahNum)}.mp3`);
+        urls.push(`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${globalNum}.mp3`);
+        return Array.from(new Set(urls));
+      }
+
+      function getAyahAudioUrl(surahNum, ayahNum, reciterId) {
+        return getAyahAudioUrls(surahNum, ayahNum, reciterId)[0];
+      }
+
+      function getWordAudioUrls(surahNum, ayahNum, wordPos, audioPath = "") {
+        const urls = [];
+        if (audioPath && typeof audioPath === "string") {
+          if (audioPath.startsWith("http://") || audioPath.startsWith("https://")) {
+            urls.push(audioPath);
+          } else if (audioPath.startsWith("//")) {
+            urls.push(`https:${audioPath}`);
+          } else {
+            urls.push(`https://audio.qurancdn.com/${audioPath.replace(/^\/+/, "")}`);
+          }
+        }
+        const rel = `wbw/${pad3(surahNum)}_${pad3(ayahNum)}_${pad3(wordPos)}.mp3`;
+        urls.push(`https://audio.qurancdn.com/${rel}`);
+        urls.push(`https://verses.quran.com/${rel}`);
+        return Array.from(new Set(urls));
+      }
+
+      function playSingleWordAudio(surahNum, ayahNum, wordPos, audioPath = "", fromSync = false) {
+        if (!fromSync && !guardHostControl()) return;
+        const urls = getWordAudioUrls(surahNum, ayahNum, wordPos, audioPath);
+        if (fromSync && viewerAudioMuted) return;
+
+        // Pause full ayah recitation cleanly so the single word is clearly heard
+        if (state.audio.playing) {
+          audioEl.pause();
+          state.audio.playing = false;
+          updateMiniAudioUI();
+          highlightPlayingAyah();
+        }
+
+        wordAudioEl.pause();
+        wordAudioEl.muted = fromSync ? viewerAudioMuted : false;
+        wordAudioEl.playbackRate = 1;
+
+        let idx = 0;
+        const tryPlayWord = () => {
+          if (idx >= urls.length) {
+            if (!fromSync) showToast("Word audio unavailable for this word");
+            return;
+          }
+          const src = urls[idx++];
+          wordAudioEl.onerror = () => tryPlayWord();
+          wordAudioEl.src = src;
+          wordAudioEl.play().catch((err) => {
+            if (err && err.name === "NotAllowedError") {
+              if (fromSync) {
+                pendingViewerAudioUnlock = true;
+                updateViewerAudioButton();
+              }
+              return;
+            }
+            tryPlayWord();
+          });
+        };
+        tryPlayWord();
+
+        if (!fromSync && isHost() && Free4Talk.sdk.isEmbedded && Free4Talk.sdk.ready) {
+          Free4Talk.broadcastTcp({
+            type: "WORD_AUDIO",
+            surah: surahNum,
+            ayah: ayahNum,
+            wordPos,
+            audioPath: audioPath || "",
+            sentAt: Date.now()
+          });
+        }
       }
 
       function updateMiniAudioUI() {
@@ -2776,20 +2878,41 @@
         state.stats.usedAudio = true;
         saveState();
 
+        wordAudioEl.pause();
+        const token = ++activeAyahPlayToken;
+        const urls = getAyahAudioUrls(state.currentSurah, state.audio.currentAyah, state.audio.reciter);
         audioEl.muted = false;
-        audioEl.src = getAyahAudioUrl(state.currentSurah, state.audio.currentAyah, state.audio.reciter);
         audioEl.playbackRate = Number(state.audio.speed) || 1;
+
         if (state.audio.currentAyah < s[4]) {
           const pre = new Audio();
           pre.preload = "auto";
           pre.src = getAyahAudioUrl(state.currentSurah, state.audio.currentAyah + 1, state.audio.reciter);
         }
-        audioEl.play().catch(() => {
-          state.audio.playing = false;
-          updateMiniAudioUI();
-          broadcastAudioSync();
-          showToast("Audio stream unavailable — check internet connection");
-        });
+
+        let urlIdx = 0;
+        const tryNextSource = () => {
+          if (token !== activeAyahPlayToken || !state.audio.playing) return;
+          if (urlIdx >= urls.length) {
+            state.audio.playing = false;
+            updateMiniAudioUI();
+            highlightPlayingAyah();
+            broadcastAudioSync();
+            showToast("Audio stream unavailable — check internet connection");
+            return;
+          }
+          const src = urls[urlIdx++];
+          audioEl.onerror = () => tryNextSource();
+          audioEl.src = src;
+          audioEl.playbackRate = Number(state.audio.speed) || 1;
+          audioEl.play().catch((err) => {
+            if (token !== activeAyahPlayToken) return;
+            if (err && err.name === "AbortError") return;
+            tryNextSource();
+          });
+        };
+
+        tryNextSource();
         updateMiniAudioUI();
         highlightPlayingAyah();
         broadcastRoomState();
@@ -2797,7 +2920,10 @@
 
       function stopAudio() {
         if (!guardHostControl()) return;
+        activeAyahPlayToken++;
+        audioEl.onerror = null;
         audioEl.pause();
+        wordAudioEl.pause();
         state.audio.playing = false;
         updateMiniAudioUI();
         highlightPlayingAyah();
@@ -3249,6 +3375,7 @@
         $("view-reader").addEventListener("click", (e) => {
           const wordBtn = e.target.closest(".wbw-word-btn");
           if (wordBtn) {
+            if (!guardHostControl()) return;
             const sNum = Number(wordBtn.dataset.wordSurah);
             const aNum = Number(wordBtn.dataset.wordAyah);
             const idx = Number(wordBtn.dataset.wordIdx);
@@ -3256,10 +3383,19 @@
             const v = verses.find((item) => item.verse_number === aNum);
             if (v && v.words && v.words[idx]) {
               const w = v.words[idx];
-              $("wordModalRef").textContent = `${getSurah(sNum)[1]} ${sNum}:${aNum} • Word ${idx + 1}`;
+              const wordPos = Number(w.pos) || (idx + 1);
+              // Immediately pronounce this single word (and sync to room viewers)
+              playSingleWordAudio(sNum, aNum, wordPos, w.audio || "");
+
+              $("wordModalRef").textContent = `${getSurah(sNum)[1]} ${sNum}:${aNum} • Word ${wordPos}`;
               $("wordModalArabic").textContent = state.scriptMode === "indopak" && w.indopak ? w.indopak : w.a;
               $("wordModalTranslit").textContent = w.tr || "";
               $("wordModalMeaning").textContent = w.t || "";
+              const playWordBtn = $("wordModalPlayWordBtn");
+              playWordBtn.dataset.surah = String(sNum);
+              playWordBtn.dataset.ayah = String(aNum);
+              playWordBtn.dataset.pos = String(wordPos);
+              playWordBtn.dataset.audio = w.audio || "";
               $("wordModalPlayAyahBtn").dataset.ayah = String(aNum);
               openModal("wordModal");
             }
@@ -3323,6 +3459,15 @@
           }
         });
 
+        $("wordModalPlayWordBtn").addEventListener("click", () => {
+          const btn = $("wordModalPlayWordBtn");
+          playSingleWordAudio(
+            Number(btn.dataset.surah) || state.currentSurah,
+            Number(btn.dataset.ayah) || 1,
+            Number(btn.dataset.pos) || 1,
+            btn.dataset.audio || ""
+          );
+        });
         $("wordModalPlayAyahBtn").addEventListener("click", () => {
           const aNum = Number($("wordModalPlayAyahBtn").dataset.ayah) || 1;
           closeModal("wordModal");
