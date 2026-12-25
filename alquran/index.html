@@ -18,35 +18,35 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
-      --primary: #3b8147;
-      --primary-dark: #2c6536;
-      --primary-soft: #eaf5ec;
-      --primary-border: #cde5d1;
-      --bg: #f6faf7;
-      --surface: #ffffff;
-      --surface-muted: #f2f6f3;
-      --text: #142419;
-      --text-muted: #5b6d60;
-      --border: #e2ebe4;
+      --primary: #1e293b;
+      --primary-dark: #0f172a;
+      --primary-soft: rgba(15, 23, 42, 0.065);
+      --primary-border: rgba(15, 23, 42, 0.14);
+      --bg: #f3f5f8;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-muted: rgba(15, 23, 42, 0.045);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: rgba(15, 23, 42, 0.09);
       --arabic-size: 28px;
       --trans-size: 16px;
-      --mushaf-bg: #fffdf7;
+      --mushaf-bg: #fffdf8;
       --mushaf-border: #d9cbb0;
     }
 
     html.dark {
-      --primary: #2d6a38;
-      --primary-dark: #1f4d28;
-      --primary-soft: #142b1a;
-      --primary-border: #254a2d;
-      --bg: #0c140f;
-      --surface: #131f17;
-      --surface-muted: #19281e;
-      --text: #eef6f0;
-      --text-muted: #99b0a0;
-      --border: #233829;
-      --mushaf-bg: #141c16;
-      --mushaf-border: #2e4534;
+      --primary: #e2e8f0;
+      --primary-dark: #cbd5e1;
+      --primary-soft: rgba(255, 255, 255, 0.08);
+      --primary-border: rgba(255, 255, 255, 0.16);
+      --bg: #090d14;
+      --surface: rgba(17, 24, 39, 0.74);
+      --surface-muted: rgba(255, 255, 255, 0.06);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.10);
+      --mushaf-bg: #111827;
+      --mushaf-border: #2b3548;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -118,18 +118,46 @@
     .islamic-pattern {
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(21, 115, 71, 0.08) 0%, transparent 42%),
-        radial-gradient(circle at 88% 90%, rgba(21, 115, 71, 0.06) 0%, transparent 45%);
+        radial-gradient(circle at 12% 8%, rgba(30, 41, 59, 0.07) 0%, transparent 44%),
+        radial-gradient(circle at 88% 88%, rgba(71, 85, 105, 0.06) 0%, transparent 48%);
     }
 
-    .bg-primary { background-color: var(--primary); }
-    .bg-primary-dark { background-color: var(--primary-dark); }
-    .bg-primary-soft { background-color: var(--primary-soft); }
+    /* Deep Blur Glass primary elements (buttons, active tabs, pills) */
+    .bg-primary {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.78) 100%) !important;
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      color: #ffffff !important;
+    }
+    .bg-primary:hover,
+    .bg-primary-dark {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.88) 100%) !important;
+    }
+    html.dark .bg-primary {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(148, 163, 184, 0.12) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      color: #ffffff !important;
+    }
+    html.dark .bg-primary:hover,
+    html.dark .bg-primary-dark {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(148, 163, 184, 0.18) 100%) !important;
+    }
+    .bg-primary-soft {
+      background-color: var(--primary-soft);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
     .text-primary { color: var(--primary); }
     .border-primary-soft { border-color: var(--primary-border); }
     .surface-card {
       background-color: var(--surface);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
       border: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
     }
     .surface-muted {
       background-color: var(--surface-muted);
@@ -144,8 +172,8 @@
     html.dark .tj-madd { color: #ef5350; }
 
     .ayah-playing {
-      border-color: var(--primary) !important;
-      box-shadow: 0 0 0 2px rgba(59, 129, 71, 0.22);
+      border-color: rgba(30, 41, 59, 0.38) !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(30, 41, 59, 0.18);
       background-color: var(--primary-soft) !important;
     }
 
@@ -156,7 +184,7 @@
     }
 
     .mushaf-surah-banner {
-      background: linear-gradient(90deg, rgba(59,129,71,0.12), rgba(59,129,71,0.22), rgba(59,129,71,0.12));
+      background: linear-gradient(90deg, rgba(15,23,42,0.06), rgba(30,41,59,0.12), rgba(15,23,42,0.06));
       border-top: 2px solid var(--primary);
       border-bottom: 2px solid var(--primary);
     }
@@ -363,8 +391,11 @@
 
     /* Clean Solid Rounded Surfaces + Floating Neutral Glass Pills & Blur-Transparent Popups */
     .glass-emerald {
-      background-color: var(--primary) !important;
-      box-shadow: 0 2px 10px rgba(20, 36, 25, 0.12);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.78) 100%) !important;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
     }
     .floating-pill-bar {
       background: rgba(255, 255, 255, 0.56) !important;
@@ -399,7 +430,7 @@
       color: rgba(17, 24, 39, 0.68) !important;
     }
     html:not(.dark) .floating-pill-bar #viewerLiveStatusText {
-      color: #166534 !important;
+      color: #0f172a !important;
     }
     html:not(.dark) .floating-pill-bar [class*="bg-white/"],
     html:not(.dark) .floating-pill-bar [class*="bg-black/"] {
@@ -577,7 +608,7 @@
         </div>
         <div class="relative">
           <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
-          <input id="desktopSurahSearch" type="text" placeholder="Filter Surah or number..." class="w-full pl-8 pr-3 py-1.5 rounded-full glass-pill text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/35" />
+          <input id="desktopSurahSearch" type="text" placeholder="Filter Surah or number..." class="w-full pl-8 pr-3 py-1.5 rounded-full glass-pill text-xs focus:outline-none focus:ring-2 focus:ring-slate-500/30" />
         </div>
         <div class="flex flex-wrap gap-1">
           <button data-quick-jump="1:1" class="quick-jump-btn px-2 py-1 rounded-lg bg-primary-soft text-primary text-[11px] font-semibold hover:opacity-85 transition">Al-Fatihah</button>
@@ -668,7 +699,7 @@
         <div class="flex items-center gap-1 shrink-0">
           <!-- Viewer Live Controls (inline inside header for non-host viewers) -->
           <div id="viewerLiveBar" class="hidden items-center gap-0.5 sm:gap-1 bg-black/20 px-1 sm:px-1.5 py-0.5 rounded-full text-[10px] shrink-0">
-            <span class="hidden xl:inline-flex items-center gap-1 pl-1 pr-1 text-emerald-100 font-semibold max-w-[180px] truncate" title="Following Host in real time">
+            <span class="hidden xl:inline-flex items-center gap-1 pl-1 pr-1 text-slate-100 font-semibold max-w-[180px] truncate" title="Following Host in real time">
               <span class="w-1.5 h-1.5 rounded-full bg-lime-300 animate-pulse shrink-0"></span>
               <span id="viewerLiveStatusText" class="truncate">View Only • Live</span>
             </span>
@@ -741,16 +772,16 @@
 
           <!-- Quick Links (matching quran.gtaf.org) -->
           <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
-            <button data-quick-jump="36:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ya-Sin</button>
-            <button data-quick-jump="18:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Kahf</button>
-            <button data-quick-jump="67:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Mulk</button>
-            <button data-quick-jump="2:255" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ayatul Kursi</button>
-            <button data-quick-jump="46:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Ahqaf</button>
-            <button data-quick-jump="1:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Fatihah</button>
-            <button data-quick-jump="55:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Ar-Rahman</button>
-            <button data-quick-jump="112:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Ikhlas</button>
-            <button data-quick-jump="113:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">Al-Falaq</button>
-            <button data-quick-jump="114:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-emerald-500 transition">An-Nas</button>
+            <button data-quick-jump="36:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">Ya-Sin</button>
+            <button data-quick-jump="18:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">Al-Kahf</button>
+            <button data-quick-jump="67:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">Al-Mulk</button>
+            <button data-quick-jump="2:255" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">Ayatul Kursi</button>
+            <button data-quick-jump="46:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">Al-Ahqaf</button>
+            <button data-quick-jump="1:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">Al-Fatihah</button>
+            <button data-quick-jump="55:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">Ar-Rahman</button>
+            <button data-quick-jump="112:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">Al-Ikhlas</button>
+            <button data-quick-jump="113:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">Al-Falaq</button>
+            <button data-quick-jump="114:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">An-Nas</button>
           </div>
 
           <!-- Rounded Glass Filter & Navigation Bar -->
@@ -839,11 +870,11 @@
 
           <!-- Prev / Next Surah Footer -->
           <div class="flex items-center justify-between gap-2 pt-2">
-            <button id="prevSurahBtn" type="button" class="px-3.5 py-2.5 rounded-xl surface-card text-xs sm:text-sm font-semibold hover:border-emerald-500 transition flex items-center gap-1">
+            <button id="prevSurahBtn" type="button" class="px-3.5 py-2.5 rounded-xl surface-card text-xs sm:text-sm font-semibold hover:border-slate-400 transition flex items-center gap-1">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
               <span>Previous Surah</span>
             </button>
-            <button id="nextSurahBtn" type="button" class="px-3.5 py-2.5 rounded-xl surface-card text-xs sm:text-sm font-semibold hover:border-emerald-500 transition flex items-center gap-1">
+            <button id="nextSurahBtn" type="button" class="px-3.5 py-2.5 rounded-xl surface-card text-xs sm:text-sm font-semibold hover:border-slate-400 transition flex items-center gap-1">
               <span>Next Surah</span>
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
@@ -1194,19 +1225,19 @@
         <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl surface-muted">
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-xs font-semibold">Arabic</span>
-            <input id="toggleArabic" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+            <input id="toggleArabic" type="checkbox" checked class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
           </label>
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-xs font-semibold">Word by Word</span>
-            <input id="toggleWbw" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+            <input id="toggleWbw" type="checkbox" checked class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
           </label>
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-xs font-semibold">Translation</span>
-            <input id="toggleTranslation" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+            <input id="toggleTranslation" type="checkbox" checked class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
           </label>
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-xs font-semibold">Tajweed</span>
-            <input id="toggleTajweed" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            <input id="toggleTajweed" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
           </label>
         </div>
 
@@ -1312,14 +1343,14 @@
               <span>Arabic Size</span>
               <span id="arabicFontSizeVal">28px</span>
             </label>
-            <input id="arabicFontSizeRange" type="range" min="22" max="44" value="28" class="w-full accent-emerald-600" />
+            <input id="arabicFontSizeRange" type="range" min="22" max="44" value="28" class="w-full accent-slate-800 dark:accent-slate-200" />
           </div>
           <div>
             <label for="transFontSizeRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
               <span>Translation Size</span>
               <span id="transFontSizeVal">16px</span>
             </label>
-            <input id="transFontSizeRange" type="range" min="12" max="24" value="16" class="w-full accent-emerald-600" />
+            <input id="transFontSizeRange" type="range" min="12" max="24" value="16" class="w-full accent-slate-800 dark:accent-slate-200" />
           </div>
         </div>
 
@@ -1328,7 +1359,7 @@
             <span>Page Zoom</span>
             <span id="zoomVal">100%</span>
           </label>
-          <input id="zoomRange" type="range" min="50" max="150" step="5" value="100" class="w-full accent-emerald-600" />
+          <input id="zoomRange" type="range" min="50" max="150" step="5" value="100" class="w-full accent-slate-800 dark:accent-slate-200" />
         </div>
 
         <label class="flex items-center justify-between py-0.5 cursor-pointer">
@@ -1336,22 +1367,22 @@
             <div class="text-xs font-semibold">Auto-Speak Translation After Arabic</div>
             <div class="text-[10px] opacity-65">Reads each Ayah's translation aloud in the selected language</div>
           </div>
-          <input id="toggleTransVoice" type="checkbox" class="w-4 h-4 accent-emerald-600 shrink-0" />
+          <input id="toggleTransVoice" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200 shrink-0" />
         </label>
 
         <label class="flex items-center justify-between py-0.5 cursor-pointer">
           <span class="text-xs font-semibold">Show Transliteration</span>
-          <input id="toggleTranslit" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          <input id="toggleTranslit" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
         </label>
 
         <label class="flex items-center justify-between py-0.5 cursor-pointer">
           <span class="text-xs font-semibold">Dark Mode</span>
-          <input id="toggleDarkMode" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          <input id="toggleDarkMode" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
         </label>
 
         <label class="hidden md:flex items-center justify-between py-0.5 cursor-pointer">
           <span class="text-xs font-semibold">Hide Sidebar</span>
-          <input id="toggleHideSidebar" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          <input id="toggleHideSidebar" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
         </label>
       </div>
 
@@ -1412,7 +1443,7 @@
       </div>
       <div id="optionPickerSearchWrap" class="relative shrink-0 hidden">
         <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
-        <input id="optionPickerSearch" type="text" placeholder="Search options..." class="w-full pl-8 pr-3 py-2 rounded-xl surface-muted border border-[var(--border)] text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/35" />
+        <input id="optionPickerSearch" type="text" placeholder="Search options..." class="w-full pl-8 pr-3 py-2 rounded-xl surface-muted border border-[var(--border)] text-xs focus:outline-none focus:ring-2 focus:ring-slate-500/30" />
       </div>
       <div id="optionPickerList" class="flex-1 overflow-y-auto rounded-xl surface-muted border border-[var(--border)] p-1.5 space-y-1 text-xs"></div>
       <button data-close-modal="optionPickerModal" type="button" class="w-full py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold shrink-0 transition">Close</button>
@@ -2193,7 +2224,7 @@
           const checked = selected.includes(String(t.id));
           const langCap = t.lang.charAt(0).toUpperCase() + t.lang.slice(1);
           return `<label class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg ${checked ? "bg-primary-soft/80" : "hover:bg-primary-soft/50"} cursor-pointer transition">
-            <input type="checkbox" data-multi-trans-id="${escapeHtml(t.id)}" ${checked ? "checked" : ""} class="w-4 h-4 accent-emerald-600 shrink-0" />
+            <input type="checkbox" data-multi-trans-id="${escapeHtml(t.id)}" ${checked ? "checked" : ""} class="w-4 h-4 accent-slate-800 dark:accent-slate-200 shrink-0" />
             <span class="truncate"><strong>${escapeHtml(langCap)}</strong> — ${escapeHtml(t.name)}</span>
           </label>`;
         }).join("") || `<div class="text-center opacity-60 py-4">No translations matched</div>`;
@@ -3371,7 +3402,7 @@
           const aNum = Number(refMatch[2]);
           const s = getSurah(sNum);
           if (s && aNum >= 1 && aNum <= s[4]) {
-            grid.innerHTML = `<button type="button" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="col-span-full text-left surface-card hover:border-emerald-500 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
+            grid.innerHTML = `<button type="button" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="col-span-full text-left surface-card hover:border-slate-400 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
               <div>
                 <div class="text-xs font-bold text-primary">Direct Ayah Jump</div>
                 <div class="font-bold text-sm">${sNum}. ${escapeHtml(s[1])} — Ayah ${aNum}</div>
@@ -3391,7 +3422,7 @@
           });
           grid.innerHTML = items.map(([j, sNum, aNum]) => {
             const s = getSurah(sNum);
-            return `<button type="button" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="text-left surface-card hover:border-emerald-500 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
+            return `<button type="button" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="text-left surface-card hover:border-slate-400 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">J${j}</div>
                 <div class="min-w-0">
@@ -3416,7 +3447,7 @@
             return { hizb, juz: juzIdx + 1, sNum, targetAyah, sName: s[1] };
           }).filter((item) => !query || String(item.hizb) === query || `hizb ${item.hizb}`.includes(query) || item.sName.toLowerCase().includes(query));
           grid.innerHTML = items.map((item) => `
-            <button type="button" data-jump-surah="${item.sNum}" data-jump-ayah="${item.targetAyah}" class="text-left surface-card hover:border-emerald-500 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
+            <button type="button" data-jump-surah="${item.sNum}" data-jump-ayah="${item.targetAyah}" class="text-left surface-card hover:border-slate-400 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">H${item.hizb}</div>
                 <div class="min-w-0">
@@ -3439,7 +3470,7 @@
           grid.innerHTML = displayPages.map((p) => {
             const juzNum = Math.min(30, Math.max(1, Math.ceil((p - 1) / 20) || 1));
             const [, sNum, aNum] = JUZ_STARTS[juzNum - 1];
-            return `<button type="button" data-jump-page="${p}" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="text-left surface-card hover:border-emerald-500 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
+            return `<button type="button" data-jump-page="${p}" data-jump-surah="${sNum}" data-jump-ayah="${aNum}" class="text-left surface-card hover:border-slate-400 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">${p}</div>
                 <div class="min-w-0">
@@ -3462,7 +3493,7 @@
             return { s, startRuku, estRukus };
           }).filter((item) => !query || String(item.startRuku) === query || item.s[1].toLowerCase().includes(query) || String(item.s[0]) === query);
           grid.innerHTML = items.map(({ s, startRuku, estRukus }) => `
-            <button type="button" data-open-surah="${s[0]}" class="text-left surface-card hover:border-emerald-500 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
+            <button type="button" data-open-surah="${s[0]}" class="text-left surface-card hover:border-slate-400 rounded-2xl p-3 flex items-center justify-between gap-2 transition shadow-sm">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">R${startRuku}</div>
                 <div class="min-w-0">
@@ -3493,7 +3524,7 @@
         }
 
         grid.innerHTML = filtered.map((s) => `
-          <button type="button" data-open-surah="${s[0]}" class="surah-card text-left surface-card hover:border-emerald-500 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-2 transition shadow-sm">
+          <button type="button" data-open-surah="${s[0]}" class="surah-card text-left surface-card hover:border-slate-400 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-2 transition shadow-sm">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary font-bold text-xs flex items-center justify-center shrink-0">${s[0]}</div>
               <div class="min-w-0">
@@ -5719,7 +5750,7 @@ ${v.translation}
           }
           list.innerHTML = filtered.map((o) => {
             const active = o.value === sel.value;
-            return `<button type="button" data-picker-val="${escapeHtml(o.value)}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition ${active ? "bg-primary-soft text-primary font-bold ring-1 ring-emerald-500/35" : "hover:bg-black/5 dark:hover:bg-white/10 font-medium"}">
+            return `<button type="button" data-picker-val="${escapeHtml(o.value)}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition ${active ? "bg-primary-soft text-primary font-bold ring-1 ring-slate-500/30" : "hover:bg-black/5 dark:hover:bg-white/10 font-medium"}">
               <span class="truncate">${escapeHtml(o.textContent)}</span>
               ${active ? '<i data-lucide="check" class="w-3.5 h-3.5 text-primary shrink-0"></i>' : ''}
             </button>`;
