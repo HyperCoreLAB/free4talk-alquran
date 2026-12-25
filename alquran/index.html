@@ -22,16 +22,18 @@
       --primary-dark: #0f172a;
       --primary-soft: rgba(15, 23, 42, 0.065);
       --primary-border: rgba(15, 23, 42, 0.14);
-      --bg: #f3f5f8;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-muted: rgba(15, 23, 42, 0.045);
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: rgba(15, 23, 42, 0.09);
-      --arabic-size: 28px;
+      --bg: #f4f5f7;
+      --surface: #fcfbf9;
+      --surface-muted: rgba(15, 23, 42, 0.05);
+      --text: #0c1220;
+      --text-muted: #475569;
+      --border: rgba(15, 23, 42, 0.10);
+      --arabic-size: 30px;
       --trans-size: 16px;
-      --mushaf-bg: #fffdf8;
-      --mushaf-border: #d9cbb0;
+      --arabic-ink: #090d16;
+      --reading-ink: #172033;
+      --mushaf-bg: #faf6ee;
+      --mushaf-border: #d7ccb8;
     }
 
     html.dark {
@@ -39,14 +41,16 @@
       --primary-dark: #cbd5e1;
       --primary-soft: rgba(255, 255, 255, 0.08);
       --primary-border: rgba(255, 255, 255, 0.16);
-      --bg: #090d14;
-      --surface: rgba(17, 24, 39, 0.74);
-      --surface-muted: rgba(255, 255, 255, 0.06);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.10);
-      --mushaf-bg: #111827;
-      --mushaf-border: #2b3548;
+      --bg: #0a0e16;
+      --surface: rgba(18, 24, 36, 0.86);
+      --surface-muted: rgba(255, 255, 255, 0.07);
+      --text: #f3f5f8;
+      --text-muted: #a8b5c8;
+      --border: rgba(255, 255, 255, 0.11);
+      --arabic-ink: #f7f4ec;
+      --reading-ink: #e5eaf2;
+      --mushaf-bg: #121824;
+      --mushaf-border: #2b364a;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -67,14 +71,24 @@
       font-feature-settings: 'liga' 1, 'calt' 1, 'mark' 1, 'mkmk' 1;
       direction: rtl;
       unicode-bidi: isolate;
-      line-height: 2.1;
+      line-height: 2.2;
+      color: var(--arabic-ink);
+      font-weight: 500;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      text-shadow: 0 0 0.4px currentColor;
     }
 
     .arabic-indopak {
       font-family: 'Noto Naskh Arabic', 'Lateef', 'Amiri Quran', serif;
       direction: rtl;
       unicode-bidi: isolate;
-      line-height: 2.0;
+      line-height: 2.15;
+      color: var(--arabic-ink);
+      font-weight: 500;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      text-shadow: 0 0 0.35px currentColor;
     }
 
     .arabic-font-kfgqpc { font-family: 'Amiri Quran', 'Scheherazade New', serif !important; }
@@ -84,7 +98,25 @@
     .arabic-font-noore_hira { font-family: 'Lateef', 'Noto Naskh Arabic', serif !important; }
     .arabic-font-noore_huda { font-family: 'Scheherazade New', 'Noto Naskh Arabic', serif !important; }
 
-    .trans-text { font-size: var(--trans-size); line-height: 1.72; }
+    .trans-text {
+      font-size: var(--trans-size);
+      line-height: 1.78;
+      color: var(--reading-ink);
+      font-weight: 450;
+      letter-spacing: 0.005em;
+    }
+    #mushafBody {
+      font-size: clamp(25px, var(--arabic-size), 46px) !important;
+      line-height: 2.35 !important;
+      color: var(--arabic-ink) !important;
+      word-spacing: 0.08em;
+    }
+    @media (max-width: 480px) {
+      #mushafBody {
+        font-size: clamp(24px, calc(var(--arabic-size) * 0.94), 38px) !important;
+        line-height: 2.3 !important;
+      }
+    }
     .ayah-menu-pop { position: absolute; right: 0; top: 100%; margin-top: 4px; min-width: 175px; z-index: 35; }
     .app-nav-dropdown {
       transform-origin: top left;
@@ -103,15 +135,16 @@
 
     .wbw-arabic {
       display: block;
-      font-size: clamp(20px, var(--arabic-size), 42px);
+      font-size: clamp(24px, var(--arabic-size), 44px);
       line-height: 2.45;
       padding-top: 0.15em;
       padding-bottom: 0.45em;
+      color: var(--arabic-ink);
     }
 
     @media (max-width: 480px) {
       .wbw-arabic {
-        font-size: clamp(20px, calc(var(--arabic-size) * 0.86), 34px);
+        font-size: clamp(23px, calc(var(--arabic-size) * 0.92), 36px);
       }
     }
 
@@ -850,7 +883,7 @@
         </section>
 
         <!-- ================= VIEW 2: READER (WORD-BY-WORD & MUSHAF) ================= -->
-        <section id="view-reader" class="hidden max-w-4xl mx-auto px-2.5 sm:px-5 py-3 sm:py-4 pb-24 space-y-3">
+        <section id="view-reader" class="hidden max-w-4xl mx-auto px-2.5 sm:px-5 py-3 sm:py-4 pb-28 space-y-3">
           <!-- Surah Info Meta Bar -->
           <div class="surface-card rounded-2xl p-3 sm:p-4 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs opacity-75 pb-2 border-b border-[var(--border)]">
