@@ -920,21 +920,50 @@
           <!-- Word-by-Word Container -->
           <div id="wbwContainer" class="space-y-2.5 sm:space-y-3"></div>
 
-          <!-- Mushaf Mode Container -->
-          <div id="mushafContainer" class="hidden mushaf-frame rounded-2xl p-3.5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between text-[11px] sm:text-xs opacity-75 gap-2">
-              <span id="mushafTopSurah" class="font-semibold truncate">Al-Fatihah</span>
-              <div class="flex items-center gap-1 shrink-0">
-                <button data-script="uthmani" class="script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-white">Madani</button>
-                <button data-script="indopak" class="script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold surface-muted">IndoPak</button>
+          <!-- Mushaf Mode Container (Full Surah + Full 604-Page Madani / IndoPak Mushaf) -->
+          <div id="mushafContainer" class="hidden mushaf-frame rounded-2xl p-3.5 sm:p-6 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between text-[11px] sm:text-xs gap-2 pb-2 border-b border-[var(--border)]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="mushafTopSurah" class="font-bold truncate">Al-Fatihah</span>
+                <span class="opacity-40">•</span>
+                <span id="mushafTopJuz" class="font-semibold opacity-75 shrink-0">Juz 1</span>
               </div>
-              <span id="mushafTopJuz" class="font-semibold shrink-0">Juz 1</span>
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <div class="flex items-center gap-0.5 p-0.5 rounded-lg surface-muted">
+                  <button id="mushafModeSurahBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-white transition">Surah</button>
+                  <button id="mushafModePageBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition">Page 1–604</button>
+                </div>
+                <div class="flex items-center gap-0.5 p-0.5 rounded-lg surface-muted">
+                  <button data-script="uthmani" class="script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-white">Madani</button>
+                  <button data-script="indopak" class="script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold surface-muted">IndoPak</button>
+                </div>
+              </div>
             </div>
-            <div class="mushaf-surah-banner py-2 px-3 rounded-xl text-center">
+
+            <!-- 604-Page Mushaf Navigation Bar -->
+            <div id="mushafPageNavBar" class="hidden flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl surface-muted">
+              <button id="mushafPrevPageBtn" type="button" class="px-2.5 py-1 rounded-lg surface-card text-xs font-semibold flex items-center gap-1 hover:border-slate-400 transition">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                <span>Prev</span>
+              </button>
+              <button id="mushafPageJumpBtn" type="button" class="px-3 py-1 rounded-lg surface-card text-xs font-bold flex items-center gap-1.5 hover:border-slate-400 transition" title="Jump to Mushaf Page (1–604)">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 text-primary"></i>
+                <span id="mushafPageLabel">Page 1 / 604</span>
+              </button>
+              <button id="mushafNextPageBtn" type="button" class="px-2.5 py-1 rounded-lg surface-card text-xs font-semibold flex items-center gap-1 hover:border-slate-400 transition">
+                <span>Next</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div id="mushafSurahBannerWrap" class="mushaf-surah-banner py-2 px-3 rounded-xl text-center">
               <div id="mushafBannerTitle" class="arabic-uthmani text-xl sm:text-2xl font-bold text-primary">سورة الفاتحة</div>
             </div>
-            <div id="mushafBody" class="arabic-uthmani text-right leading-[2.35] text-xl sm:text-3xl px-0.5 sm:px-3"></div>
-            <div class="text-center text-[11px] opacity-60 pt-2 border-t border-[var(--border)]">
+
+            <div id="mushafBody" class="arabic-uthmani text-right leading-[2.35] px-0.5 sm:px-3"></div>
+            <div id="mushafLoadMoreWrap" class="hidden text-center pt-1"></div>
+
+            <div class="text-center text-[11px] opacity-65 pt-2 border-t border-[var(--border)]">
               Tap any verse in Mushaf mode to inspect translation, Tafsir, or play audio.
             </div>
           </div>
@@ -2545,6 +2574,9 @@
         currentSurah: (saved.lastRead && saved.lastRead.surah) || 1,
         currentAyah: (saved.lastRead && saved.lastRead.ayah) || 1,
         readerMode: "wbw",
+        mushafSubMode: "surah",
+        mushafPage: 1,
+        mushafPageCache: {},
         scriptMode: "uthmani",
         surahFilter: "all",
         homeBrowseTab: "surah",
@@ -2889,6 +2921,8 @@
           currentSurah: state.currentSurah,
           currentAyah: state.currentAyah,
           readerMode: state.readerMode,
+          mushafSubMode: state.mushafSubMode || "surah",
+          mushafPage: state.mushafPage || 1,
           scriptMode: state.scriptMode,
           translationId: state.settings.translationId,
           translationIds: getSelectedTranslationIds(),
@@ -3074,6 +3108,19 @@
           if (data.readerMode === "wbw" || data.readerMode === "mushaf") {
             if (state.readerMode !== data.readerMode) {
               state.readerMode = data.readerMode;
+              needRerenderVerses = true;
+            }
+          }
+          if (data.mushafSubMode === "surah" || data.mushafSubMode === "page") {
+            if (state.mushafSubMode !== data.mushafSubMode) {
+              state.mushafSubMode = data.mushafSubMode;
+              needRerenderVerses = true;
+            }
+          }
+          if (Number(data.mushafPage) >= 1 && Number(data.mushafPage) <= 604) {
+            const np = Number(data.mushafPage);
+            if (state.mushafPage !== np) {
+              state.mushafPage = np;
               needRerenderVerses = true;
             }
           }
@@ -3787,7 +3834,7 @@
           return sess;
         }
 
-        const qs = `language=${encodeURIComponent(wbwLang)}&words=true&translations=${encodeURIComponent(transIds.join(","))}&word_fields=text_uthmani,text_indopak&fields=text_uthmani,text_indopak&per_page=${PAGE_SIZE}&page=${pageNum}`;
+        const qs = `language=${encodeURIComponent(wbwLang)}&words=true&translations=${encodeURIComponent(transIds.join(","))}&word_fields=text_uthmani,text_indopak&fields=text_uthmani,text_indopak,page_number,juz_number,hizb_number&per_page=${PAGE_SIZE}&page=${pageNum}`;
         let lastErr = null;
         for (const base of QURAN_API_BASES) {
           try {
@@ -3821,6 +3868,9 @@
               return {
                 verse_key: v.verse_key,
                 verse_number: v.verse_number,
+                page_number: Number(v.page_number) || 0,
+                juz_number: Number(v.juz_number) || 0,
+                hizb_number: Number(v.hizb_number) || 0,
                 text_uthmani: v.text_uthmani || words.map((w) => w.a).join(" "),
                 text_indopak: v.text_indopak || words.map((w) => w.indopak).join(" "),
                 translation: trText,
@@ -4166,16 +4216,218 @@
 
         $("wbwContainer").innerHTML = cardsHtml + loadMoreHtml;
 
+        updateMushafSubModeUI();
+        if (state.readerMode === "mushaf" && state.mushafSubMode === "page") {
+          renderMushafPageView(state.mushafPage || 1);
+          scheduleIconRefresh();
+          return;
+        }
+
+        const firstPageNum = verses[0] && verses[0].page_number ? verses[0].page_number : 0;
+        const lastPageNum = verses[verses.length - 1] && verses[verses.length - 1].page_number ? verses[verses.length - 1].page_number : 0;
+        const pageTag = firstPageNum ? (lastPageNum && lastPageNum !== firstPageNum ? ` • Pages ${firstPageNum}–${lastPageNum}` : ` • Page ${firstPageNum}`) : "";
         $("mushafTopSurah").textContent = s[1];
-        $("mushafTopJuz").textContent = `Juz ${s[6]}`;
+        $("mushafTopJuz").textContent = `Juz ${s[6]}${pageTag}`;
+        if ($("mushafSurahBannerWrap")) $("mushafSurahBannerWrap").classList.remove("hidden");
         $("mushafBannerTitle").textContent = `سورة ${s[2]}`;
-        $("mushafBody").className = `${scriptClass} text-right leading-[2.35] text-xl sm:text-3xl px-0.5 sm:px-3`;
+        $("mushafBody").className = `${scriptClass} text-right leading-[2.35] px-0.5 sm:px-3`;
         $("mushafBody").innerHTML = verses.map((v) => {
           const arab = state.scriptMode === "indopak" && v.text_indopak ? v.text_indopak : v.text_uthmani;
-          return `<span data-tafsir-ayah="${v.verse_number}" class="cursor-pointer hover:bg-primary-soft rounded-lg px-1 transition">${formatArabicWord(arab)}<span class="ayah-medallion">${v.verse_number}</span></span>`;
+          return `<span data-tafsir-surah="${s[0]}" data-tafsir-ayah="${v.verse_number}" class="cursor-pointer hover:bg-primary-soft rounded-lg px-1 transition">${formatArabicWord(arab)}<span class="ayah-medallion">${v.verse_number}</span></span>`;
         }).join(" ");
 
+        const mLoadWrap = $("mushafLoadMoreWrap");
+        if (mLoadWrap) {
+          if (hasMorePages) {
+            mLoadWrap.classList.remove("hidden");
+            mLoadWrap.innerHTML = `<button id="mushafLoadMoreBtn" type="button" data-load-page="${nextUnloadedPage}" class="px-4 py-2 rounded-xl bg-primary-soft text-primary hover:bg-primary hover:text-white text-xs font-bold transition shadow-sm">Load More Ayahs in Mushaf (Showing ${verses.length} of ${s[4]})</button>`;
+            // Auto-load remaining pages cleanly when in Mushaf Surah mode so the full Surah is always available
+            if (isMushaf && state.mushafSubMode === "surah") {
+              const targetSurah = s[0];
+              setTimeout(() => {
+                if (state.inReader && state.readerMode === "mushaf" && state.mushafSubMode === "surah" && state.currentSurah === targetSurah) {
+                  loadMorePagesIfNeeded(targetSurah, nextUnloadedPage);
+                }
+              }, 160);
+            }
+          } else {
+            mLoadWrap.classList.add("hidden");
+            mLoadWrap.innerHTML = "";
+          }
+        }
+
         scheduleIconRefresh();
+      }
+
+      function updateMushafSubModeUI() {
+        const isPageMode = state.mushafSubMode === "page";
+        if ($("mushafModeSurahBtn")) {
+          $("mushafModeSurahBtn").className = !isPageMode
+            ? "px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-white transition"
+            : "px-2 py-0.5 rounded-md text-[11px] font-semibold transition opacity-75 hover:opacity-100";
+        }
+        if ($("mushafModePageBtn")) {
+          $("mushafModePageBtn").className = isPageMode
+            ? "px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-white transition"
+            : "px-2 py-0.5 rounded-md text-[11px] font-semibold transition opacity-75 hover:opacity-100";
+        }
+        if ($("mushafPageNavBar")) {
+          $("mushafPageNavBar").classList.toggle("hidden", !isPageMode);
+          $("mushafPageNavBar").classList.toggle("flex", isPageMode);
+        }
+        if ($("mushafPageLabel")) {
+          $("mushafPageLabel").textContent = `Page ${state.mushafPage || 1} / 604`;
+        }
+        if ($("mushafPrevPageBtn")) {
+          $("mushafPrevPageBtn").disabled = (state.mushafPage || 1) <= 1;
+          $("mushafPrevPageBtn").classList.toggle("opacity-40", (state.mushafPage || 1) <= 1);
+        }
+        if ($("mushafNextPageBtn")) {
+          $("mushafNextPageBtn").disabled = (state.mushafPage || 1) >= 604;
+          $("mushafNextPageBtn").classList.toggle("opacity-40", (state.mushafPage || 1) >= 604);
+        }
+      }
+
+      async function fetchMushafPage(pageNum) {
+        const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
+        if (state.mushafPageCache[p]) return state.mushafPageCache[p];
+        const cacheKey = `mushaf_p_${p}`;
+        const sess = getSessionCache(cacheKey);
+        if (sess && Array.isArray(sess.verses) && sess.verses.length) {
+          state.mushafPageCache[p] = sess;
+          return sess;
+        }
+        const qs = `words=true&word_fields=text_uthmani,text_indopak&fields=text_uthmani,text_indopak,page_number,juz_number,hizb_number&per_page=50`;
+        for (const base of QURAN_API_BASES) {
+          try {
+            const res = await fetch(`${base}/verses/by_page/${p}?${qs}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const verses = (data.verses || []).map((v) => {
+              const parts = String(v.verse_key || "1:1").split(":");
+              const sNum = Number(parts[0]) || 1;
+              const aNum = Number(parts[1]) || v.verse_number || 1;
+              const words = (v.words || []).filter((w) => w.char_type_name === "word");
+              return {
+                surah_number: sNum,
+                verse_number: aNum,
+                verse_key: `${sNum}:${aNum}`,
+                juz_number: Number(v.juz_number) || 1,
+                hizb_number: Number(v.hizb_number) || 1,
+                text_uthmani: v.text_uthmani || words.map((w) => w.text_uthmani || w.text || "").join(" "),
+                text_indopak: v.text_indopak || words.map((w) => w.text_indopak || w.text_uthmani || w.text || "").join(" ")
+              };
+            });
+            if (verses.length) {
+              const pack = { page: p, verses };
+              state.mushafPageCache[p] = pack;
+              setSessionCache(cacheKey, pack);
+              return pack;
+            }
+          } catch (_) {}
+        }
+        // Fallback to AlQuran Cloud page endpoint
+        const res = await fetch(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const verses = ((json && json.data && json.data.ayahs) || []).map((a) => ({
+          surah_number: (a.surah && a.surah.number) || 1,
+          verse_number: a.numberInSurah || 1,
+          verse_key: `${(a.surah && a.surah.number) || 1}:${a.numberInSurah || 1}`,
+          juz_number: a.juz || 1,
+          hizb_number: Math.ceil((a.hizbQuarter || 1) / 4),
+          text_uthmani: a.text || "",
+          text_indopak: a.text || ""
+        }));
+        const pack = { page: p, verses };
+        state.mushafPageCache[p] = pack;
+        setSessionCache(cacheKey, pack);
+        return pack;
+      }
+
+      async function renderMushafPageView(pageNum) {
+        const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
+        state.mushafPage = p;
+        updateMushafSubModeUI();
+        if ($("mushafSurahBannerWrap")) $("mushafSurahBannerWrap").classList.add("hidden");
+        if ($("mushafLoadMoreWrap")) { $("mushafLoadMoreWrap").classList.add("hidden"); $("mushafLoadMoreWrap").innerHTML = ""; }
+        const body = $("mushafBody");
+        const useIndopak = state.scriptMode === "indopak";
+        const fontKey = state.settings.arabicFont || "kfgqpc";
+        const scriptClass = `${useIndopak ? "arabic-indopak" : "arabic-uthmani"} arabic-font-${fontKey}`;
+        body.className = `${scriptClass} text-right leading-[2.35] px-0.5 sm:px-3`;
+
+        if (!state.mushafPageCache[p]) {
+          body.innerHTML = `<div class="py-10 text-center text-xs opacity-65 font-sans" dir="ltr">Loading Mushaf Page ${p} of 604...</div>`;
+        }
+        try {
+          const pack = await fetchMushafPage(p);
+          if (state.mushafSubMode !== "page" || state.mushafPage !== p) return;
+          const verses = pack.verses || [];
+          if (!verses.length) {
+            body.innerHTML = `<div class="py-8 text-center text-xs opacity-65 font-sans" dir="ltr">Could not load Page ${p}. Please try again.</div>`;
+            return;
+          }
+          const surahNums = [...new Set(verses.map((v) => v.surah_number))];
+          const surahNames = surahNums.map((n) => getSurah(n)[1]).join(" • ");
+          const juzNum = verses[0].juz_number || 1;
+          const hizbNum = verses[0].hizb_number || 1;
+          $("mushafTopSurah").textContent = surahNames;
+          $("mushafTopJuz").textContent = `Juz ${juzNum} • Hizb ${hizbNum}`;
+
+          let htmlOut = "";
+          verses.forEach((v) => {
+            if (v.verse_number === 1) {
+              const sm = getSurah(v.surah_number);
+              htmlOut += `<div class="mushaf-surah-banner py-1.5 px-3 rounded-xl text-center my-3" dir="rtl"><div class="arabic-uthmani text-lg sm:text-2xl font-bold text-primary">سورة ${sm[2]}</div></div>`;
+              if (v.surah_number !== 1 && v.surah_number !== 9) {
+                htmlOut += `<div class="text-center arabic-uthmani text-lg sm:text-2xl my-2 opacity-90" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَـٰنِ الرَّحِيمِ</div>`;
+              }
+            }
+            const arab = useIndopak && v.text_indopak ? v.text_indopak : v.text_uthmani;
+            htmlOut += `<span data-tafsir-surah="${v.surah_number}" data-tafsir-ayah="${v.verse_number}" class="cursor-pointer hover:bg-primary-soft rounded-lg px-1 transition">${formatArabicWord(arab)}<span class="ayah-medallion">${v.verse_number}</span></span> `;
+          });
+          body.innerHTML = htmlOut;
+
+          // Prefetch adjacent pages silently for instant page flips
+          if (p + 1 <= 604) setTimeout(() => fetchMushafPage(p + 1).catch(() => {}), 180);
+          if (p - 1 >= 1) setTimeout(() => fetchMushafPage(p - 1).catch(() => {}), 320);
+        } catch (err) {
+          body.innerHTML = `<div class="py-8 text-center text-xs opacity-70 font-sans space-y-2" dir="ltr"><div>Unable to load Mushaf Page ${p}.</div><button type="button" onclick="window.__retryMushafPage && window.__retryMushafPage(${p})" class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold">Retry</button></div>`;
+        }
+      }
+      window.__retryMushafPage = (p) => renderMushafPageView(p);
+
+      async function openMushafPage(pageNum, fromSync = false) {
+        if (!fromSync && !guardHostControl()) return;
+        const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
+        state.inReader = true;
+        state.readerMode = "mushaf";
+        state.mushafSubMode = "page";
+        state.mushafPage = p;
+        document.querySelectorAll("main > section").forEach((sec) => sec.classList.add("hidden"));
+        $("view-reader").classList.remove("hidden");
+        $("headerTitleWrap").classList.add("hidden");
+        $("surahSwitcherBtn").classList.remove("hidden");
+        $("surahSwitcherBtn").classList.add("flex");
+        $("headerBackBtn").classList.remove("hidden");
+        $("mushafToggleBtn").classList.remove("hidden");
+        $("miniAudioBar").classList.remove("hidden");
+        $("wbwContainer").classList.add("hidden");
+        $("mushafContainer").classList.remove("hidden");
+        $("readerModeWbwBtn").className = "px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold surface-muted transition";
+        $("readerModeMushafBtn").className = "px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-primary text-white transition";
+        $("mainViewport").scrollTop = 0;
+        if (window.__resetChromeProgress) window.__resetChromeProgress();
+        await renderMushafPageView(p);
+        const pack = state.mushafPageCache[p];
+        if (pack && pack.verses && pack.verses[0]) {
+          const s = getSurah(pack.verses[0].surah_number);
+          state.currentSurah = s[0];
+          state.currentAyah = pack.verses[0].verse_number;
+          $("surahSwitcherLabel").textContent = `${s[0]}. ${s[1]} (P.${p})`;
+        }
+        if (!fromSync && isHost()) broadcastRoomState();
       }
 
       /* =====================================================================
@@ -5064,7 +5316,7 @@
           const sNum = Number(wb.dataset.wordSurah);
           const aNum = Number(wb.dataset.wordAyah);
           const idx = Number(wb.dataset.wordIdx);
-          const verses = state.versesCache[`${sNum}_${state.settings.translationId}`] || BUILTIN_VERSES[sNum] || [];
+          const verses = state.versesCache[getVerseCacheKey(sNum)] || BUILTIN_VERSES[sNum] || [];
           const v = verses.find((item) => item.verse_number === aNum);
           if (v && v.words && v.words[idx]) {
             const w = v.words[idx];
@@ -5081,7 +5333,7 @@
             const sNum = Number(wordBtn.dataset.wordSurah);
             const aNum = Number(wordBtn.dataset.wordAyah);
             const idx = Number(wordBtn.dataset.wordIdx);
-            const verses = state.versesCache[`${sNum}_${state.settings.translationId}`] || BUILTIN_VERSES[sNum] || [];
+            const verses = state.versesCache[getVerseCacheKey(sNum)] || BUILTIN_VERSES[sNum] || [];
             const v = verses.find((item) => item.verse_number === aNum);
             if (v && v.words && v.words[idx]) {
               const w = v.words[idx];
@@ -5126,7 +5378,8 @@
 
           const tafsirBtn = e.target.closest("[data-tafsir-ayah]");
           if (tafsirBtn) {
-            openTafsirForAyah(state.currentSurah, Number(tafsirBtn.dataset.tafsirAyah));
+            const sNum = Number(tafsirBtn.dataset.tafsirSurah) || state.currentSurah;
+            openTafsirForAyah(sNum, Number(tafsirBtn.dataset.tafsirAyah));
             return;
           }
 
@@ -5433,12 +5686,60 @@
         $("surahListGrid").addEventListener("click", (e) => {
           const jumpBtn = e.target.closest("[data-jump-surah]");
           if (jumpBtn) {
+            const jPage = Number(jumpBtn.dataset.jumpPage);
+            if (jPage >= 1 && jPage <= 604) {
+              openMushafPage(jPage);
+              return;
+            }
             const sNum = Number(jumpBtn.dataset.jumpSurah);
             const aNum = Number(jumpBtn.dataset.jumpAyah) || 1;
-            if (jumpBtn.dataset.jumpPage) state.readerMode = "mushaf";
             openSurahReader(sNum, aNum);
           }
         });
+
+        // Mushaf Surah vs 604-Page Mode & Page Navigation
+        if ($("mushafModeSurahBtn")) {
+          $("mushafModeSurahBtn").addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            state.mushafSubMode = "surah";
+            const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || BUILTIN_VERSES[state.currentSurah] || [];
+            if (verses.length) {
+              renderReaderVerses(verses);
+            } else {
+              openSurahReader(state.currentSurah, state.currentAyah || 1);
+            }
+            if (isHost()) broadcastRoomState();
+          });
+        }
+        if ($("mushafModePageBtn")) {
+          $("mushafModePageBtn").addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            const verses = state.versesCache[getVerseCacheKey(state.currentSurah)] || [];
+            const guessedPage = (verses[0] && verses[0].page_number) || state.mushafPage || 1;
+            openMushafPage(guessedPage);
+          });
+        }
+        if ($("mushafPrevPageBtn")) {
+          $("mushafPrevPageBtn").addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            if ((state.mushafPage || 1) > 1) openMushafPage((state.mushafPage || 1) - 1);
+          });
+        }
+        if ($("mushafNextPageBtn")) {
+          $("mushafNextPageBtn").addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            if ((state.mushafPage || 1) < 604) openMushafPage((state.mushafPage || 1) + 1);
+          });
+        }
+        if ($("mushafPageJumpBtn")) {
+          $("mushafPageJumpBtn").addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            const raw = window.prompt("Jump to Mushaf Page (1 – 604):", String(state.mushafPage || 1));
+            if (raw === null) return;
+            const target = Math.max(1, Math.min(604, parseInt(raw, 10) || 1));
+            openMushafPage(target);
+          });
+        }
 
         // Tafsir Prev / Next Ayah navigation
         if ($("tafsirPrevAyahBtn")) {
