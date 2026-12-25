@@ -184,6 +184,8 @@
     body.viewer-locked #miniNextBtn,
     body.viewer-locked #openAudioSheetBtn,
     body.viewer-locked [data-play-ayah],
+    body.viewer-locked [data-speak-trans],
+    body.viewer-locked #toggleTransVoice,
     body.viewer-locked [data-tafsir-ayah],
     body.viewer-locked [data-sync-ayah],
     body.viewer-locked [data-open-surah],
@@ -208,6 +210,34 @@
     }
     .audio-unlock-pulse {
       animation: unlockGlow 1.5s infinite;
+    }
+    /* Hide sidebar mode (tablet/desktop distraction-free reading) */
+    body.sidebar-hidden #desktopSidebar,
+    body.sidebar-hidden #desktopSurahPane {
+      display: none !important;
+    }
+    /* Smooth auto-hide header & footer on scroll */
+    #appHeader {
+      max-height: 64px;
+      transition: max-height 220ms ease, height 220ms ease, opacity 180ms ease, padding 220ms ease;
+    }
+    #miniAudioBar,
+    #mobileBottomNav {
+      max-height: 80px;
+      transition: max-height 220ms ease, min-height 220ms ease, opacity 180ms ease, padding 220ms ease;
+    }
+    body.chrome-hidden #appHeader,
+    body.chrome-hidden #miniAudioBar,
+    body.chrome-hidden #mobileBottomNav {
+      max-height: 0 !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      opacity: 0 !important;
+      overflow: hidden !important;
+      border-width: 0 !important;
+      pointer-events: none !important;
     }
   </style>
 </head>
@@ -276,8 +306,11 @@
     <!-- 3. Main Content Column -->
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
       <!-- Top Emerald App Header (compact 48px on phone, 56px on desktop) -->
-      <header class="bg-primary text-white px-2.5 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-2 shrink-0 shadow-sm z-20">
+      <header id="appHeader" class="bg-primary text-white px-2.5 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-2 shrink-0 shadow-sm z-20">
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <button id="toggleSidebarBtn" type="button" class="hidden md:flex w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/15 items-center justify-center shrink-0 transition" title="Hide / Show Sidebar" aria-label="Hide or show sidebar">
+            <i id="toggleSidebarIcon" data-lucide="panel-left-close" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
           <button id="headerBackBtn" type="button" class="hidden lg:hidden w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center shrink-0 transition" aria-label="Back to Surah list">
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
           </button>
@@ -773,16 +806,51 @@
 
       <div class="space-y-3.5 text-sm">
         <div>
-          <label for="translationSelect" class="block text-xs font-semibold opacity-75 mb-1">Translation Language</label>
+          <label for="translationSelect" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
+            <span>Translation Language</span>
+            <span id="translationCountBadge" class="text-[10px] font-bold text-primary">All Languages</span>
+          </label>
           <select id="translationSelect" class="w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]">
             <option value="131">English — Dr. Mustafa Khattab (The Clear Quran)</option>
             <option value="20">English — Saheeh International</option>
             <option value="161">Bengali — Taisirul Quran</option>
             <option value="213">Bengali — Dr. Abu Bakr Muhammad Zakaria</option>
             <option value="97">Urdu — Fateh Muhammad Jalandhry</option>
+            <option value="122">Hindi — Maulana Azizul Haque al-Umari</option>
             <option value="33">Indonesian — Ministry of Religious Affairs</option>
+            <option value="39">Malay — Abdullah Muhammad Basmeih</option>
+            <option value="77">Turkish — Diyanet Isleri</option>
+            <option value="31">French — Muhammad Hamidullah</option>
+            <option value="83">Spanish — Sheikh Isa Garcia</option>
+            <option value="27">German — Frank Bubenheim &amp; Nadeem</option>
+            <option value="45">Russian — Elmir Kuliev</option>
+            <option value="56">Chinese — Ma Jian</option>
+            <option value="35">Japanese — Ryoichi Mita</option>
+            <option value="36">Korean — Hamid Choi</option>
+            <option value="50">Tamil — Jan Turst Foundation</option>
+            <option value="37">Malayalam — Abdul-Hamid Haidar &amp; Kanhi</option>
+            <option value="29">Persian — Hussein Taji Kal Dari</option>
+            <option value="118">Pashto — Zakaria Abulsalam</option>
+            <option value="153">Italian — Hamza Roberto Piccardo</option>
+            <option value="43">Portuguese — Samir El-Hayek</option>
+            <option value="144">Dutch — Sofian S. Siregar</option>
+            <option value="49">Swahili — Ali Muhsin Al-Barwani</option>
+            <option value="126">Bosnian — Besim Korkut</option>
+            <option value="89">Albanian — Sherif Ahmeti</option>
+            <option value="51">Thai — King Fahad Quran Complex</option>
+            <option value="46">Somali — Mahmud Muhammad Abduh</option>
+            <option value="55">Uzbek — Muhammad Sodik Muhammad Yusuf</option>
+            <option value="75">Azerbaijani — Alikhan Musayev</option>
           </select>
         </div>
+
+        <label class="flex items-center justify-between py-1 cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold">Auto-Speak Translation After Arabic</div>
+            <div class="text-[10px] opacity-65">Reads each Ayah's translation aloud in the selected language</div>
+          </div>
+          <input id="toggleTransVoice" type="checkbox" class="w-4 h-4 accent-emerald-600 shrink-0" />
+        </label>
 
         <div>
           <label for="arabicFontSizeRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
@@ -810,6 +878,11 @@
         <label class="flex items-center justify-between py-1 cursor-pointer">
           <span class="text-xs font-semibold">Dark Mode</span>
           <input id="toggleDarkMode" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+        </label>
+
+        <label class="hidden md:flex items-center justify-between py-1 cursor-pointer">
+          <span class="text-xs font-semibold">Hide Sidebar</span>
+          <input id="toggleHideSidebar" type="checkbox" class="w-4 h-4 accent-emerald-600" />
         </label>
       </div>
 
@@ -1318,8 +1391,188 @@
         "161": "bn.bengali",
         "213": "bn.bengali",
         "97": "ur.jalandhry",
-        "33": "id.indonesian"
+        "122": "hi.hindi",
+        "33": "id.indonesian",
+        "39": "ms.basmeih",
+        "77": "tr.diyanet",
+        "31": "fr.hamidullah",
+        "83": "es.cortes",
+        "27": "de.bubenheim",
+        "45": "ru.kuliev",
+        "56": "zh.jian",
+        "35": "ja.japanese",
+        "36": "ko.korean",
+        "50": "ta.tamil",
+        "37": "ml.abdulhameed",
+        "29": "fa.ayati",
+        "153": "it.piccardo",
+        "43": "pt.elhayek",
+        "144": "nl.siregar",
+        "49": "sw.barwani",
+        "126": "bs.korkut",
+        "89": "sq.ahmeti",
+        "51": "th.thai",
+        "46": "so.abduh",
+        "55": "uz.sodik",
+        "75": "az.musayev"
       };
+
+      const LANGUAGE_SPEECH_MAP = {
+        english: "en-US",
+        bengali: "bn-BD",
+        bangla: "bn-BD",
+        urdu: "ur-PK",
+        hindi: "hi-IN",
+        indonesian: "id-ID",
+        malay: "ms-MY",
+        turkish: "tr-TR",
+        french: "fr-FR",
+        spanish: "es-ES",
+        german: "de-DE",
+        russian: "ru-RU",
+        chinese: "zh-CN",
+        japanese: "ja-JP",
+        korean: "ko-KR",
+        tamil: "ta-IN",
+        malayalam: "ml-IN",
+        persian: "fa-IR",
+        farsi: "fa-IR",
+        pashto: "ps-AF",
+        italian: "it-IT",
+        portuguese: "pt-BR",
+        dutch: "nl-NL",
+        swahili: "sw-KE",
+        bosnian: "bs-BA",
+        albanian: "sq-AL",
+        thai: "th-TH",
+        somali: "so-SO",
+        uzbek: "uz-UZ",
+        azerbaijani: "az-AZ",
+        arabic: "ar-SA",
+        swedish: "sv-SE",
+        norwegian: "nb-NO",
+        polish: "pl-PL",
+        romanian: "ro-RO",
+        ukrainian: "uk-UA",
+        vietnamese: "vi-VN",
+        bulgarian: "bg-BG",
+        czech: "cs-CZ",
+        finnish: "fi-FI",
+        greek: "el-GR",
+        hebrew: "he-IL",
+        hungarian: "hu-HU",
+        kurdish: "ku",
+        hausa: "ha-NG",
+        yoruba: "yo-NG",
+        amharic: "am-ET",
+        telugu: "te-IN",
+        gujarati: "gu-IN",
+        marathi: "mr-IN",
+        kannada: "kn-IN",
+        assamese: "as-IN",
+        sinhala: "si-LK",
+        nepali: "ne-NP",
+        tagalog: "fil-PH",
+        filipino: "fil-PH"
+      };
+
+      const RTL_TRANSLATION_LANGS = new Set(["urdu", "persian", "farsi", "arabic", "pashto", "kurdish", "sindhi", "divehi", "uyghur", "hebrew"]);
+
+      const translationMetaById = {
+        "131": { name: "Dr. Mustafa Khattab (The Clear Quran)", lang: "english" },
+        "20": { name: "Saheeh International", lang: "english" },
+        "161": { name: "Taisirul Quran", lang: "bengali" },
+        "213": { name: "Dr. Abu Bakr Muhammad Zakaria", lang: "bengali" },
+        "97": { name: "Fateh Muhammad Jalandhry", lang: "urdu" },
+        "122": { name: "Maulana Azizul Haque al-Umari", lang: "hindi" },
+        "33": { name: "Indonesian Ministry of Religious Affairs", lang: "indonesian" },
+        "39": { name: "Abdullah Muhammad Basmeih", lang: "malay" },
+        "77": { name: "Diyanet Isleri", lang: "turkish" },
+        "31": { name: "Muhammad Hamidullah", lang: "french" },
+        "83": { name: "Sheikh Isa Garcia", lang: "spanish" },
+        "27": { name: "Frank Bubenheim & Nadeem", lang: "german" },
+        "45": { name: "Elmir Kuliev", lang: "russian" },
+        "56": { name: "Ma Jian", lang: "chinese" },
+        "35": { name: "Ryoichi Mita", lang: "japanese" },
+        "36": { name: "Hamid Choi", lang: "korean" },
+        "50": { name: "Jan Turst Foundation", lang: "tamil" },
+        "37": { name: "Abdul-Hamid Haidar & Kanhi", lang: "malayalam" },
+        "29": { name: "Hussein Taji Kal Dari", lang: "persian" },
+        "118": { name: "Zakaria Abulsalam", lang: "pashto" },
+        "153": { name: "Hamza Roberto Piccardo", lang: "italian" },
+        "43": { name: "Samir El-Hayek", lang: "portuguese" },
+        "144": { name: "Sofian S. Siregar", lang: "dutch" },
+        "49": { name: "Ali Muhsin Al-Barwani", lang: "swahili" },
+        "126": { name: "Besim Korkut", lang: "bosnian" },
+        "89": { name: "Sherif Ahmeti", lang: "albanian" },
+        "51": { name: "King Fahad Quran Complex", lang: "thai" },
+        "46": { name: "Mahmud Muhammad Abduh", lang: "somali" },
+        "55": { name: "Muhammad Sodik Muhammad Yusuf", lang: "uzbek" },
+        "75": { name: "Alikhan Musayev", lang: "azerbaijani" }
+      };
+
+      function getCurrentTranslationLang() {
+        const meta = translationMetaById[String(state.settings.translationId)];
+        return (meta && meta.lang ? meta.lang : "english").toLowerCase();
+      }
+
+      function getCurrentSpeechLangCode() {
+        const lang = getCurrentTranslationLang();
+        return LANGUAGE_SPEECH_MAP[lang] || "en-US";
+      }
+
+      function isCurrentTranslationRtl() {
+        return RTL_TRANSLATION_LANGS.has(getCurrentTranslationLang());
+      }
+
+      async function loadAllTranslationsCatalog() {
+        const cacheKey = "translations_catalog_v1";
+        let list = getSessionCache(cacheKey);
+        if (!Array.isArray(list) || list.length === 0) {
+          for (const base of QURAN_API_BASES) {
+            try {
+              const res = await fetch(`${base}/resources/translations`);
+              if (!res.ok) continue;
+              const data = await res.json();
+              if (data && Array.isArray(data.translations) && data.translations.length > 0) {
+                list = data.translations.map((t) => ({
+                  id: String(t.id),
+                  name: t.name || t.author_name || `Translation ${t.id}`,
+                  lang: (t.language_name || "other").toLowerCase()
+                }));
+                setSessionCache(cacheKey, list);
+                break;
+              }
+            } catch (_) {}
+          }
+        }
+        if (!Array.isArray(list) || list.length === 0) return;
+
+        const grouped = {};
+        list.forEach((t) => {
+          translationMetaById[t.id] = { name: t.name, lang: t.lang };
+          const label = t.lang.charAt(0).toUpperCase() + t.lang.slice(1);
+          if (!grouped[label]) grouped[label] = [];
+          grouped[label].push(t);
+        });
+
+        const sortedLangs = Object.keys(grouped).sort((a, b) => a.localeCompare(b));
+        const sel = $("translationSelect");
+        if (!sel) return;
+        const currentVal = String(state.settings.translationId);
+        sel.innerHTML = sortedLangs.map((langLabel) => {
+          const opts = grouped[langLabel]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(langLabel)} — ${escapeHtml(t.name)}</option>`)
+            .join("");
+          return `<optgroup label="${escapeHtml(langLabel)}">${opts}</optgroup>`;
+        }).join("");
+        sel.value = currentVal;
+        if (!sel.value && sel.options.length > 0) sel.value = "131";
+        if ($("translationCountBadge")) {
+          $("translationCountBadge").textContent = `${sortedLangs.length} Languages • ${list.length} Editions`;
+        }
+      }
 
       const RECITERS = [
         { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary", islamic: "ar.husary", bitrate: 128 },
@@ -1464,6 +1717,8 @@
           showTranslit: false,
           tajweed: true,
           darkMode: false,
+          hideSidebar: false,
+          autoSpeakTranslation: false,
           autoFollowRoom: true
         }, saved.settings || {}),
         lastRead: saved.lastRead || { surah: 1, ayah: 1 },
@@ -1773,6 +2028,7 @@
           readerMode: state.readerMode,
           scriptMode: state.scriptMode,
           translationId: state.settings.translationId,
+          autoSpeakTranslation: state.settings.autoSpeakTranslation,
           showWbw: state.settings.showWbw,
           showTranslit: state.settings.showTranslit,
           surahFilter: state.surahFilter,
@@ -2054,6 +2310,8 @@
           applyRemoteAudioState(data.audio || data, data.sentAt);
         } else if (data.type === "WORD_AUDIO") {
           playSingleWordAudio(Number(data.surah) || state.currentSurah, Number(data.ayah) || 1, Number(data.wordPos) || 1, data.audioPath || "", true);
+        } else if (data.type === "SPEAK_TRANS") {
+          speakTranslationText(data.text || "", data.langCode || "en-US", Number(data.surah) || state.currentSurah, Number(data.ayah) || 1, true);
         } else if (data.type === "SCROLL_SYNC") {
           if (typeof data.scrollRatio === "number" && isFinite(data.scrollRatio)) {
             const vp = $("mainViewport");
@@ -2165,6 +2423,15 @@
         $("toggleTranslit").checked = state.settings.showTranslit;
         $("toggleTajweed").checked = state.settings.tajweed;
         $("toggleDarkMode").checked = state.settings.darkMode;
+        const hideSb = Boolean(state.settings.hideSidebar);
+        document.body.classList.toggle("sidebar-hidden", hideSb);
+        if ($("toggleHideSidebar")) $("toggleHideSidebar").checked = hideSb;
+        if ($("toggleTransVoice")) $("toggleTransVoice").checked = Boolean(state.settings.autoSpeakTranslation);
+        const sbIcon = $("toggleSidebarIcon");
+        if (sbIcon) {
+          sbIcon.setAttribute("data-lucide", hideSb ? "panel-left-open" : "panel-left-close");
+          if (window.lucide) lucide.createIcons();
+        }
       }
 
       /* =====================================================================
@@ -2236,6 +2503,7 @@
         if (tab === "stats") renderStatsView();
 
         $("mainViewport").scrollTop = 0;
+        document.body.classList.remove("chrome-hidden");
         if (window.lucide) lucide.createIcons();
         if (!fromSync && isHost()) broadcastRoomState();
       }
@@ -2595,6 +2863,7 @@
         } else {
           $("mainViewport").scrollTop = 0;
         }
+        document.body.classList.remove("chrome-hidden");
 
         if (!fromSync && window.lucide) lucide.createIcons();
       }
@@ -2658,15 +2927,19 @@
 
               ${wordsHtml}
 
-              <div class="text-xs sm:text-sm leading-relaxed pt-2 border-t border-[var(--border)]">
+              <div class="text-xs sm:text-sm leading-relaxed pt-2 border-t border-[var(--border)] ${isCurrentTranslationRtl() ? "text-right" : ""}" dir="${isCurrentTranslationRtl() ? "rtl" : "ltr"}">
                 ${escapeHtml(v.translation)}
               </div>
 
               <div class="flex items-center justify-between pt-1">
                 <div class="flex items-center gap-1.5">
-                  <button type="button" data-play-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Play Ayah">
+                  <button type="button" data-play-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Play Arabic Ayah">
                     <i data-lucide="play-circle" class="w-4 h-4 text-primary"></i>
                     <span>Play</span>
+                  </button>
+                  <button type="button" data-speak-trans="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Speak Translation Voice">
+                    <i data-lucide="volume-2" class="w-4 h-4 text-primary"></i>
+                    <span>Voice</span>
                   </button>
                   <button type="button" data-tafsir-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Read Tafsir">
                     <i data-lucide="graduation-cap" class="w-4 h-4 text-primary"></i>
@@ -2844,6 +3117,7 @@
           highlightPlayingAyah();
         }
 
+        cancelTranslationSpeech();
         wordAudioEl.pause();
         wordAudioEl.muted = fromSync ? viewerAudioMuted : false;
         wordAudioEl.playbackRate = 1;
@@ -2933,6 +3207,7 @@
         state.stats.usedAudio = true;
         saveState();
 
+        cancelTranslationSpeech();
         wordAudioEl.pause();
         const token = ++activeAyahPlayToken;
         const urls = getAyahAudioUrls(state.currentSurah, state.audio.currentAyah, state.audio.reciter);
@@ -2977,6 +3252,7 @@
         if (!guardHostControl()) return;
         activeAyahPlayToken++;
         audioEl.onerror = null;
+        cancelTranslationSpeech();
         audioEl.pause();
         wordAudioEl.pause();
         state.audio.playing = false;
@@ -2985,23 +3261,117 @@
         broadcastAudioSync();
       }
 
+      function cancelTranslationSpeech() {
+        try {
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+
+      function pickSpeechVoice(langCode) {
+        if (!window.speechSynthesis) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        const norm = String(langCode || "en-US").toLowerCase();
+        const base = norm.split("-")[0];
+        return (
+          voices.find((v) => v.lang && v.lang.toLowerCase() === norm) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(base + "-")) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase() === base) ||
+          null
+        );
+      }
+
+      function speakTranslationText(text, langCode, surahNum, ayahNum, fromSync = false, onDone = null) {
+        if (!fromSync && !guardHostControl()) return;
+        const cleanText = String(text || "").trim();
+        if (!cleanText) {
+          if (onDone) onDone();
+          return;
+        }
+        if (fromSync && viewerAudioMuted) {
+          if (onDone) onDone();
+          return;
+        }
+        if (!window.speechSynthesis) {
+          if (!fromSync) showToast("Speech voice not supported in this browser");
+          if (onDone) onDone();
+          return;
+        }
+
+        cancelTranslationSpeech();
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = langCode || getCurrentSpeechLangCode();
+        utter.rate = Math.max(0.65, Math.min(1.6, Number(state.audio.speed) || 1));
+        utter.volume = 1;
+        const chosen = pickSpeechVoice(utter.lang);
+        if (chosen) utter.voice = chosen;
+
+        let finished = false;
+        const finishOnce = () => {
+          if (finished) return;
+          finished = true;
+          if (onDone) onDone();
+        };
+        utter.onend = finishOnce;
+        utter.onerror = finishOnce;
+
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (_) {
+          finishOnce();
+        }
+
+        if (!fromSync && isHost() && Free4Talk.sdk.isEmbedded && Free4Talk.sdk.ready) {
+          Free4Talk.broadcastTcp({
+            type: "SPEAK_TRANS",
+            text: cleanText,
+            langCode: utter.lang,
+            surah: surahNum,
+            ayah: ayahNum,
+            speed: utter.rate,
+            sentAt: Date.now()
+          });
+        }
+      }
+
+      function speakAyahTranslation(surahNum, ayahNum, onDone = null) {
+        const verses = state.versesCache[`${surahNum}_${state.settings.translationId}`] || BUILTIN_VERSES[surahNum] || [];
+        const v = verses.find((item) => item.verse_number === ayahNum);
+        if (!v || !v.translation) {
+          if (!onDone) showToast("Translation text not loaded yet");
+          if (onDone) onDone();
+          return;
+        }
+        speakTranslationText(v.translation, getCurrentSpeechLangCode(), surahNum, ayahNum, false, onDone);
+      }
+
       audioEl.addEventListener("ended", () => {
         if (!state.audio.playing) return;
         if (isViewerLocked()) return;
-        if (state.audio.repeatAyahLeft > 1) {
-          state.audio.repeatAyahLeft--;
-          playAyah(state.audio.currentAyah);
-          return;
-        }
-        state.audio.repeatAyahLeft = state.audio.repeatAyah;
 
-        if (state.audio.currentAyah < state.audio.endAyah) {
-          playAyah(state.audio.currentAyah + 1);
-        } else if (state.audio.repeatRangeLeft > 1) {
-          if (state.audio.repeatRangeLeft < 999) state.audio.repeatRangeLeft--;
-          playAyah(state.audio.startAyah);
+        const proceedNext = () => {
+          if (!state.audio.playing) return;
+          if (state.audio.repeatAyahLeft > 1) {
+            state.audio.repeatAyahLeft--;
+            playAyah(state.audio.currentAyah);
+            return;
+          }
+          state.audio.repeatAyahLeft = state.audio.repeatAyah;
+
+          if (state.audio.currentAyah < state.audio.endAyah) {
+            playAyah(state.audio.currentAyah + 1);
+          } else if (state.audio.repeatRangeLeft > 1) {
+            if (state.audio.repeatRangeLeft < 999) state.audio.repeatRangeLeft--;
+            playAyah(state.audio.startAyah);
+          } else {
+            stopAudio();
+          }
+        };
+
+        if (state.settings.autoSpeakTranslation) {
+          speakAyahTranslation(state.currentSurah, state.audio.currentAyah, proceedNext);
         } else {
-          stopAudio();
+          proceedNext();
         }
       });
 
@@ -3468,6 +3838,15 @@
             return;
           }
 
+          const speakTransBtn = e.target.closest("[data-speak-trans]");
+          if (speakTransBtn) {
+            if (!guardHostControl()) return;
+            const aNum = Number(speakTransBtn.dataset.speakTrans);
+            if (state.audio.playing) stopAudio();
+            speakAyahTranslation(state.currentSurah, aNum);
+            return;
+          }
+
           const tafsirBtn = e.target.closest("[data-tafsir-ayah]");
           if (tafsirBtn) {
             openTafsirForAyah(state.currentSurah, Number(tafsirBtn.dataset.tafsirAyah));
@@ -3608,6 +3987,15 @@
           applyThemeAndFonts();
           openModal("settingsModal");
         });
+        $("toggleTransVoice").addEventListener("change", (e) => {
+          if (!guardHostControl()) {
+            e.target.checked = Boolean(state.settings.autoSpeakTranslation);
+            return;
+          }
+          state.settings.autoSpeakTranslation = e.target.checked;
+          saveState();
+          broadcastRoomState();
+        });
         $("translationSelect").addEventListener("change", (e) => {
           if (!guardHostControl()) {
             e.target.value = state.settings.translationId;
@@ -3650,6 +4038,16 @@
         });
         $("toggleDarkMode").addEventListener("change", (e) => {
           state.settings.darkMode = e.target.checked;
+          applyThemeAndFonts();
+          saveState();
+        });
+        $("toggleHideSidebar").addEventListener("change", (e) => {
+          state.settings.hideSidebar = e.target.checked;
+          applyThemeAndFonts();
+          saveState();
+        });
+        $("toggleSidebarBtn").addEventListener("click", () => {
+          state.settings.hideSidebar = !state.settings.hideSidebar;
           applyThemeAndFonts();
           saveState();
         });
@@ -3724,7 +4122,31 @@
           showToast("Synced with Host");
         });
 
+        let lastViewportScrollTop = 0;
+        let lastChromeToggleAt = 0;
         $("mainViewport").addEventListener("scroll", () => {
+          const vp = $("mainViewport");
+          const st = vp ? vp.scrollTop : 0;
+          const nowTs = Date.now();
+          const delta = st - lastViewportScrollTop;
+
+          // Auto-hide header & footer when scrolling down; show when scrolling up or near top
+          if (st <= 20) {
+            if (document.body.classList.contains("chrome-hidden")) {
+              document.body.classList.remove("chrome-hidden");
+              lastChromeToggleAt = nowTs;
+            }
+          } else if (nowTs - lastChromeToggleAt > 260) {
+            if (delta > 14 && st > 56 && !document.body.classList.contains("chrome-hidden")) {
+              document.body.classList.add("chrome-hidden");
+              lastChromeToggleAt = nowTs;
+            } else if (delta < -14 && document.body.classList.contains("chrome-hidden")) {
+              document.body.classList.remove("chrome-hidden");
+              lastChromeToggleAt = nowTs;
+            }
+          }
+          lastViewportScrollTop = Math.max(0, st);
+
           if (applyingRemoteState || !isHost() || !Free4Talk.sdk.isEmbedded || !Free4Talk.sdk.ready) return;
           const now = Date.now();
           if (now - lastScrollSyncAt >= 180) {
@@ -3923,13 +4345,18 @@
       applyThemeAndFonts();
       wireEvents();
       renderDesktopSurahSidebar();
+      renderHomeView();
       if (isDesktopSplit()) {
-        openSurahReader(state.lastRead.surah || 1, state.lastRead.ayah || 1);
+        openSurahReader(state.lastRead.surah || 1, state.lastRead.ayah || 1, true);
       } else {
-        setActiveTab("home");
+        setActiveTab("home", true);
       }
       applyRoleLockUI();
       updateRoomUI();
+      loadAllTranslationsCatalog();
+      if (window.speechSynthesis && window.speechSynthesis.getVoices) {
+        window.speechSynthesis.getVoices();
+      }
       Free4Talk.sendReady();
     })();
   </script>
