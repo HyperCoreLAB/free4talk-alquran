@@ -302,39 +302,48 @@
                   margin 360ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     #miniAudioBar {
-      height: calc((1 - var(--chrome-p, 0)) * var(--audio-h));
-      min-height: 0;
-      margin-top: calc(var(--chrome-p, 0) * -6px);
+      position: absolute;
+      left: 50%;
+      bottom: 60px;
+      height: 44px;
+      z-index: 30;
       transform-origin: bottom center;
-      transform: translateY(calc(var(--chrome-p, 0) * 12px)) scale(calc(1 - var(--chrome-p, 0) * 0.18));
+      transform: translateX(-50%) translateY(calc(var(--chrome-p, 0) * 26px)) scale(calc(1 - var(--chrome-p, 0) * 0.22));
       opacity: calc(1 - var(--chrome-p, 0));
-      overflow: hidden;
-      will-change: transform, opacity, height;
-      transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 320ms ease,
-                  margin 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 320ms ease;
+    }
+    @media (min-width: 768px) {
+      #miniAudioBar {
+        bottom: 14px;
+      }
+    }
+    body.viewer-locked #miniAudioBar {
+      bottom: 10px !important;
+    }
+    @media (max-width: 639px) {
+      #mushafToggleBtn {
+        display: none !important;
+      }
     }
     #mobileBottomNav {
-      height: calc((1 - var(--chrome-p, 0)) * var(--mobile-nav-h));
-      min-height: 0;
-      margin-top: calc(var(--chrome-p, 0) * -6px);
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      height: var(--mobile-nav-h);
+      z-index: 30;
       transform-origin: bottom center;
-      transform: translateY(calc(var(--chrome-p, 0) * 12px)) scale(calc(1 - var(--chrome-p, 0) * 0.16));
+      transform: translateX(-50%) translateY(calc(var(--chrome-p, 0) * 26px)) scale(calc(1 - var(--chrome-p, 0) * 0.20));
       opacity: calc(1 - var(--chrome-p, 0));
-      overflow: hidden;
-      will-change: transform, opacity, height;
-      transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 320ms ease,
-                  margin 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 320ms ease;
     }
     body.chrome-shrinking #appHeader {
       overflow: hidden;
     }
-    body.chrome-hidden #appHeader,
-    body.chrome-hidden #miniAudioBar,
-    body.chrome-hidden #mobileBottomNav {
+    body.chrome-hidden #appHeader {
       height: 0 !important;
       min-height: 0 !important;
       margin-top: -6px !important;
@@ -344,6 +353,11 @@
       opacity: 0 !important;
       overflow: hidden !important;
       border-width: 0 !important;
+      pointer-events: none !important;
+    }
+    body.chrome-hidden #miniAudioBar,
+    body.chrome-hidden #mobileBottomNav {
+      opacity: 0 !important;
       pointer-events: none !important;
     }
 
@@ -402,9 +416,33 @@
       background-color: rgba(17, 24, 39, 0.07) !important;
       box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.10);
     }
-    html:not(.dark) .floating-pill-bar #miniPlayPauseBtn {
-      background-color: #125c30 !important;
+    /* Modern Blur-Gradient Floating Audio Capsule (no green) */
+    #miniAudioBar.floating-audio-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(241, 245, 249, 0.56) 55%, rgba(226, 232, 240, 0.52) 100%) !important;
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.84) !important;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+    html.sepia #miniAudioBar.floating-audio-pill {
+      background: linear-gradient(135deg, rgba(252, 247, 238, 0.78) 0%, rgba(243, 235, 220, 0.62) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    }
+    html.dark #miniAudioBar.floating-audio-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(148, 163, 184, 0.09) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    html:not(.dark) .floating-pill-bar #miniAudioTitle {
+      color: #0f172a !important;
+    }
+    html.dark .floating-pill-bar #miniAudioTitle {
       color: #ffffff !important;
+    }
+    html:not(.dark) .floating-pill-bar #miniPlayPauseBtn {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
     }
     html:not(.dark) .floating-pill-bar #miniPlayPauseBtn svg {
       color: #ffffff !important;
@@ -512,10 +550,10 @@
     </aside>
 
     <!-- 3. Main Content Column -->
-    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden gap-1.5 sm:gap-2">
+    <div class="relative flex-1 flex flex-col min-w-0 h-full overflow-hidden gap-1.5 sm:gap-2">
       <!-- Compact Top Emerald App Header (40px phone, 44px desktop; shrinks on scroll) -->
-      <header id="appHeader" class="floating-pill-bar rounded-full text-white px-2 sm:px-2.5 w-fit max-w-[calc(100%-8px)] mx-auto flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 z-20">
-        <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+      <header id="appHeader" class="floating-pill-bar rounded-full text-white px-2 sm:px-2.5 w-[calc(100%-10px)] sm:w-fit max-w-[calc(100%-10px)] mx-auto flex items-center justify-between sm:justify-center gap-1 sm:gap-2 shrink-0 z-20">
+        <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 sm:flex-initial">
           <!-- Click-to-Slide-Down Deep Green App Icon Menu -->
           <div class="relative shrink-0">
             <button id="sidebarLogoBtn" type="button" title="Menu: Home, Planner, Topics, Library, Stats, Rooms" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-1 p-0.5 pr-1 rounded-lg bg-black/20 hover:bg-black/30 ring-1 ring-white/25 transition">
@@ -577,7 +615,7 @@
           </div>
 
           <!-- Surah Quick Switcher (shown in reader mode) -->
-          <button id="surahSwitcherBtn" type="button" class="hidden items-center gap-1 px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] sm:text-xs max-w-[155px] sm:max-w-[240px] transition">
+          <button id="surahSwitcherBtn" type="button" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] sm:text-xs min-w-0 max-w-[115px] sm:max-w-[240px] transition">
             <span id="surahSwitcherLabel" class="truncate">1. Al-Fatihah</span>
             <i data-lucide="chevron-down" class="w-3 h-3 shrink-0"></i>
           </button>
@@ -588,7 +626,7 @@
         <!-- Header Right Actions -->
         <div class="flex items-center gap-1 shrink-0">
           <!-- Viewer Live Controls (inline inside header for non-host viewers) -->
-          <div id="viewerLiveBar" class="hidden items-center gap-1 bg-black/20 px-1.5 py-0.5 rounded-full text-[10px] shrink-0">
+          <div id="viewerLiveBar" class="hidden items-center gap-0.5 sm:gap-1 bg-black/20 px-1 sm:px-1.5 py-0.5 rounded-full text-[10px] shrink-0">
             <span class="hidden xl:inline-flex items-center gap-1 pl-1 pr-1 text-emerald-100 font-semibold max-w-[180px] truncate" title="Following Host in real time">
               <span class="w-1.5 h-1.5 rounded-full bg-lime-300 animate-pulse shrink-0"></span>
               <span id="viewerLiveStatusText" class="truncate">View Only • Live</span>
@@ -603,8 +641,8 @@
             </button>
           </div>
 
-          <!-- Zoom Controls (works for both Host & Viewers) -->
-          <div class="flex items-center rounded-full bg-white/15 p-0.5 text-[10px] font-bold shrink-0" title="Zoom In / Out">
+          <!-- Zoom Controls (works for both Host & Viewers; shown in Settings on small phones) -->
+          <div id="headerZoomGroup" class="hidden sm:flex items-center rounded-full bg-white/15 p-0.5 text-[10px] font-bold shrink-0" title="Zoom In / Out">
             <button id="zoomOutBtn" type="button" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full hover:bg-white/20 flex items-center justify-center transition" aria-label="Zoom out" title="Zoom Out">
               <i data-lucide="zoom-out" class="w-3 h-3"></i>
             </button>
@@ -702,7 +740,7 @@
         </section>
 
         <!-- ================= VIEW 2: READER (WORD-BY-WORD & MUSHAF) ================= -->
-        <section id="view-reader" class="hidden max-w-4xl mx-auto px-2.5 sm:px-5 py-3 sm:py-4 pb-10 space-y-3">
+        <section id="view-reader" class="hidden max-w-4xl mx-auto px-2.5 sm:px-5 py-3 sm:py-4 pb-24 space-y-3">
           <!-- Surah Info Meta Bar -->
           <div class="surface-card rounded-2xl p-3 sm:p-4 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs opacity-75 pb-2 border-b border-[var(--border)]">
@@ -913,31 +951,32 @@
         </section>
       </main>
 
-      <!-- Centered Compact Floating Audio Pill (no green, crisp white icons, shrinks on scroll) -->
-      <div id="miniAudioBar" class="hidden floating-pill-bar rounded-full text-white px-2 sm:px-3 w-fit max-w-[calc(100%-8px)] mx-auto flex items-center justify-center gap-2 shrink-0 z-20">
+      <!-- Modern Floating Blur-Gradient Audio Capsule (floats centered over page, no full-width bar, no green) -->
+      <div id="miniAudioBar" class="hidden floating-pill-bar floating-audio-pill rounded-full px-2 sm:px-2.5 w-fit max-w-[calc(100%-16px)] flex items-center justify-center gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <button id="miniPlayPauseBtn" type="button" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white text-neutral-900 flex items-center justify-center shrink-0 shadow-sm hover:scale-105 transition" title="Play / Pause">
+          <button id="miniPlayPauseBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition" title="Play / Pause">
             <i id="miniPlayIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
           </button>
-          <div class="min-w-0 max-w-[125px] sm:max-w-[180px] leading-tight">
-            <div id="miniAudioTitle" class="text-[11px] font-bold truncate leading-tight text-white">Al-Fatihah 1:1</div>
-            <div id="miniAudioReciter" class="text-[9px] text-white/75 truncate leading-tight">Mahmoud Khalil Al-Husary</div>
+          <div class="min-w-0 max-w-[96px] sm:max-w-[175px] leading-tight pr-0.5">
+            <div id="miniAudioTitle" class="text-[11px] sm:text-xs font-bold truncate leading-tight">Al-Fatihah 1:1</div>
+            <div id="miniAudioReciter" class="text-[9px] sm:text-[10px] opacity-70 truncate leading-tight">Mahmoud Khalil Al-Husary</div>
           </div>
         </div>
-        <div class="w-px h-4 bg-white/15 shrink-0"></div>
-        <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
-          <button id="miniPrevBtn" type="button" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition" title="Previous Ayah" aria-label="Previous Ayah">
+        <div class="flex items-center rounded-full bg-white/12 p-0.5 shrink-0">
+          <button id="miniPrevBtn" type="button" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition" title="Previous Ayah" aria-label="Previous Ayah">
             <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
           </button>
-          <button id="miniNextBtn" type="button" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition" title="Next Ayah" aria-label="Next Ayah">
+          <button id="miniNextBtn" type="button" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-white/20 flex items-center justify-center transition" title="Next Ayah" aria-label="Next Ayah">
             <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
           </button>
-          <button id="autoscrollBtn" type="button" class="px-2 py-1 rounded-full bg-white/12 hover:bg-white/22 text-[10px] sm:text-[11px] font-semibold text-white flex items-center gap-1 transition" title="Toggle hands-free Autoscroll">
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="autoscrollBtn" type="button" class="w-7 h-7 sm:w-auto sm:px-2.5 rounded-full bg-white/12 hover:bg-white/22 text-[10px] sm:text-[11px] font-semibold flex items-center justify-center gap-1 transition" title="Toggle hands-free Autoscroll">
             <i data-lucide="chevrons-down" class="w-3 h-3"></i>
             <span id="autoscrollBtnLabel" class="hidden sm:inline">Scroll</span>
           </button>
-          <button id="openAudioSheetBtn" type="button" class="px-2 py-1 rounded-full bg-white/12 hover:bg-white/22 text-[10px] sm:text-[11px] font-semibold text-white flex items-center gap-1 transition" title="Audio Settings">
-            <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+          <button id="openAudioSheetBtn" type="button" class="w-7 h-7 sm:w-auto sm:px-2.5 rounded-full bg-white/12 hover:bg-white/22 text-[10px] sm:text-[11px] font-semibold flex items-center justify-center gap-1 transition" title="Audio &amp; Reciter Settings">
+            <i data-lucide="audio-lines" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Audio</span>
           </button>
         </div>
@@ -1100,6 +1139,16 @@
       </div>
 
       <div class="space-y-3.5 text-sm">
+        <!-- Page Zoom (especially handy on mobile) -->
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl surface-muted">
+          <span class="text-xs font-semibold">Page Zoom</span>
+          <div class="flex items-center gap-1">
+            <button id="settingsZoomOutBtn" type="button" class="w-7 h-7 rounded-lg surface-card hover:bg-primary-soft flex items-center justify-center transition" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+            <button id="settingsZoomResetBtn" type="button" class="px-2 h-7 rounded-lg surface-card hover:bg-primary-soft text-xs font-bold transition">100%</button>
+            <button id="settingsZoomInBtn" type="button" class="w-7 h-7 rounded-lg surface-card hover:bg-primary-soft flex items-center justify-center transition" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+
         <!-- Content Toggles (matching quran.gtaf.org) -->
         <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl surface-muted">
           <label class="flex items-center justify-between gap-2 cursor-pointer">
@@ -3076,6 +3125,7 @@
         const vp = $("mainViewport");
         if (vp) vp.style.zoom = String(z / 100);
         if ($("zoomResetBtn")) $("zoomResetBtn").textContent = `${z}%`;
+          if ($("settingsZoomResetBtn")) $("settingsZoomResetBtn").textContent = `${z}%`;
         if ($("zoomVal")) $("zoomVal").textContent = `${z}%`;
         if ($("zoomRange")) $("zoomRange").value = String(z);
         $("arabicFontSizeVal").textContent = `${state.settings.arabicSize}px`;
@@ -5286,6 +5336,9 @@ ${v.translation}
           saveState();
         };
         $("zoomOutBtn").addEventListener("click", () => setZoomLevel((Number(state.settings.zoomLevel) || 100) - 10));
+        if ($("settingsZoomOutBtn")) $("settingsZoomOutBtn").addEventListener("click", () => setZoomLevel((Number(state.settings.zoomLevel) || 100) - 10));
+        if ($("settingsZoomResetBtn")) $("settingsZoomResetBtn").addEventListener("click", () => setZoomLevel(100));
+        if ($("settingsZoomInBtn")) $("settingsZoomInBtn").addEventListener("click", () => setZoomLevel((Number(state.settings.zoomLevel) || 100) + 10));
         $("zoomInBtn").addEventListener("click", () => setZoomLevel((Number(state.settings.zoomLevel) || 100) + 10));
         $("zoomResetBtn").addEventListener("click", () => setZoomLevel(100));
         $("zoomRange").addEventListener("input", (e) => setZoomLevel(Number(e.target.value)));
