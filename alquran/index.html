@@ -627,18 +627,16 @@
 
     /* Super-Fast Rendering: skip offscreen layout/paint on long Surahs & Surah lists */
     .ayah-card {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 220px;
       contain: layout style;
     }
     .surah-card {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 66px;
       contain: layout style;
     }
     #mainViewport {
       -webkit-overflow-scrolling: touch;
       will-change: scroll-position;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
 
     /* iOS-Style Bold Frosted-Blur Scroll Handle */
@@ -3439,6 +3437,31 @@
       }
 
       let pendingRelayVersesWaiter = null;
+      let lastRemoteScrollTs = 0;
+      let viewerScrollTargetRatio = null;
+      let viewerScrollRafId = 0;
+
+      function smoothScrollViewerTo(ratio) {
+        const vp = $("mainViewport");
+        if (!vp) return;
+        viewerScrollTargetRatio = Math.max(0, Math.min(1, ratio));
+        if (viewerScrollRafId) return;
+        const step = () => {
+          viewerScrollRafId = 0;
+          if (viewerScrollTargetRatio === null) return;
+          const maxScroll = Math.max(0, vp.scrollHeight - vp.clientHeight);
+          const targetTop = viewerScrollTargetRatio * maxScroll;
+          const diff = targetTop - vp.scrollTop;
+          if (Math.abs(diff) <= 1.5 || Math.abs(diff) > 1600) {
+            vp.scrollTop = Math.round(targetTop);
+            viewerScrollTargetRatio = null;
+            return;
+          }
+          vp.scrollTop = vp.scrollTop + diff * 0.42;
+          viewerScrollRafId = requestAnimationFrame(step);
+        };
+        viewerScrollRafId = requestAnimationFrame(step);
+      }
       let pendingRelayMushafWaiter = null;
 
       function requestVersesFromHost(surahNum, pageNum) {
@@ -3572,11 +3595,10 @@
           speakTranslationText(data.text || "", data.langCode || "en-US", Number(data.surah) || state.currentSurah, Number(data.ayah) || 1, true);
         } else if (data.type === "SCROLL_SYNC") {
           if (typeof data.scrollRatio === "number" && isFinite(data.scrollRatio)) {
-            const vp = $("mainViewport");
-            if (vp) {
-              const maxScroll = Math.max(0, vp.scrollHeight - vp.clientHeight);
-              vp.scrollTop = Math.round(data.scrollRatio * maxScroll);
-            }
+            const pktTime = Number(data.t) || 0;
+            if (pktTime > 0 && pktTime < lastRemoteScrollTs) return;
+            if (pktTime > 0) lastRemoteScrollTs = pktTime;
+            smoothScrollViewerTo(data.scrollRatio);
           }
         } else if (data.type === "SYNC_AYAH") {
           const surahNum = Number(data.surah);
@@ -4617,21 +4639,28 @@
                       batch.map((p) => fetchQuranPage(surahNum, transId, p, signal).catch(() => null))
                     );
                     if (signal.aborted || state.currentSurah !== surahNum) return;
-                    let addedAny = false;
                     const existing = Array.isArray(state.versesCache[fullKey]) ? state.versesCache[fullKey] : [];
+                    const existingNums = new Set(existing.map((v) => v.verse_number));
+                    const newlyAdded = [];
                     const mergedMap = new Map();
                     existing.forEach((v) => mergedMap.set(v.verse_number, v));
                     results.forEach((pk) => {
                       if (pk && Array.isArray(pk.verses) && pk.verses.length) {
                         loadedPagesSet.add(pk.page);
-                        pk.verses.forEach((v) => mergedMap.set(v.verse_number, v));
-                        addedAny = true;
+                        pk.verses.forEach((v) => {
+                          mergedMap.set(v.verse_number, v);
+                          if (!existingNums.has(v.verse_number)) {
+                            existingNums.add(v.verse_number);
+                            newlyAdded.push(v);
+                          }
+                        });
                       }
                     });
-                    if (addedAny) {
+                    if (newlyAdded.length) {
+                      newlyAdded.sort((a, b) => a.verse_number - b.verse_number);
                       const merged = Array.from(mergedMap.values()).sort((a, b) => a.verse_number - b.verse_number);
                       state.versesCache[fullKey] = merged;
-                      renderReaderVerses(merged);
+                      appendReaderVerses(newlyAdded, merged);
                     }
                   }
                 })();
@@ -4671,6 +4700,170 @@
         if (!fromSync && window.lucide) lucide.createIcons();
       }
 
+      const CARD_SVG = {
+        radio: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>`,
+        ellipsis: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`,
+        copy: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+        copyMuted: `<svg class="w-4 h-4 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+        link: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+        play: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
+        circlePlay: `<svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>`,
+        vol: `<svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>`,
+        grad: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>`,
+        gradPri: `<svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>`,
+        bm: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`,
+        bmActive: `<svg class="w-4 h-4 text-primary fill-current" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`,
+        bmIdle: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`,
+        pin: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`,
+        pinActive: `<svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`,
+        pinIdle: `<svg class="w-4 h-4 opacity-65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`,
+        share: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>`
+      };
+
+      function buildAyahCardHtml(v, ctx) {
+        const isBookmarked = state.bookmarks.includes(v.verse_key);
+        const isPinned = Array.isArray(state.pins) && state.pins.includes(v.verse_key);
+        const hasNote = Boolean(state.notes[v.verse_key]);
+        const isPlayingThis = state.audio.playing && state.audio.currentAyah === v.verse_number;
+        const hasWbwMeanings = v.words && v.words.some((w) => w.t);
+
+        let wordsHtml = "";
+        if (ctx.showArabic) {
+          wordsHtml = state.settings.showWbw && hasWbwMeanings
+            ? `<div dir="rtl" class="flex flex-wrap justify-start gap-x-2.5 sm:gap-x-3.5 gap-y-3 py-1.5">
+                ${v.words.map((w, idx) => {
+                  const arab = ctx.useIndopak && w.indopak ? w.indopak : w.a;
+                  return `
+                    <button type="button" data-word-surah="${state.currentSurah}" data-word-ayah="${v.verse_number}" data-word-idx="${idx}"
+                      class="wbw-word-btn group flex flex-col items-center justify-between px-2.5 py-2 rounded-xl hover:bg-primary-soft border-b border-[var(--border)] hover:border-[var(--primary-border)] transition">
+                      <span dir="rtl" class="${ctx.scriptClass} wbw-arabic">${formatArabicWord(arab)}</span>
+                      ${state.settings.showTranslit && w.tr ? `<span dir="ltr" class="text-[10px] text-primary font-medium mt-1">${escapeHtml(w.tr)}</span>` : ""}
+                      <span dir="${ctx.wbwIsRtl ? "rtl" : "ltr"}" class="text-[11px] opacity-80 text-center max-w-[135px] leading-snug mt-1.5">${escapeHtml(w.t)}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>`
+            : `<div dir="rtl" class="${ctx.scriptClass} wbw-arabic text-right py-2">${formatArabicWord(ctx.useIndopak && v.text_indopak ? v.text_indopak : v.text_uthmani)}</div>`;
+        }
+
+        let translationsHtml = "";
+        if (ctx.showTranslation) {
+          const list = Array.isArray(v.translationsList) && v.translationsList.length
+            ? v.translationsList
+            : [{ id: state.settings.translationId, name: "", rtl: isCurrentTranslationRtl(), text: v.translation }];
+          translationsHtml = `<div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
+            ${list.map((tr) => `
+              <div class="trans-text ${tr.rtl ? "text-right" : ""}" dir="${tr.rtl ? "rtl" : "ltr"}">
+                ${list.length > 1 && tr.name ? `<div class="text-[10px] font-bold uppercase tracking-wide text-primary mb-0.5">${escapeHtml(tr.name)}</div>` : ""}
+                <div>${escapeHtml(tr.text)}</div>
+              </div>
+            `).join("")}
+          </div>`;
+        }
+
+        return `
+          <article id="ayah-card-${state.currentSurah}-${v.verse_number}" class="ayah-card surface-card rounded-2xl p-3 sm:p-4 space-y-2.5 shadow-sm transition ${isPlayingThis ? "ayah-playing" : ""}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary text-[11px] sm:text-xs font-bold">${v.verse_key}</span>
+                ${isPinned ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">Pinned</span>` : ""}
+                ${hasNote ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">Note</span>` : ""}
+              </div>
+              <div class="flex items-center gap-1.5 relative">
+                <button type="button" data-sync-ayah="${v.verse_number}" class="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1" title="Sync this Ayah to Free4Talk room">
+                  ${CARD_SVG.radio}
+                  <span>Sync</span>
+                </button>
+                <button type="button" data-ayah-menu-toggle="${v.verse_number}" class="p-1 rounded-lg surface-muted hover:bg-primary-soft transition" title="More Ayah Options">
+                  ${CARD_SVG.ellipsis}
+                </button>
+                <div id="ayah-menu-${v.verse_number}" class="ayah-menu-pop hidden popup-glass rounded-xl p-1 text-xs font-medium space-y-0.5">
+                  <button type="button" data-copy-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2">${CARD_SVG.copy}Copy Text</button>
+                  <button type="button" data-copy-link="${v.verse_key}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2">${CARD_SVG.link}Copy Link</button>
+                  <button type="button" data-play-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2">${CARD_SVG.play}Play this Ayah</button>
+                  <button type="button" data-tafsir-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2">${CARD_SVG.grad}Tafsir &amp; Notes</button>
+                  <button type="button" data-bookmark-key="${v.verse_key}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2">${CARD_SVG.bm}${isBookmarked ? "Remove Bookmark" : "Add Bookmark"}</button>
+                  <button type="button" data-pin-key="${v.verse_key}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2">${CARD_SVG.pin}${isPinned ? "Unpin Ayah" : "Pin Ayah"}</button>
+                  <button type="button" data-share-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2">${CARD_SVG.share}Share</button>
+                </div>
+              </div>
+            </div>
+
+            ${wordsHtml}
+            ${translationsHtml}
+
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-play-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Play Arabic Ayah">
+                  ${CARD_SVG.circlePlay}
+                  <span>Play</span>
+                </button>
+                <button type="button" data-speak-trans="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Speak Translation Voice">
+                  ${CARD_SVG.vol}
+                  <span>Voice</span>
+                </button>
+                <button type="button" data-tafsir-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Read Tafsir">
+                  ${CARD_SVG.gradPri}
+                  <span>Tafsir</span>
+                </button>
+                <button type="button" data-bookmark-key="${v.verse_key}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Bookmark Ayah">
+                  ${isBookmarked ? CARD_SVG.bmActive : CARD_SVG.bmIdle}
+                </button>
+                <button type="button" data-pin-key="${v.verse_key}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Pin Ayah">
+                  ${isPinned ? CARD_SVG.pinActive : CARD_SVG.pinIdle}
+                </button>
+              </div>
+              <button type="button" data-copy-ayah="${v.verse_number}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Copy Ayah">
+                ${CARD_SVG.copyMuted}
+              </button>
+            </div>
+          </article>
+        `;
+      }
+
+      function getReaderRenderCtx() {
+        const fontKey = state.settings.arabicFont || "kfgqpc";
+        const useIndopak = state.scriptMode === "indopak" || fontKey.startsWith("noore_");
+        return {
+          fontKey,
+          useIndopak,
+          scriptClass: `${useIndopak ? "arabic-indopak" : "arabic-uthmani"} arabic-font-${fontKey}`,
+          wbwIsRtl: ["ur", "fa", "ar"].includes(state.settings.wbwLanguage || "en"),
+          showArabic: state.settings.showArabic !== false,
+          showTranslation: state.settings.showTranslation !== false
+        };
+      }
+
+      function appendReaderVerses(newVerses, allVerses) {
+        if (!Array.isArray(newVerses) || !newVerses.length) return;
+        const s = getSurah(state.currentSurah);
+        const ctx = getReaderRenderCtx();
+        const wbwEl = $("wbwContainer");
+        if (wbwEl) {
+          const fragHtml = newVerses
+            .filter((v) => !document.getElementById(`ayah-card-${state.currentSurah}-${v.verse_number}`))
+            .map((v) => buildAyahCardHtml(v, ctx))
+            .join("");
+          if (fragHtml) wbwEl.insertAdjacentHTML("beforeend", fragHtml);
+        }
+        if (!(state.readerMode === "mushaf" && state.mushafSubMode === "page")) {
+          const mBody = $("mushafBody");
+          if (mBody) {
+            const mushafFrag = " " + newVerses.map((v) => {
+              const arab = state.scriptMode === "indopak" && v.text_indopak ? v.text_indopak : v.text_uthmani;
+              return `<span data-tafsir-surah="${s[0]}" data-tafsir-ayah="${v.verse_number}" class="cursor-pointer hover:bg-primary-soft rounded-lg px-1 transition">${formatArabicWord(arab)}<span class="ayah-medallion">${v.verse_number}</span></span>`;
+            }).join(" ");
+            mBody.insertAdjacentHTML("beforeend", mushafFrag);
+          }
+          if (Array.isArray(allVerses) && allVerses.length) {
+            const firstPageNum = allVerses[0] && allVerses[0].page_number ? allVerses[0].page_number : 0;
+            const lastPageNum = allVerses[allVerses.length - 1] && allVerses[allVerses.length - 1].page_number ? allVerses[allVerses.length - 1].page_number : 0;
+            const pageTag = firstPageNum ? (lastPageNum && lastPageNum !== firstPageNum ? ` • Pages ${firstPageNum}–${lastPageNum}` : ` • Page ${firstPageNum}`) : "";
+            $("mushafTopJuz").textContent = `Juz ${s[6]}${pageTag}`;
+          }
+        }
+      }
+
       function renderReaderVerses(verses) {
         const s = getSurah(state.currentSurah);
         const isMushaf = state.readerMode === "mushaf";
@@ -4691,128 +4884,12 @@
           return;
         }
 
-        const fontKey = state.settings.arabicFont || "kfgqpc";
-        const useIndopak = state.scriptMode === "indopak" || fontKey.startsWith("noore_");
-        const scriptClass = `${useIndopak ? "arabic-indopak" : "arabic-uthmani"} arabic-font-${fontKey}`;
-        const wbwIsRtl = ["ur", "fa", "ar"].includes(state.settings.wbwLanguage || "en");
-        const showArabic = state.settings.showArabic !== false;
-        const showTranslation = state.settings.showTranslation !== false;
-
-        const cardsHtml = verses.map((v) => {
-          const isBookmarked = state.bookmarks.includes(v.verse_key);
-          const isPinned = Array.isArray(state.pins) && state.pins.includes(v.verse_key);
-          const hasNote = Boolean(state.notes[v.verse_key]);
-          const isPlayingThis = state.audio.playing && state.audio.currentAyah === v.verse_number;
-          const hasWbwMeanings = v.words && v.words.some((w) => w.t);
-
-          let wordsHtml = "";
-          if (showArabic) {
-            wordsHtml = state.settings.showWbw && hasWbwMeanings
-              ? `<div dir="rtl" class="flex flex-wrap justify-start gap-x-2.5 sm:gap-x-3.5 gap-y-3 py-1.5">
-                  ${v.words.map((w, idx) => {
-                    const arab = useIndopak && w.indopak ? w.indopak : w.a;
-                    return `
-                      <button type="button" data-word-surah="${state.currentSurah}" data-word-ayah="${v.verse_number}" data-word-idx="${idx}"
-                        class="wbw-word-btn group flex flex-col items-center justify-between px-2.5 py-2 rounded-xl hover:bg-primary-soft border-b border-[var(--border)] hover:border-[var(--primary-border)] transition">
-                        <span dir="rtl" class="${scriptClass} wbw-arabic">${formatArabicWord(arab)}</span>
-                        ${state.settings.showTranslit && w.tr ? `<span dir="ltr" class="text-[10px] text-primary font-medium mt-1">${escapeHtml(w.tr)}</span>` : ""}
-                        <span dir="${wbwIsRtl ? "rtl" : "ltr"}" class="text-[11px] opacity-80 text-center max-w-[135px] leading-snug mt-1.5">${escapeHtml(w.t)}</span>
-                      </button>
-                    `;
-                  }).join("")}
-                </div>`
-              : `<div dir="rtl" class="${scriptClass} wbw-arabic text-right py-2">${formatArabicWord(useIndopak && v.text_indopak ? v.text_indopak : v.text_uthmani)}</div>`;
-          }
-
-          let translationsHtml = "";
-          if (showTranslation) {
-            const list = Array.isArray(v.translationsList) && v.translationsList.length
-              ? v.translationsList
-              : [{ id: state.settings.translationId, name: "", rtl: isCurrentTranslationRtl(), text: v.translation }];
-            translationsHtml = `<div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
-              ${list.map((tr) => `
-                <div class="trans-text ${tr.rtl ? "text-right" : ""}" dir="${tr.rtl ? "rtl" : "ltr"}">
-                  ${list.length > 1 && tr.name ? `<div class="text-[10px] font-bold uppercase tracking-wide text-primary mb-0.5">${escapeHtml(tr.name)}</div>` : ""}
-                  <div>${escapeHtml(tr.text)}</div>
-                </div>
-              `).join("")}
-            </div>`;
-          }
-
-          return `
-            <article id="ayah-card-${state.currentSurah}-${v.verse_number}" class="ayah-card surface-card rounded-2xl p-3 sm:p-4 space-y-2.5 shadow-sm transition ${isPlayingThis ? "ayah-playing" : ""}">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary text-[11px] sm:text-xs font-bold">${v.verse_key}</span>
-                  ${isPinned ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">Pinned</span>` : ""}
-                  ${hasNote ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">Note</span>` : ""}
-                </div>
-                <div class="flex items-center gap-1.5 relative">
-                  <button type="button" data-sync-ayah="${v.verse_number}" class="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1" title="Sync this Ayah to Free4Talk room">
-                    <i data-lucide="radio" class="w-3.5 h-3.5"></i>
-                    <span>Sync</span>
-                  </button>
-                  <button type="button" data-ayah-menu-toggle="${v.verse_number}" class="p-1 rounded-lg surface-muted hover:bg-primary-soft transition" title="More Ayah Options">
-                    <i data-lucide="ellipsis" class="w-4 h-4"></i>
-                  </button>
-                  <div id="ayah-menu-${v.verse_number}" class="ayah-menu-pop hidden popup-glass rounded-xl p-1 text-xs font-medium space-y-0.5">
-                    <button type="button" data-copy-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="copy" class="w-3.5 h-3.5"></i>Copy Text</button>
-                    <button type="button" data-copy-link="${v.verse_key}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="link" class="w-3.5 h-3.5"></i>Copy Link</button>
-                    <button type="button" data-play-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="play" class="w-3.5 h-3.5"></i>Play this Ayah</button>
-                    <button type="button" data-tafsir-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>Tafsir &amp; Notes</button>
-                    <button type="button" data-bookmark-key="${v.verse_key}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="bookmark" class="w-3.5 h-3.5"></i>${isBookmarked ? "Remove Bookmark" : "Add Bookmark"}</button>
-                    <button type="button" data-pin-key="${v.verse_key}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="pin" class="w-3.5 h-3.5"></i>${isPinned ? "Unpin Ayah" : "Pin Ayah"}</button>
-                    <button type="button" data-share-ayah="${v.verse_number}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-soft flex items-center gap-2"><i data-lucide="share-2" class="w-3.5 h-3.5"></i>Share</button>
-                  </div>
-                </div>
-              </div>
-
-              ${wordsHtml}
-              ${translationsHtml}
-
-              <div class="flex items-center justify-between pt-1">
-                <div class="flex items-center gap-1.5">
-                  <button type="button" data-play-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Play Arabic Ayah">
-                    <i data-lucide="circle-play" class="w-4 h-4 text-primary"></i>
-                    <span>Play</span>
-                  </button>
-                  <button type="button" data-speak-trans="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Speak Translation Voice">
-                    <i data-lucide="volume-2" class="w-4 h-4 text-primary"></i>
-                    <span>Voice</span>
-                  </button>
-                  <button type="button" data-tafsir-ayah="${v.verse_number}" class="px-2.5 py-1.5 rounded-lg surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center gap-1 transition" title="Read Tafsir">
-                    <i data-lucide="graduation-cap" class="w-4 h-4 text-primary"></i>
-                    <span>Tafsir</span>
-                  </button>
-                  <button type="button" data-bookmark-key="${v.verse_key}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Bookmark Ayah">
-                    <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? "text-primary fill-current" : ""}"></i>
-                  </button>
-                  <button type="button" data-pin-key="${v.verse_key}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Pin Ayah">
-                    <i data-lucide="pin" class="w-4 h-4 ${isPinned ? "text-primary" : "opacity-65"}"></i>
-                  </button>
-                </div>
-                <button type="button" data-copy-ayah="${v.verse_number}" class="p-1.5 rounded-lg surface-muted hover:bg-primary-soft transition" title="Copy Ayah">
-                  <i data-lucide="copy" class="w-4 h-4 opacity-70"></i>
-                </button>
-              </div>
-            </article>
-          `;
-        }).join("");
-
-        // Find next unloaded page if Surah has more Ayahs
-        let nextUnloadedPage = null;
-        for (let p = 1; p <= currentTotalPages; p++) {
-          if (!loadedPagesSet.has(p)) {
-            nextUnloadedPage = p;
-            break;
-          }
-        }
-        $("wbwContainer").innerHTML = cardsHtml;
+        const ctx = getReaderRenderCtx();
+        $("wbwContainer").innerHTML = verses.map((v) => buildAyahCardHtml(v, ctx)).join("");
 
         updateMushafSubModeUI();
         if (state.readerMode === "mushaf" && state.mushafSubMode === "page") {
           renderMushafPageView(state.mushafPage || 1);
-          scheduleIconRefresh();
           return;
         }
 
@@ -4823,7 +4900,7 @@
         $("mushafTopJuz").textContent = `Juz ${s[6]}${pageTag}`;
         if ($("mushafSurahBannerWrap")) $("mushafSurahBannerWrap").classList.remove("hidden");
         $("mushafBannerTitle").textContent = `سورة ${s[2]}`;
-        $("mushafBody").className = `${scriptClass} text-right leading-[2.35] px-0.5 sm:px-3`;
+        $("mushafBody").className = `${ctx.scriptClass} text-right leading-[2.35] px-0.5 sm:px-3`;
         $("mushafBody").innerHTML = verses.map((v) => {
           const arab = state.scriptMode === "indopak" && v.text_indopak ? v.text_indopak : v.text_uthmani;
           return `<span data-tafsir-surah="${s[0]}" data-tafsir-ayah="${v.verse_number}" class="cursor-pointer hover:bg-primary-soft rounded-lg px-1 transition">${formatArabicWord(arab)}<span class="ayah-medallion">${v.verse_number}</span></span>`;
@@ -4834,8 +4911,6 @@
           mLoadWrap.classList.add("hidden");
           mLoadWrap.innerHTML = "";
         }
-
-        scheduleIconRefresh();
       }
 
       function updateMushafSubModeUI() {
@@ -6675,29 +6750,33 @@ ${v.translation}
             let nextP = chromeHideProgress + (delta > 0 ? delta / 220 : delta / 110);
             if (nextP >= 0.94 && delta > 0) nextP = 1;
             else if (nextP <= 0.05 && delta < 0) nextP = 0;
-            setChromeProgress(nextP);
+            if (nextP === 0 || nextP === 1 || Math.abs(nextP - chromeHideProgress) >= 0.04) {
+              setChromeProgress(nextP);
+            }
           }
           lastViewportScrollTop = Math.max(0, st);
 
           if (applyingRemoteState || !isHost() || !Free4Talk.sdk.isEmbedded || !Free4Talk.sdk.ready) return;
           const now = Date.now();
-          if (now - lastScrollSyncAt >= 180) {
+          if (now - lastScrollSyncAt >= 50) {
             lastScrollSyncAt = now;
             Free4Talk.broadcastTcp({
               type: "SCROLL_SYNC",
-              scrollRatio: getViewportScrollRatio()
+              scrollRatio: getViewportScrollRatio(),
+              t: now
             });
-          } else {
-            clearTimeout(scrollSyncTimer);
-            scrollSyncTimer = setTimeout(() => {
-              if (!isHost() || applyingRemoteState) return;
-              lastScrollSyncAt = Date.now();
-              Free4Talk.broadcastTcp({
-                type: "SCROLL_SYNC",
-                scrollRatio: getViewportScrollRatio()
-              });
-            }, 180);
           }
+          clearTimeout(scrollSyncTimer);
+          scrollSyncTimer = setTimeout(() => {
+            if (!isHost() || applyingRemoteState) return;
+            const tNow = Date.now();
+            lastScrollSyncAt = tNow;
+            Free4Talk.broadcastTcp({
+              type: "SCROLL_SYNC",
+              scrollRatio: getViewportScrollRatio(),
+              t: tNow
+            });
+          }, 105);
         }, { passive: true });
 
         // Planner Events
@@ -7107,7 +7186,8 @@ ${v.translation}
           ro.observe(vp);
         }
         const mo = new MutationObserver(scheduleSync);
-        mo.observe(vp, { childList: true, subtree: true });
+        mo.observe(vp, { childList: true, subtree: false });
+        if ($("wbwContainer")) mo.observe($("wbwContainer"), { childList: true, subtree: false });
         setTimeout(scheduleSync, 150);
         setTimeout(scheduleSync, 600);
       })();
