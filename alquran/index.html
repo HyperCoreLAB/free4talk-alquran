@@ -1783,6 +1783,57 @@
       contain-intrinsic-size: auto 185px;
     }
 
+
+    /* === High-Contrast Liquid Glass Auto-Scroll Control Pill === */
+    #autoscrollStopPill {
+      position: fixed;
+      left: 50%;
+      bottom: 68px;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 45;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.84) 0%, rgba(241, 246, 255, 0.72) 100%);
+      backdrop-filter: blur(30px) saturate(210%);
+      -webkit-backdrop-filter: blur(30px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      color: #0f172a;
+      box-shadow:
+        0 14px 36px -6px rgba(15, 23, 42, 0.22),
+        0 4px 12px -2px rgba(15, 23, 42, 0.10),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1);
+    }
+    @media (min-width: 768px) {
+      #autoscrollStopPill {
+        bottom: 20px;
+      }
+    }
+    html.dark #autoscrollStopPill {
+      background: linear-gradient(150deg, rgba(22, 32, 50, 0.84) 0%, rgba(12, 18, 32, 0.78) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f8fafc;
+      box-shadow:
+        0 16px 40px -6px rgba(0, 0, 0, 0.62),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.22);
+    }
+    .autoscroll-speed-chip {
+      background: rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+    html.dark .autoscroll-speed-chip {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+    }
+    .autoscroll-stop-action {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      box-shadow: 0 4px 12px -2px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .autoscroll-stop-action:hover {
+      filter: brightness(1.06);
+    }
+
   </style>
 </head>
 <body class="overflow-hidden sidebar-hidden">
@@ -2307,6 +2358,17 @@
         </div>
       </div>
 
+      </div>
+
+      <!-- High-Contrast Liquid Glass Auto-Scroll Stop Pill (stays visible while scrolling) -->
+      <div id="autoscrollStopPill" class="hidden rounded-full pl-3.5 pr-1.5 py-1.5 flex items-center gap-2.5 max-w-[calc(100vw-24px)]" role="status" aria-live="polite">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+        <div class="leading-tight min-w-0">
+          <div id="autoscrollPillStatus" class="text-[11.5px] font-bold tracking-[-0.01em] truncate">Auto-Scroll 1x</div>
+          <div class="text-[10px] opacity-75 truncate">Tap page to stop</div>
+        </div>
+        <button id="autoscrollPillSpeedBtn" type="button" class="autoscroll-speed-chip px-2.5 py-1 rounded-full text-[11px] font-bold transition hover:opacity-85 shrink-0" title="Change auto-scroll speed">1x</button>
+        <button id="autoscrollPillStopBtn" type="button" class="autoscroll-stop-action px-3 py-1 rounded-full text-[11px] font-bold transition active:scale-95 shrink-0">Stop</button>
       </div>
 
       <!-- Mobile Bottom Navigation Bar -->
@@ -8588,29 +8650,79 @@
           });
         }
 
-        // Working Autoscroll
+        // Working Autoscroll (touch/click/wheel anywhere on page stops it + high-contrast glass Stop pill)
         let autoscrollTimer = null;
         let autoscrollSpeed = 0;
-        if ($("autoscrollBtn")) {
-          $("autoscrollBtn").addEventListener("click", () => {
-            autoscrollSpeed = (autoscrollSpeed + 1) % 4;
-            if (autoscrollTimer) { clearInterval(autoscrollTimer); autoscrollTimer = null; }
-            const lbl = $("autoscrollBtnLabel");
-            if (autoscrollSpeed === 0) {
-              if (lbl) lbl.textContent = "Scroll";
-              $("autoscrollBtn").classList.remove("bg-emerald-500");
-              showToast("Autoscroll stopped");
-            } else {
-              const pxPerTick = autoscrollSpeed === 1 ? 1 : autoscrollSpeed === 2 ? 2 : 3;
-              if (lbl) lbl.textContent = `${autoscrollSpeed}x`;
-              $("autoscrollBtn").classList.add("bg-emerald-500");
-              showToast(`Autoscroll ${autoscrollSpeed}x`);
-              autoscrollTimer = setInterval(() => {
-                const vp = $("mainViewport");
-                if (vp) vp.scrollTop += pxPerTick;
-              }, 35);
+
+        function stopAutoscroll(showNotice = true) {
+          if (autoscrollTimer) { clearInterval(autoscrollTimer); autoscrollTimer = null; }
+          const wasRunning = autoscrollSpeed > 0;
+          autoscrollSpeed = 0;
+          const lbl = $("autoscrollBtnLabel");
+          if (lbl) lbl.textContent = "Scroll";
+          if ($("autoscrollBtn")) $("autoscrollBtn").classList.remove("bg-emerald-500");
+          if ($("autoscrollStopPill")) $("autoscrollStopPill").classList.add("hidden");
+          if (wasRunning && typeof window.__resetChromeProgress === "function") {
+            window.__resetChromeProgress();
+          }
+          if (wasRunning && showNotice) showToast("Auto-scroll stopped");
+        }
+
+        function setAutoscrollSpeed(nextSpeed) {
+          if (autoscrollTimer) { clearInterval(autoscrollTimer); autoscrollTimer = null; }
+          autoscrollSpeed = nextSpeed % 4;
+          if (autoscrollSpeed === 0) {
+            stopAutoscroll(true);
+            return;
+          }
+          const lbl = $("autoscrollBtnLabel");
+          const pxPerTick = autoscrollSpeed === 1 ? 1 : autoscrollSpeed === 2 ? 2 : 3;
+          if (lbl) lbl.textContent = `${autoscrollSpeed}x`;
+          if ($("autoscrollBtn")) $("autoscrollBtn").classList.add("bg-emerald-500");
+          if ($("autoscrollPillStatus")) $("autoscrollPillStatus").textContent = `Auto-Scroll ${autoscrollSpeed}x`;
+          if ($("autoscrollPillSpeedBtn")) $("autoscrollPillSpeedBtn").textContent = `${autoscrollSpeed}x`;
+          if ($("autoscrollStopPill")) $("autoscrollStopPill").classList.remove("hidden");
+          showToast(`Auto-scroll ${autoscrollSpeed}x — tap page to stop`);
+          autoscrollTimer = setInterval(() => {
+            const vp = $("mainViewport");
+            if (!vp) return;
+            if (vp.scrollTop + vp.clientHeight >= vp.scrollHeight - 2) {
+              stopAutoscroll(false);
+              return;
             }
+            vp.scrollTop += pxPerTick;
+          }, 35);
+        }
+
+        if ($("autoscrollBtn")) {
+          $("autoscrollBtn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!guardHostControl()) return;
+            setAutoscrollSpeed(autoscrollSpeed + 1);
           });
+        }
+        if ($("autoscrollPillSpeedBtn")) {
+          $("autoscrollPillSpeedBtn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            const next = autoscrollSpeed >= 3 ? 1 : autoscrollSpeed + 1;
+            setAutoscrollSpeed(next);
+          });
+        }
+        if ($("autoscrollPillStopBtn")) {
+          $("autoscrollPillStopBtn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            stopAutoscroll(true);
+          });
+        }
+        // Touch, click, or wheel anywhere on the reading page immediately stops Auto-Scroll
+        const _asVp = $("mainViewport");
+        if (_asVp) {
+          const _stopOnPageTouch = () => {
+            if (autoscrollSpeed > 0) stopAutoscroll(true);
+          };
+          _asVp.addEventListener("pointerdown", _stopOnPageTouch, { passive: true });
+          _asVp.addEventListener("touchstart", _stopOnPageTouch, { passive: true });
+          _asVp.addEventListener("wheel", _stopOnPageTouch, { passive: true });
         }
 
         // Library Export / Import JSON
