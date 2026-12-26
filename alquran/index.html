@@ -1030,6 +1030,154 @@
         width: 30px;
       }
     }
+
+    /* === iOS 27.3 Liquid Glass Layered Toggle Switch === */
+    .ios-switch {
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 54px;
+      height: 31px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      cursor: pointer;
+      outline: none;
+      vertical-align: middle;
+      background: linear-gradient(180deg, rgba(120, 120, 128, 0.28) 0%, rgba(142, 142, 147, 0.18) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow:
+        inset 0 2px 5px rgba(15, 23, 42, 0.16),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.72),
+        0 1.5px 4px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(14px) saturate(170%);
+      -webkit-backdrop-filter: blur(14px) saturate(170%);
+      transition:
+        background 0.34s cubic-bezier(0.32, 0.9, 0.4, 1),
+        border-color 0.32s ease,
+        box-shadow 0.34s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Layer 2: Upper Liquid Glass Specular Refraction Meniscus */
+    .ios-switch::before {
+      content: "";
+      position: absolute;
+      inset: 1.5px 3px auto 3px;
+      height: 44%;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.04) 100%);
+      opacity: 0.9;
+      transition: opacity 0.28s ease;
+    }
+
+    /* Layer 3: Floating Liquid Glass Pill Knob with Specular Rim */
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      width: 28px;
+      height: 24px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(246, 250, 255, 0.94) 65%, rgba(232, 240, 252, 0.90) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 3px 8px rgba(15, 23, 42, 0.24),
+        0 1px 2px rgba(15, 23, 42, 0.14),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
+        inset 0 -1.5px 2.5px rgba(148, 163, 184, 0.32);
+      transition:
+        transform 0.36s cubic-bezier(0.32, 1.28, 0.56, 1),
+        width 0.22s cubic-bezier(0.32, 1.2, 0.56, 1),
+        background 0.25s ease,
+        box-shadow 0.28s ease;
+      will-change: transform, width;
+    }
+
+    /* ON State: iOS 27.3 Luminous Emerald Liquid Track */
+    .ios-switch:checked {
+      background: linear-gradient(180deg, #36d96a 0%, #2ac759 52%, #22b24c 100%);
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow:
+        inset 0 1.5px 2.5px rgba(255, 255, 255, 0.45),
+        inset 0 -2px 5px rgba(13, 110, 44, 0.36),
+        0 3px 12px -1px rgba(42, 199, 89, 0.42);
+    }
+
+    .ios-switch:checked::after {
+      transform: translateX(19px);
+      box-shadow:
+        0 3px 9px rgba(12, 84, 36, 0.30),
+        0 1px 2px rgba(12, 84, 36, 0.18),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
+        inset 0 -1.5px 2px rgba(187, 247, 208, 0.35);
+    }
+
+    /* Tactile iOS 27.3 Liquid Glass Press Stretch */
+    .ios-switch:active::after {
+      width: 33px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.68) 100%);
+      backdrop-filter: blur(8px) saturate(190%);
+      -webkit-backdrop-filter: blur(8px) saturate(190%);
+    }
+
+    .ios-switch:checked:active::after {
+      transform: translateX(14px);
+    }
+
+    .ios-switch:focus-visible {
+      box-shadow:
+        0 0 0 3px rgba(56, 189, 248, 0.45),
+        inset 0 2px 5px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Dark Mode Liquid Glass Track & Knob */
+    .dark .ios-switch {
+      background: linear-gradient(180deg, rgba(120, 120, 128, 0.44) 0%, rgba(99, 99, 102, 0.30) 100%);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.48),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.14),
+        0 1.5px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .dark .ios-switch::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.02) 100%);
+    }
+
+    .dark .ios-switch:checked {
+      background: linear-gradient(180deg, #3be06f 0%, #2dd15e 52%, #22b84f 100%);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1.5px 2.5px rgba(255, 255, 255, 0.40),
+        inset 0 -2px 5px rgba(0, 68, 22, 0.48),
+        0 3px 14px -1px rgba(48, 209, 88, 0.46);
+    }
+
+    /* Compact iOS 27.3 Switch for 2-Column Display Grid */
+    .ios-switch.ios-switch-sm {
+      width: 44px;
+      height: 26px;
+    }
+    .ios-switch.ios-switch-sm::after {
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 20px;
+    }
+    .ios-switch.ios-switch-sm:checked::after {
+      transform: translateX(16px);
+    }
+    .ios-switch.ios-switch-sm:active::after {
+      width: 26px;
+    }
+    .ios-switch.ios-switch-sm:checked:active::after {
+      transform: translateX(12px);
+    }
+
   </style>
 </head>
 <body class="overflow-hidden sidebar-hidden">
@@ -1807,19 +1955,19 @@
         <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl surface-muted">
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-xs font-semibold">Arabic</span>
-            <input id="toggleArabic" type="checkbox" checked class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
+            <input id="toggleArabic" type="checkbox" checked class="ios-switch ios-switch-sm" role="switch" />
           </label>
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-xs font-semibold">Word by Word</span>
-            <input id="toggleWbw" type="checkbox" checked class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
+            <input id="toggleWbw" type="checkbox" checked class="ios-switch ios-switch-sm" role="switch" />
           </label>
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-xs font-semibold">Translation</span>
-            <input id="toggleTranslation" type="checkbox" checked class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
+            <input id="toggleTranslation" type="checkbox" checked class="ios-switch ios-switch-sm" role="switch" />
           </label>
           <label class="flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-xs font-semibold">Tajweed</span>
-            <input id="toggleTajweed" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
+            <input id="toggleTajweed" type="checkbox" class="ios-switch ios-switch-sm" role="switch" />
           </label>
         </div>
 
@@ -1950,35 +2098,35 @@
           <input id="zoomRange" type="range" min="50" max="150" step="5" value="100" class="ios-glass-slider" />
         </div>
 
-        <label class="flex items-center justify-between py-0.5 cursor-pointer">
+        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
           <div>
             <div class="text-xs font-semibold">Auto-Speak Translation After Arabic</div>
             <div class="text-[10px] opacity-65">Reads each Ayah's translation aloud in the selected language</div>
           </div>
-          <input id="toggleTransVoice" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200 shrink-0" />
+          <input id="toggleTransVoice" type="checkbox" class="ios-switch shrink-0" role="switch" />
         </label>
 
-        <label class="flex items-center justify-between py-0.5 cursor-pointer">
+        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
           <span class="text-xs font-semibold">Show Transliteration</span>
-          <input id="toggleTranslit" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
+          <input id="toggleTranslit" type="checkbox" class="ios-switch" role="switch" />
         </label>
 
-        <label class="flex items-center justify-between py-0.5 cursor-pointer">
+        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
           <span class="text-xs font-semibold">Dark Mode</span>
-          <input id="toggleDarkMode" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
+          <input id="toggleDarkMode" type="checkbox" class="ios-switch" role="switch" />
         </label>
 
-        <label class="hidden md:flex items-center justify-between py-0.5 cursor-pointer">
+        <label class="hidden md:flex items-center justify-between gap-3 py-1 cursor-pointer">
           <span class="text-xs font-semibold">Hide Sidebar</span>
-          <input id="toggleHideSidebar" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
+          <input id="toggleHideSidebar" type="checkbox" class="ios-switch" role="switch" />
         </label>
 
-        <label class="flex items-center justify-between py-0.5 cursor-pointer">
+        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
           <div>
             <span class="text-xs font-semibold block">Auto Language by Location</span>
             <span id="autoLocDetectedBadge" class="text-[10px] opacity-60">Uses timezone &amp; network region (English fallback)</span>
           </div>
-          <input id="toggleAutoLocationLang" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" checked />
+          <input id="toggleAutoLocationLang" type="checkbox" class="ios-switch" role="switch" checked />
         </label>
 
         <!-- Creator Salam & Du'a Card (Last Section of Settings) -->
