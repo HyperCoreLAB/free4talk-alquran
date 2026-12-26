@@ -1063,7 +1063,7 @@
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
 
-          <div id="headerTitleWrap" class="flex items-center gap-1.5 min-w-0">
+          <div id="headerTitleWrap" class="hidden" aria-hidden="true">
             <div class="min-w-0">
               <h1 id="headerTitle" class="font-bold text-xs sm:text-sm truncate leading-tight">Al Quran (Tafsir &amp; by Word)</h1>
               <p id="headerSubtitle" class="text-[9px] sm:text-[10px] text-white/80 truncate leading-tight">Word-by-Word • Tafsir • Mushaf</p>
@@ -4681,7 +4681,7 @@
         $("surahSwitcherBtn").classList.add("hidden");
         $("surahSwitcherBtn").classList.remove("flex");
         $("mushafToggleBtn").classList.add("hidden");
-        $("headerTitleWrap").classList.remove("hidden");
+        $("headerTitleWrap").classList.add("hidden");
         $("miniAudioBar").classList.add("hidden");
 
         const titles = {
