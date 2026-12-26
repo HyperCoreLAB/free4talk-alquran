@@ -91,18 +91,18 @@
       text-shadow: 0 0 0.35px currentColor;
     }
 
-    .arabic-font-modern_naskh { font-family: 'Noto Naskh Arabic', 'IBM Plex Sans Arabic', sans-serif !important; font-weight: 500; }
-    .arabic-font-ibm_plex_modern { font-family: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', sans-serif !important; font-weight: 500; }
-    .arabic-font-readex_modern { font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif !important; font-weight: 400; }
-    .arabic-font-cairo_modern { font-family: 'Cairo', 'Noto Naskh Arabic', sans-serif !important; font-weight: 500; }
-    .arabic-font-tajawal_modern { font-family: 'Tajawal', 'Noto Naskh Arabic', sans-serif !important; font-weight: 500; }
+    .arabic-font-modern_naskh { font-family: 'Noto Naskh Arabic', 'Amiri Quran', 'Scheherazade New', serif !important; font-weight: 500; }
+    .arabic-font-ibm_plex_modern { font-family: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', 'Amiri Quran', serif !important; font-weight: 500; }
+    .arabic-font-readex_modern { font-family: 'Readex Pro', 'Noto Naskh Arabic', 'Amiri Quran', serif !important; font-weight: 400; }
+    .arabic-font-cairo_modern { font-family: 'Cairo', 'Noto Naskh Arabic', 'Amiri Quran', serif !important; font-weight: 500; }
+    .arabic-font-tajawal_modern { font-family: 'Tajawal', 'Noto Naskh Arabic', 'Amiri Quran', serif !important; font-weight: 500; }
     .arabic-font-kfgqpc { font-family: 'Amiri Quran', 'Scheherazade New', serif !important; }
     .arabic-font-me_quran { font-family: 'Scheherazade New', 'Amiri Quran', serif !important; }
-    .arabic-font-kitab { font-family: 'Amiri', 'Noto Naskh Arabic', serif !important; }
-    .arabic-font-noore_hidayat { font-family: 'Noto Naskh Arabic', 'Lateef', serif !important; }
-    .arabic-font-noore_hira { font-family: 'Lateef', 'Noto Naskh Arabic', serif !important; }
-    .arabic-font-noore_huda { font-family: 'Scheherazade New', 'Noto Naskh Arabic', serif !important; }
-    .arabic-font-nastaliq_urdu { font-family: 'Noto Nastaliq Urdu', 'Lateef', serif !important; line-height: 2.65 !important; }
+    .arabic-font-kitab { font-family: 'Amiri', 'Amiri Quran', 'Noto Naskh Arabic', serif !important; }
+    .arabic-font-noore_hidayat { font-family: 'Noto Naskh Arabic', 'Lateef', 'Amiri Quran', serif !important; }
+    .arabic-font-noore_hira { font-family: 'Lateef', 'Amiri Quran', 'Noto Naskh Arabic', serif !important; }
+    .arabic-font-noore_huda { font-family: 'Scheherazade New', 'Amiri Quran', 'Noto Naskh Arabic', serif !important; }
+    .arabic-font-nastaliq_urdu { font-family: 'Noto Nastaliq Urdu', 'Lateef', 'Amiri Quran', serif !important; line-height: 2.65 !important; }
 
     .stats-bar-fill {
       background: linear-gradient(180deg, rgba(24, 24, 27, 0.84) 0%, rgba(63, 63, 70, 0.72) 100%);
@@ -2672,8 +2672,8 @@
           </a>
         </div>
 
-        <!-- Powered by Greentech Apps Foundation (GTAF) Card -->
-        <div class="apps-glass-credit rounded-2xl p-4 text-left space-y-2">
+        <!-- Source by Greentech Apps Foundation (GTAF) Card -->
+        <a href="https://gtaf.org/apps/quran/" target="_blank" rel="noopener noreferrer" class="apps-glass-credit apps-glass-tile block rounded-2xl p-4 text-left space-y-2.5 no-underline">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <svg viewBox="0 0 32 32" class="w-5 h-5 shrink-0" aria-hidden="true">
@@ -2683,12 +2683,19 @@
               </svg>
               <span class="text-sm font-extrabold tracking-tight">Greentech</span>
             </div>
-            <span class="apps-glass-pill px-2.5 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider opacity-75">Powered by</span>
+            <span class="apps-glass-pill px-2.5 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider opacity-80 inline-flex items-center gap-1">
+              <span>Source by</span>
+              <i data-lucide="arrow-up-right" class="w-3 h-3 opacity-70"></i>
+            </span>
           </div>
           <p class="text-[11.5px] leading-relaxed opacity-75">
             Greentech Apps Foundation (GTAF) is a UK-based charity helping Muslims live a mission-driven life for the sake of Allah. We provide the tools to gain knowledge, build discipline, and stay committed to a purposeful life.
           </p>
-        </div>
+          <div class="pt-2 border-t border-white/35 dark:border-white/10 flex flex-wrap items-center justify-between gap-1 text-[10.5px] opacity-65">
+            <span>Greentech Apps Foundation &copy; 2026</span>
+            <span>UK Charity No. 1178251</span>
+          </div>
+        </a>
       </div>
 
       <div class="relative z-10 pt-3 border-t border-white/45 dark:border-white/10 shrink-0">
@@ -4805,8 +4812,12 @@
       }
 
       function formatArabicWord(arabic) {
-        // Keep every Arabic word completely unbroken so cursive ligatures and diacritics never split or scramble
-        return escapeHtml(String(arabic || "").trim());
+        // Strip stray End-of-Ayah / Private-Use-Area / replacement glyphs that render as missing-glyph □ boxes,
+        // while keeping every Arabic word, harakat, and Quranic waqf mark completely unbroken.
+        const cleaned = String(arabic || "")
+          .replace(/[\uE000-\uF8FF\uFFFD\u06DD\uFD3E\uFD3F]/g, "")
+          .trim();
+        return escapeHtml(cleaned);
       }
 
 
