@@ -1993,6 +1993,79 @@
     .sc-anim-30 .sc-ring-1 { animation: scRingDashSpin 0.78s ease-out 0.08s forwards; border: 2px dotted currentColor; background: transparent !important; }
     .sc-anim-30 .sc-ring-2 { animation: scRingRipple 0.74s ease-out 0.20s forwards; }
 
+
+    /* === macOS Dock Magnetic Magnification & Proximity Wave on Surah Cards === */
+    #surahListGrid {
+      overflow: visible;
+    }
+    #surahListGrid > * {
+      position: relative;
+      transform-origin: center center;
+      transition:
+        transform 320ms cubic-bezier(0.22, 1.25, 0.36, 1),
+        box-shadow 260ms ease,
+        border-color 220ms ease,
+        background-color 220ms ease;
+      will-change: transform;
+    }
+    #surahListGrid > *.dock-mag-active {
+      transition:
+        transform 90ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+    }
+    #surahListGrid > *.dock-mag-focus {
+      z-index: 12;
+      box-shadow:
+        0 18px 36px -10px rgba(15, 23, 42, 0.18),
+        0 4px 12px -2px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      border-color: rgba(56, 189, 248, 0.42) !important;
+    }
+    html.dark #surahListGrid > *.dock-mag-focus {
+      box-shadow:
+        0 20px 42px -10px rgba(0, 0, 0, 0.62),
+        0 4px 14px -2px rgba(56, 189, 248, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+      border-color: rgba(56, 189, 248, 0.40) !important;
+    }
+    #surahListGrid > *.dock-mag-neighbor {
+      z-index: 6;
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.11);
+    }
+    #surahListGrid > *::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        180px circle at var(--mag-x, 50%) var(--mag-y, 50%),
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(56, 189, 248, 0.10) 45%,
+        transparent 75%
+      );
+      transition: opacity 220ms ease;
+    }
+    html.dark #surahListGrid > *::after {
+      background: radial-gradient(
+        180px circle at var(--mag-x, 50%) var(--mag-y, 50%),
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(56, 189, 248, 0.08) 45%,
+        transparent 75%
+      );
+    }
+    #surahListGrid > *.dock-mag-focus::after {
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #surahListGrid > * {
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+
   </style>
 </head>
 <body class="overflow-hidden sidebar-hidden">
@@ -10037,6 +10110,95 @@ ${v.translation}
         window.speechSynthesis.getVoices();
       }
       Free4Talk.sendReady();
+
+      // macOS Dock Magnetic Magnification & Proximity Wave Controller for Surah Cards
+      (function initSurahDockMagnet() {
+        const grid = $("surahListGrid");
+        if (!grid) return;
+        const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reducedMotion) return;
+
+        let rafId = 0;
+        let lastX = 0;
+        let lastY = 0;
+        const activeCards = new Set();
+
+        function resetCard(el) {
+          el.classList.remove("dock-mag-active", "dock-mag-focus", "dock-mag-neighbor");
+          el.style.transform = "";
+          el.style.removeProperty("--mag-x");
+          el.style.removeProperty("--mag-y");
+        }
+
+        function resetAll() {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          activeCards.forEach(resetCard);
+          activeCards.clear();
+        }
+
+        function updateMagnet() {
+          rafId = 0;
+          const cards = grid.children;
+          if (!cards || !cards.length) return;
+          const nextActive = new Set();
+          const radius = 230;
+          const sigmaSq = 2 * 105 * 105;
+
+          for (let i = 0; i < cards.length; i++) {
+            const card = cards[i];
+            const rect = card.getBoundingClientRect();
+            // Quick vertical reject before math for 114-card speed
+            if (rect.bottom < lastY - radius || rect.top > lastY + radius) continue;
+            if (rect.right < lastX - radius || rect.left > lastX + radius) continue;
+
+            const cx = rect.left + rect.width * 0.5;
+            const cy = rect.top + rect.height * 0.5;
+            const dx = lastX - cx;
+            const dy = lastY - cy;
+            const distSq = dx * dx + dy * dy;
+
+            const isDirect = lastX >= rect.left && lastX <= rect.right && lastY >= rect.top && lastY <= rect.bottom;
+            const influence = Math.exp(-distSq / sigmaSq);
+
+            if (!isDirect && influence < 0.06) continue;
+
+            nextActive.add(card);
+            const scale = isDirect
+              ? 1.042
+              : 1 + influence * 0.022;
+            const pullX = Math.max(-5.5, Math.min(5.5, (dx / Math.max(rect.width * 0.5, 1)) * (isDirect ? 4.8 : 2.6 * influence)));
+            const pullY = Math.max(-5.0, Math.min(5.0, (dy / Math.max(rect.height * 0.5, 1)) * (isDirect ? 4.2 : 2.2 * influence))) - (isDirect ? 2.5 : influence * 1.4);
+
+            card.classList.add("dock-mag-active");
+            card.classList.toggle("dock-mag-focus", isDirect);
+            card.classList.toggle("dock-mag-neighbor", !isDirect);
+            card.style.transform = `translate3d(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+            if (isDirect) {
+              card.style.setProperty("--mag-x", `${(lastX - rect.left).toFixed(1)}px`);
+              card.style.setProperty("--mag-y", `${(lastY - rect.top).toFixed(1)}px`);
+            }
+          }
+
+          activeCards.forEach((el) => {
+            if (!nextActive.has(el)) resetCard(el);
+          });
+          activeCards.clear();
+          nextActive.forEach((el) => activeCards.add(el));
+        }
+
+        grid.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch") return;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          if (!rafId) rafId = requestAnimationFrame(updateMagnet);
+        }, { passive: true });
+
+        grid.addEventListener("pointerleave", resetAll, { passive: true });
+        grid.addEventListener("pointerdown", resetAll, { passive: true });
+        const vp = $("mainViewport");
+        if (vp) vp.addEventListener("scroll", resetAll, { passive: true });
+      })();
 
       // iOS-Style Bold Frosted-Blur Scroll Handle Controller
       (function initIosScrollHandle() {
