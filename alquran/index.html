@@ -242,10 +242,69 @@
     html.dark .tj-qalqalah { color: #66bb6a; }
     html.dark .tj-madd { color: #ef5350; }
 
+    /* === Modern Quran.com-Style Active Ayah Line & Synchronized Word Highlighting === */
     .ayah-playing {
-      border-color: rgba(30, 41, 59, 0.38) !important;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(30, 41, 59, 0.18);
-      background-color: var(--primary-soft) !important;
+      position: relative;
+      border-color: rgba(14, 165, 233, 0.52) !important;
+      box-shadow: 0 10px 26px -8px rgba(14, 165, 233, 0.22), 0 0 0 1px rgba(14, 165, 233, 0.22) !important;
+      background: linear-gradient(180deg, rgba(224, 242, 254, 0.42) 0%, rgba(240, 249, 255, 0.26) 100%) !important;
+    }
+    html.dark .ayah-playing {
+      border-color: rgba(56, 189, 248, 0.48) !important;
+      box-shadow: 0 12px 28px -8px rgba(14, 165, 233, 0.28), 0 0 0 1px rgba(56, 189, 248, 0.24) !important;
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.16) 0%, rgba(2, 132, 199, 0.08) 100%) !important;
+    }
+    .ayah-playing::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 3.5px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      pointer-events: none;
+    }
+    .wbw-word-btn {
+      transition: transform 140ms cubic-bezier(0.22, 1.3, 0.36, 1), background-color 140ms ease, border-color 140ms ease;
+    }
+    .wbw-word-playing {
+      background: rgba(14, 165, 233, 0.16) !important;
+      border-color: rgba(14, 165, 233, 0.58) !important;
+      transform: translate3d(0, -2px, 0) scale(1.045);
+      box-shadow: 0 6px 14px -6px rgba(14, 165, 233, 0.34);
+    }
+    html.dark .wbw-word-playing {
+      background: rgba(56, 189, 248, 0.22) !important;
+      border-color: rgba(56, 189, 248, 0.62) !important;
+    }
+    .wbw-word-playing .wbw-arabic {
+      color: #0284c7 !important;
+    }
+    html.dark .wbw-word-playing .wbw-arabic {
+      color: #38bdf8 !important;
+    }
+    .mushaf-ayah-playing {
+      background: rgba(14, 165, 233, 0.11) !important;
+      box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.22);
+      border-radius: 10px;
+    }
+    html.dark .mushaf-ayah-playing {
+      background: rgba(56, 189, 248, 0.14) !important;
+    }
+    .mushaf-word {
+      display: inline;
+      border-radius: 6px;
+      padding: 0 2px;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .mushaf-word-playing {
+      background: rgba(14, 165, 233, 0.22) !important;
+      color: #0284c7 !important;
+    }
+    html.dark .mushaf-word-playing {
+      background: rgba(56, 189, 248, 0.28) !important;
+      color: #7dd3fc !important;
     }
 
     .mushaf-frame {
@@ -926,11 +985,11 @@
       position: absolute;
       top: 56px;
       bottom: 72px;
-      right: 5px;
-      width: 34px;
+      right: 2px;
+      width: 24px;
       z-index: 38;
       pointer-events: none;
-      transition: opacity 220ms ease, top 240ms ease, bottom 240ms ease;
+      transition: opacity 200ms ease;
     }
     #appHeader.chrome-is-hidden ~ #iosScrollTrack {
       top: 14px;
@@ -942,10 +1001,10 @@
     }
     #iosScrollThumb {
       position: absolute;
-      right: 0;
+      right: 1px;
       top: 0;
-      width: 28px;
-      height: 54px;
+      width: 6px;
+      height: 44px;
       border-radius: 9999px;
       display: flex;
       align-items: center;
@@ -955,42 +1014,60 @@
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(242, 242, 246, 0.56) 55%, rgba(228, 228, 234, 0.46) 100%);
-      backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
-      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
-      border: 1.5px solid rgba(255, 255, 255, 0.96);
-      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.18), 0 1px 4px rgba(0, 0, 0, 0.10), inset 0 1.5px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(0, 0, 0, 0.08);
-      color: #111111;
-      opacity: 0.88;
-      transition: opacity 180ms ease, width 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      color: #0f172a;
+      opacity: 0.42;
+      transition: opacity 180ms ease, width 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
       will-change: transform;
     }
+    /* Larger invisible touch hit-target so mobile grabbing is effortless without visually covering text */
+    #iosScrollThumb::before {
+      content: "";
+      position: absolute;
+      inset: -8px -4px -8px -14px;
+    }
+    #iosScrollThumb svg {
+      opacity: 0;
+      transform: scale(0.65);
+      transition: opacity 140ms ease, transform 140ms ease;
+      pointer-events: none;
+    }
     html.dark #iosScrollThumb {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.34);
-      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #ffffff;
     }
-    #iosScrollThumb:hover,
     #iosScrollThumb.scrolling-active {
+      opacity: 0.78;
+    }
+    #iosScrollThumb:hover,
+    #iosScrollThumb.dragging {
+      width: 22px;
       opacity: 1;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 4px 14px -3px rgba(15, 23, 42, 0.20);
+    }
+    html.dark #iosScrollThumb:hover,
+    html.dark #iosScrollThumb.dragging {
+      background: rgba(30, 41, 59, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 4px 16px -3px rgba(0, 0, 0, 0.55);
+    }
+    #iosScrollThumb:hover svg,
+    #iosScrollThumb.dragging svg {
+      opacity: 1;
+      transform: scale(0.92);
     }
     #iosScrollThumb.dragging {
       cursor: grabbing;
-      opacity: 1;
-      width: 32px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 244, 248, 0.72) 100%);
-      box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.24), 0 0 0 3px rgba(0, 0, 0, 0.06), inset 0 1.5px 1px rgba(255, 255, 255, 1);
-    }
-    html.dark #iosScrollThumb.dragging {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.20) 100%);
-      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.72), 0 0 0 3px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.50);
     }
     #iosScrollBadge {
       position: absolute;
-      right: 40px;
+      right: 30px;
       top: 50%;
-      transform: translateY(-50%);
+      transform: translate3d(6px, -50%, 0) scale(0.94);
       padding: 4px 10px;
       border-radius: 9999px;
       font-size: 11px;
@@ -999,22 +1076,20 @@
       white-space: nowrap;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 140ms ease;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 240, 244, 0.68) 100%);
-      backdrop-filter: blur(20px) saturate(185%);
-      -webkit-backdrop-filter: blur(20px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.94);
-      color: #111111;
-      box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.18);
+      color: #0f172a;
+      transition: opacity 140ms ease, transform 140ms ease;
     }
     html.dark #iosScrollBadge {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.12) 100%);
-      border-color: rgba(255, 255, 255, 0.30);
-      color: #ffffff;
-      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.55);
+      background: rgba(15, 23, 42, 0.94);
+      border-color: rgba(255, 255, 255, 0.20);
+      color: #f8fafc;
     }
     #iosScrollThumb.dragging #iosScrollBadge {
       opacity: 1;
+      transform: translate3d(0, -50%, 0) scale(1);
     }
     @media (max-width: 639px) {
       #iosScrollTrack {
@@ -2023,6 +2098,9 @@
     /* 2. DESKTOP SIDEBAR: Elastic Slide-Glide & Liquid Accent Beam */
     #desktopSurahList {
       overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      contain: layout style;
     }
     #desktopSurahList > button {
       position: relative;
@@ -2483,8 +2561,8 @@
             </div>
           </div>
 
-          <button id="toggleSidebarBtn" type="button" class="hidden lg:flex ios27-sidebar-orb items-center justify-center shrink-0" title="Hide / Show Surah Sidebar" aria-label="Hide or show Surah sidebar">
-            <span id="toggleSidebarIcon" class="ios27-sidebar-orb-svg" aria-hidden="true"></span>
+          <button id="toggleSidebarBtn" type="button" class="hidden lg:flex ios27-sidebar-orb items-center justify-center shrink-0" title="Toggle Surah Sidebar" aria-label="Hide or show Surah sidebar">
+            <span id="toggleSidebarIcon" class="ios27-sidebar-orb-svg" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="5.5" y1="9" x2="6.8" y2="9"/><line x1="5.5" y1="12.5" x2="6.8" y2="12.5"/><line x1="5.5" y1="16" x2="6.8" y2="16"/></svg></span>
           </button>
           <button id="headerBackBtn" type="button" class="hidden lg:hidden w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center shrink-0 transition" aria-label="Back to Surah list">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -2621,7 +2699,7 @@
         </section>
 
         <!-- ================= VIEW 2: READER (WORD-BY-WORD & MUSHAF) ================= -->
-        <section id="view-reader" class="hidden max-w-4xl mx-auto px-2.5 sm:px-5 py-3 sm:py-4 pb-28 space-y-3">
+        <section id="view-reader" class="hidden max-w-4xl mx-auto pl-2.5 pr-4 sm:px-6 py-3 sm:py-4 pb-28 space-y-3">
           <!-- Surah Info Meta Bar -->
           <div class="surface-card rounded-2xl p-3 sm:p-4 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs opacity-75 pb-2 border-b border-[var(--border)]">
@@ -7552,7 +7630,9 @@
         $("mushafBody").className = `${ctx.scriptClass} text-right leading-[2.35] px-0.5 sm:px-3`;
         $("mushafBody").innerHTML = verses.map((v) => {
           const arab = state.scriptMode === "indopak" && v.text_indopak ? v.text_indopak : v.text_uthmani;
-          return `<span data-tafsir-surah="${s[0]}" data-tafsir-ayah="${v.verse_number}" class="cursor-pointer hover:bg-primary-soft rounded-lg px-1 transition">${formatArabicWord(arab)}<span class="ayah-medallion">${v.verse_number}</span></span>`;
+          const wordsArr = formatArabicWord(arab).split(/\s+/).filter(Boolean);
+          const wrapped = wordsArr.map((w, wi) => `<span class="mushaf-word" data-mw-idx="${wi}">${w}</span>`).join(" ");
+          return `<span id="mushaf-ayah-${s[0]}-${v.verse_number}" data-tafsir-surah="${s[0]}" data-tafsir-ayah="${v.verse_number}" class="mushaf-ayah-span cursor-pointer hover:bg-primary-soft rounded-lg px-1 transition">${wrapped}<span class="ayah-medallion">${v.verse_number}</span></span>`;
         }).join(" ");
 
         const mLoadWrap = $("mushafLoadMoreWrap");
@@ -7952,14 +8032,195 @@
         }
       }
 
+      // === Quran.com-Style Synchronized Word & Ayah Line Highlighting Engine ===
+      const RECITER_QCOM_ID = {
+        "Abdul_Basit_Murattal_192kbps": 2,
+        "Husary_128kbps": 6,
+        "Alafasy_128kbps": 7,
+        "Minshawy_Murattal_128kbps": 9,
+        "Abdurrahmaan_As-Sudais_192kbps": 3,
+        "MaherAlMuaiqly128kbps": 10,
+        "Yasser_Ad-Dussary_128kbps": 12
+      };
+      const wordTimingCache = new Map(); // key: `${reciterId}_${surah}` -> Map(ayahNum -> [[startNorm, endNorm], ...])
+      const wordTimingInFlight = new Set();
+      let wordSyncRafId = 0;
+      let lastHighlightedWordEl = null;
+      let lastHighlightedMushafEl = null;
+      let cachedWordList = [];
+      let cachedMushafWords = [];
+      let cachedWordWeights = [];
+      let cachedSyncKey = "";
+
+      function fetchSurahWordTimings(reciterId, surahNum) {
+        const qId = RECITER_QCOM_ID[reciterId] || 7;
+        const cacheKey = `${qId}_${surahNum}`;
+        if (wordTimingCache.has(cacheKey) || wordTimingInFlight.has(cacheKey)) return;
+        wordTimingInFlight.add(cacheKey);
+        fetch(`https://api.quran.com/api/v4/chapter_recitations/${qId}/${surahNum}?segments=true`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            const timings = data && data.audio_file && Array.isArray(data.audio_file.timestamps)
+              ? data.audio_file.timestamps
+              : null;
+            if (!timings) return;
+            const byAyah = new Map();
+            for (let i = 0; i < timings.length; i++) {
+              const t = timings[i];
+              if (!t || !t.verse_key || !Array.isArray(t.segments) || !t.segments.length) continue;
+              const aNum = Number(String(t.verse_key).split(":")[1]);
+              const vStart = Number(t.timestamp_from) || 0;
+              const vEnd = Math.max(vStart + 1, Number(t.timestamp_to) || vStart + 1);
+              const vSpan = vEnd - vStart;
+              const segs = [];
+              for (let j = 0; j < t.segments.length; j++) {
+                const seg = t.segments[j];
+                if (!Array.isArray(seg) || seg.length < 3) continue;
+                const wIdx = Math.max(0, Number(seg[0]) - 1);
+                const sNorm = Math.max(0, Math.min(1, (Number(seg[1]) - vStart) / vSpan));
+                const eNorm = Math.max(sNorm, Math.min(1, (Number(seg[2]) - vStart) / vSpan));
+                segs.push([wIdx, sNorm, eNorm]);
+              }
+              if (segs.length) byAyah.set(aNum, segs);
+            }
+            wordTimingCache.set(cacheKey, byAyah);
+          })
+          .catch(() => {})
+          .finally(() => wordTimingInFlight.delete(cacheKey));
+      }
+
+      function computeArabicWordWeights(nodes) {
+        const weights = new Array(nodes.length);
+        let total = 0;
+        for (let i = 0; i < nodes.length; i++) {
+          const txt = (nodes[i].querySelector(".wbw-arabic") || nodes[i]).textContent || "";
+          // Weight by visible Arabic letters + extra recitation duration for Madd/Shaddah marks
+          const base = Math.max(2, txt.replace(/[^\u0621-\u064A]/g, "").length);
+          const prolong = (txt.match(/[اويىّٰٓ]/g) || []).length * 0.55;
+          const w = base + prolong;
+          weights[i] = w;
+          total += w;
+        }
+        const ranges = new Array(nodes.length);
+        let acc = 0;
+        for (let i = 0; i < nodes.length; i++) {
+          const s = acc / Math.max(total, 1);
+          acc += weights[i];
+          const e = acc / Math.max(total, 1);
+          ranges[i] = [i, s, e];
+        }
+        return ranges;
+      }
+
+      function clearActiveWordHighlight() {
+        if (lastHighlightedWordEl) {
+          lastHighlightedWordEl.classList.remove("wbw-word-playing");
+          lastHighlightedWordEl = null;
+        }
+        if (lastHighlightedMushafEl) {
+          lastHighlightedMushafEl.classList.remove("mushaf-word-playing");
+          lastHighlightedMushafEl = null;
+        }
+      }
+
+      function stopWordSyncLoop() {
+        if (wordSyncRafId) {
+          cancelAnimationFrame(wordSyncRafId);
+          wordSyncRafId = 0;
+        }
+        clearActiveWordHighlight();
+      }
+
+      function prepareActiveAyahWords(surahNum, ayahNum) {
+        const key = `${surahNum}:${ayahNum}`;
+        if (cachedSyncKey === key && (cachedWordList.length || cachedMushafWords.length)) return;
+        cachedSyncKey = key;
+        const cardEl = document.getElementById(`ayah-card-${surahNum}-${ayahNum}`);
+        cachedWordList = cardEl ? Array.from(cardEl.querySelectorAll(".wbw-word-btn")) : [];
+        const mushafEl = document.getElementById(`mushaf-ayah-${surahNum}-${ayahNum}`);
+        cachedMushafWords = mushafEl ? Array.from(mushafEl.querySelectorAll(".mushaf-word")) : [];
+        const refNodes = cachedWordList.length ? cachedWordList : cachedMushafWords;
+        cachedWordWeights = refNodes.length ? computeArabicWordWeights(refNodes) : [];
+      }
+
+      function tickWordSync() {
+        wordSyncRafId = 0;
+        if (!state.audio.playing || audioEl.paused || audioEl.ended) return;
+
+        const dur = audioEl.duration;
+        if (dur && isFinite(dur) && dur > 0) {
+          const surahNum = state.currentSurah;
+          const ayahNum = state.audio.currentAyah;
+          prepareActiveAyahWords(surahNum, ayahNum);
+
+          const progress = Math.max(0, Math.min(0.9999, audioEl.currentTime / dur));
+          const qId = RECITER_QCOM_ID[state.audio.reciter] || 7;
+          const surahMap = wordTimingCache.get(`${qId}_${surahNum}`);
+          const segs = (surahMap && surahMap.get(ayahNum)) || cachedWordWeights;
+
+          let activeIdx = -1;
+          for (let i = 0; i < segs.length; i++) {
+            if (progress >= segs[i][1] && progress <= segs[i][2]) {
+              activeIdx = segs[i][0];
+              break;
+            }
+          }
+          if (activeIdx === -1 && segs.length) {
+            for (let i = segs.length - 1; i >= 0; i--) {
+              if (progress >= segs[i][1]) { activeIdx = segs[i][0]; break; }
+            }
+            if (activeIdx === -1) activeIdx = 0;
+          }
+
+          if (activeIdx >= 0) {
+            const wEl = cachedWordList[activeIdx] || null;
+            if (wEl !== lastHighlightedWordEl) {
+              if (lastHighlightedWordEl) lastHighlightedWordEl.classList.remove("wbw-word-playing");
+              if (wEl) wEl.classList.add("wbw-word-playing");
+              lastHighlightedWordEl = wEl;
+            }
+            const mEl = cachedMushafWords[activeIdx] || null;
+            if (mEl !== lastHighlightedMushafEl) {
+              if (lastHighlightedMushafEl) lastHighlightedMushafEl.classList.remove("mushaf-word-playing");
+              if (mEl) mEl.classList.add("mushaf-word-playing");
+              lastHighlightedMushafEl = mEl;
+            }
+          }
+        }
+        wordSyncRafId = requestAnimationFrame(tickWordSync);
+      }
+
+      function startWordSyncLoop() {
+        cachedSyncKey = "";
+        fetchSurahWordTimings(state.audio.reciter, state.currentSurah);
+        if (!wordSyncRafId) wordSyncRafId = requestAnimationFrame(tickWordSync);
+      }
+
+      audioEl.addEventListener("playing", () => {
+        if (state.audio.playing) startWordSyncLoop();
+      });
+      audioEl.addEventListener("pause", stopWordSyncLoop);
+      audioEl.addEventListener("ended", stopWordSyncLoop);
+
       function highlightPlayingAyah() {
-        document.querySelectorAll("#wbwContainer article").forEach((el) => el.classList.remove("ayah-playing"));
+        document.querySelectorAll("#wbwContainer article.ayah-playing").forEach((el) => el.classList.remove("ayah-playing"));
+        document.querySelectorAll("#mushafBody .mushaf-ayah-playing").forEach((el) => el.classList.remove("mushaf-ayah-playing"));
+        clearActiveWordHighlight();
+        cachedSyncKey = "";
         if (state.audio.playing) {
           const el = document.getElementById(`ayah-card-${state.currentSurah}-${state.audio.currentAyah}`);
           if (el) {
             el.classList.add("ayah-playing");
-            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (state.readerMode !== "mushaf") el.scrollIntoView({ behavior: "smooth", block: "center" });
           }
+          const mEl = document.getElementById(`mushaf-ayah-${state.currentSurah}-${state.audio.currentAyah}`);
+          if (mEl) {
+            mEl.classList.add("mushaf-ayah-playing");
+            if (state.readerMode === "mushaf") mEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          startWordSyncLoop();
+        } else {
+          stopWordSyncLoop();
         }
       }
 
@@ -10466,90 +10727,10 @@ ${v.translation}
       }
       Free4Talk.sendReady();
 
-      // iOS 27.3 Rotating Sidebar Orb Icon (20 unique geometric SF-style icons, fresh every visit)
-      (function initIos27SidebarOrbIcon() {
-        const iconHost = $("toggleSidebarIcon");
-        const orbBtn = $("toggleSidebarBtn");
-        if (!iconHost || !orbBtn) return;
-
-        const IOS27_SIDEBAR_ICONS = [
-          // 1. Classic iOS 27.3 Split Glass Sidebar
-          { name: "Glass Sidebar", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4.2"/><line x1="9.2" y1="4.4" x2="9.2" y2="19.6"/><path d="M13.5 9.5l2.5 2.5-2.5 2.5"/></svg>' },
-          // 2. Open Mushaf Index
-          { name: "Mushaf Index", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-2.2-1.6-5.2-2-8-1.5v13c2.8-.5 5.8-.1 8 1.5 2.2-1.6 5.2-2 8-1.5V5c-2.8-.5-5.8-.1-8 1.5z"/><line x1="12" y1="6.5" x2="12" y2="19.5"/></svg>' },
-          // 3. Bento Squircle Grid
-          { name: "Bento Grid", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2.2"/></svg>' },
-          // 4. Layered Liquid Glass Sheets
-          { name: "Glass Layers", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L3.5 8l8.5 4.5L20.5 8 12 3.5z"/><path d="M3.5 12.2L12 16.7l8.5-4.5"/><path d="M3.5 16.3L12 20.8l8.5-4.5"/></svg>' },
-          // 5. Geometric Rub el Hizb Star
-          { name: "Geometric Star", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="6" y="6" width="12" height="12" rx="2" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="2"/></svg>' },
-          // 6. iOS Tapered Menu Bars
-          { name: "Capsule Menu", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4.5" y1="7" x2="19.5" y2="7"/><line x1="4.5" y1="12" x2="15.5" y2="12"/><line x1="4.5" y1="17" x2="18" y2="17"/></svg>' },
-          // 7. Sidebar with Bookmark Ribbon
-          { name: "Bookmark Rail", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5h11a2 2 0 0 1 2 2v13.5l-7.5-4.2-7.5 4.2V6.5a2 2 0 0 1 2-2z"/></svg>' },
-          // 8. Wayfinder Compass
-          { name: "Wayfinder", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5"/></svg>' },
-          // 9. Rounded Folder Drawer
-          { name: "Surah Drawer", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2.5 2.5 0 0 1 2.5-2.5h4.2l2 2.2H18a2.5 2.5 0 0 1 2.5 2.5v7.8a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5V7.5z"/></svg>' },
-          // 10. Dual Glass Columns
-          { name: "Split Columns", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="6.5" height="16" rx="2.4"/><rect x="13" y="4" width="7.5" height="16" rx="2.4"/></svg>' },
-          // 11. Crescent & Index Lines
-          { name: "Crescent Index", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 14.5A6.8 6.8 0 0 1 9.5 5.5a7.2 7.2 0 1 0 9 9z"/></svg>' },
-          // 12. Floating Dock Rail
-          { name: "Dock Rail", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4.2"/><line x1="6.5" y1="8.5" x2="6.5" y2="8.6" stroke-width="2.6"/><line x1="6.5" y1="12" x2="6.5" y2="12.1" stroke-width="2.6"/><line x1="6.5" y1="15.5" x2="6.5" y2="15.6" stroke-width="2.6"/><line x1="10.5" y1="4.4" x2="10.5" y2="19.6"/></svg>' },
-          // 13. Asymmetric Bento Window
-          { name: "Bento Window", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="6.5" height="16" rx="2.2"/><rect x="13" y="4" width="7.5" height="6.8" rx="2.2"/><rect x="13" y="13.2" width="7.5" height="6.8" rx="2.2"/></svg>' },
-          // 14. Geometric Arch Portal
-          { name: "Arch Portal", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20V11a6.5 6.5 0 0 1 13 0v9"/><line x1="3.5" y1="20" x2="20.5" y2="20"/><line x1="9.5" y1="12" x2="14.5" y2="12"/><line x1="9.5" y1="15.5" x2="14.5" y2="15.5"/></svg>' },
-          // 15. Index Directory List
-          { name: "Directory List", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="7" r="1.2" fill="currentColor" stroke="none"/><line x1="9.5" y1="7" x2="19.5" y2="7"/><circle cx="5.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><line x1="9.5" y1="12" x2="19.5" y2="12"/><circle cx="5.5" cy="17" r="1.2" fill="currentColor" stroke="none"/><line x1="9.5" y1="17" x2="19.5" y2="17"/></svg>' },
-          // 16. Overlapping Glass Tiles
-          { name: "Glass Switcher", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="11" height="11" rx="3"/><path d="M9 15v2a3 3 0 0 0 3 3h5a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3h-2"/></svg>' },
-          // 17. Rounded Scroll Directory
-          { name: "Scroll Index", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3.2"/><line x1="8.8" y1="8.5" x2="15.2" y2="8.5"/><line x1="8.8" y1="12" x2="15.2" y2="12"/><line x1="8.8" y1="15.5" x2="13" y2="15.5"/></svg>' },
-          // 18. Diamond Prism Navigation
-          { name: "Prism Nav", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2L20.8 12 12 20.8 3.2 12 12 3.2z"/><circle cx="12" cy="12" r="2.4"/></svg>' },
-          // 19. Slide-Out Drawer Rail
-          { name: "Slide Drawer", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="4"/><line x1="8.5" y1="8.5" x2="15.5" y2="8.5"/><line x1="8.5" y1="12" x2="13.5" y2="12"/><line x1="8.5" y1="15.5" x2="15.5" y2="15.5"/></svg>' },
-          // 20. Rounded Glass Library Shelf
-          { name: "Library Shelf", svg: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="4" height="15" rx="1.6"/><rect x="10" y="4.5" width="4" height="15" rx="1.6"/><path d="M16 5.2l3.6 13.6"/></svg>' }
-        ];
-
-        const BAG_KEY = "alquran_ios27_sidebar_icon_bag_v1";
-        const LAST_KEY = "alquran_ios27_sidebar_icon_last_v1";
-
-        function drawNextIconIdx() {
-          let bag = [];
-          let lastIdx = -1;
-          try {
-            const raw = localStorage.getItem(BAG_KEY);
-            if (raw) bag = JSON.parse(raw);
-            lastIdx = Number(localStorage.getItem(LAST_KEY));
-            if (Number.isNaN(lastIdx)) lastIdx = -1;
-          } catch {}
-          if (!Array.isArray(bag) || bag.length === 0) {
-            bag = Array.from({ length: IOS27_SIDEBAR_ICONS.length }, (_, i) => i);
-            for (let i = bag.length - 1; i > 0; i--) {
-              const j = Math.floor(Math.random() * (i + 1));
-              [bag[i], bag[j]] = [bag[j], bag[i]];
-            }
-            if (bag.length > 1 && bag[bag.length - 1] === lastIdx) {
-              [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
-            }
-          }
-          const idx = bag.pop();
-          try {
-            localStorage.setItem(BAG_KEY, JSON.stringify(bag));
-            localStorage.setItem(LAST_KEY, String(idx));
-          } catch {}
-          return idx;
-        }
-
-        const chosen = IOS27_SIDEBAR_ICONS[drawNextIconIdx()] || IOS27_SIDEBAR_ICONS[0];
-        iconHost.innerHTML = chosen.svg;
-        orbBtn.title = `Hide / Show Surah Sidebar (${chosen.name})`;
-        orbBtn.classList.toggle("sidebar-orb-open", !state.settings.hideSidebar);
-      })();
+      // Sync initial open/closed state on Sidebar button
+      if ($("toggleSidebarBtn")) {
+        $("toggleSidebarBtn").classList.toggle("sidebar-orb-open", !state.settings.hideSidebar);
+      }
 
       // Unified Zero-Lag 120fps O(1) Window Motion & Low-Latency Prefetch Engine
       (function initUniqueMotionAndLatencyEngine() {
@@ -10984,11 +11165,14 @@ ${v.translation}
 
         window.__refreshIosScrollMetrics = scheduleMetricsRefresh;
 
+        let lastBadgeText = "";
+        let lastThumbY = -1;
+
         function syncThumbFromViewport() {
           rafId = 0;
-          const liveMax = Math.max(0, vp.scrollHeight - vp.clientHeight);
-          if (Math.abs(liveMax - cachedMaxScroll) > 12 || cachedMaxScroll <= 24) {
-            cachedMaxScroll = liveMax;
+          if (dragging) return; // Drag rAF loop owns positioning — 0 reflows while scrubbing!
+          if (cachedMaxScroll <= 24) {
+            cachedMaxScroll = Math.max(0, vp.scrollHeight - vp.clientHeight);
             cachedTravel = getThumbTravel();
             window.__cachedMaxScroll = cachedMaxScroll;
             const shouldHide = cachedMaxScroll <= 24;
@@ -10999,17 +11183,19 @@ ${v.translation}
             if (shouldHide) return;
           }
           const ratio = Math.max(0, Math.min(1, vp.scrollTop / cachedMaxScroll));
-          thumb.style.transform = `translate3d(0, ${Math.round(ratio * cachedTravel)}px, 0)`;
-          if (badge && dragging) {
-            badge.textContent = computeLiveLabel(ratio);
+          const y = Math.round(ratio * cachedTravel);
+          if (y !== lastThumbY) {
+            lastThumbY = y;
+            thumb.style.transform = `translate3d(0, ${y}px, 0)`;
           }
         }
 
         function scheduleSync() {
-          if (!rafId) rafId = requestAnimationFrame(syncThumbFromViewport);
+          if (!rafId && !dragging) rafId = requestAnimationFrame(syncThumbFromViewport);
         }
 
         vp.addEventListener("scroll", () => {
+          if (dragging) return;
           if (!isScrollingActive) {
             isScrollingActive = true;
             thumb.classList.add("scrolling-active");
@@ -11020,46 +11206,73 @@ ${v.translation}
               isScrollingActive = false;
               thumb.classList.remove("scrolling-active");
             }
-          }, 900);
+          }, 800);
           scheduleSync();
         }, { passive: true });
 
         let dragMaxScroll = 0;
         let dragTravel = 1;
+        let dragRafId = 0;
+        let pendingClientY = 0;
+
+        function applyDragFrame() {
+          dragRafId = 0;
+          if (!dragging || dragMaxScroll <= 24) return;
+          const dy = pendingClientY - dragStartY;
+          const nextTop = Math.max(0, Math.min(dragMaxScroll, dragStartScrollTop + (dy / dragTravel) * dragMaxScroll));
+          vp.scrollTop = nextTop;
+          const ratio = nextTop / dragMaxScroll;
+          const y = Math.round(ratio * dragTravel);
+          if (y !== lastThumbY) {
+            lastThumbY = y;
+            thumb.style.transform = `translate3d(0, ${y}px, 0)`;
+          }
+          if (badge) {
+            const lbl = computeLiveLabel(ratio);
+            if (lbl !== lastBadgeText) {
+              lastBadgeText = lbl;
+              badge.textContent = lbl;
+            }
+          }
+        }
+
         thumb.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           e.stopPropagation();
           refreshMetrics();
-          dragMaxScroll = vp.scrollHeight - vp.clientHeight;
+          dragMaxScroll = cachedMaxScroll;
           if (dragMaxScroll <= 24) return;
-          dragTravel = Math.max(1, getThumbTravel());
+          dragTravel = Math.max(1, cachedTravel);
           dragging = true;
           dragStartY = e.clientY;
+          pendingClientY = e.clientY;
           dragStartScrollTop = vp.scrollTop;
           thumb.classList.add("dragging", "scrolling-active");
           try { thumb.setPointerCapture(e.pointerId); } catch (_) {}
           const ratio = Math.max(0, Math.min(1, vp.scrollTop / dragMaxScroll));
-          if (badge) badge.textContent = computeLiveLabel(ratio);
+          if (badge) {
+            lastBadgeText = computeLiveLabel(ratio);
+            badge.textContent = lastBadgeText;
+          }
         });
 
         thumb.addEventListener("pointermove", (e) => {
           if (!dragging || dragMaxScroll <= 24) return;
           e.preventDefault();
-          const dy = e.clientY - dragStartY;
-          const nextTop = Math.max(0, Math.min(dragMaxScroll, dragStartScrollTop + (dy / dragTravel) * dragMaxScroll));
-          vp.scrollTop = nextTop;
-          const ratio = nextTop / dragMaxScroll;
-          const y = Math.round(ratio * dragTravel);
-          thumb.style.transform = `translate3d(0, ${y}px, 0)`;
-          if (badge) badge.textContent = computeLiveLabel(ratio);
+          pendingClientY = e.clientY;
+          if (!dragRafId) dragRafId = requestAnimationFrame(applyDragFrame);
         });
 
         const endDrag = (e) => {
           if (!dragging) return;
           dragging = false;
+          if (dragRafId) { cancelAnimationFrame(dragRafId); dragRafId = 0; }
           thumb.classList.remove("dragging");
           clearTimeout(activeFadeTimer);
-          activeFadeTimer = setTimeout(() => thumb.classList.remove("scrolling-active"), 700);
+          activeFadeTimer = setTimeout(() => {
+            isScrollingActive = false;
+            thumb.classList.remove("scrolling-active");
+          }, 600);
           try { if (e && e.pointerId != null) thumb.releasePointerCapture(e.pointerId); } catch (_) {}
         };
         thumb.addEventListener("pointerup", endDrag);
