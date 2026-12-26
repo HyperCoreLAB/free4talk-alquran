@@ -1270,6 +1270,167 @@
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 247, 255, 0.92) 100%);
     }
 
+
+    /* === Professional Translucent Liquid Glass Official Apps Modal === */
+    .apps-liquid-glass-sheet {
+      position: relative;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(244, 249, 255, 0.42) 55%, rgba(235, 245, 255, 0.36) 100%);
+      backdrop-filter: blur(44px) saturate(215%);
+      -webkit-backdrop-filter: blur(44px) saturate(215%);
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      box-shadow:
+        0 30px 70px -16px rgba(15, 23, 42, 0.24),
+        0 10px 26px -8px rgba(15, 23, 42, 0.10),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.30);
+    }
+
+    .apps-liquid-glass-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 36%;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%);
+      border-radius: inherit;
+    }
+
+    .dark .apps-liquid-glass-sheet {
+      background: linear-gradient(155deg, rgba(26, 36, 54, 0.58) 0%, rgba(15, 23, 42, 0.48) 55%, rgba(10, 16, 28, 0.56) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 34px 76px -16px rgba(0, 0, 0, 0.70),
+        0 10px 28px -10px rgba(0, 0, 0, 0.44),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .dark .apps-liquid-glass-sheet::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .apps-glass-tile {
+      position: relative;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.26) 100%);
+      backdrop-filter: blur(18px) saturate(185%);
+      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow:
+        0 6px 18px -6px rgba(15, 23, 42, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.20);
+      transition: transform 0.22s cubic-bezier(0.32, 1.18, 0.56, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .apps-glass-tile:hover {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.44) 100%);
+      border-color: rgba(255, 255, 255, 0.90);
+      box-shadow:
+        0 12px 26px -8px rgba(15, 23, 42, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      transform: translateY(-1.5px);
+    }
+
+    .apps-glass-tile:active {
+      transform: scale(0.985);
+    }
+
+    .dark .apps-glass-tile {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 8px 20px -6px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .dark .apps-glass-tile:hover {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 12px 28px -8px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .apps-glass-icon {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(244, 248, 255, 0.62) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 3px 10px -2px rgba(15, 23, 42, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .dark .apps-glass-icon {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 4px 12px -2px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .apps-glass-credit {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.38) 0%, rgba(240, 246, 255, 0.20) 100%);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.60);
+      box-shadow:
+        0 6px 18px -6px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    }
+
+    .dark .apps-glass-credit {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 8px 20px -6px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .apps-glass-pill {
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+
+    .dark .apps-glass-pill {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .apps-glass-close-btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.34) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      box-shadow:
+        0 4px 14px -4px rgba(15, 23, 42, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .apps-glass-close-btn:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.52) 100%);
+    }
+
+    .apps-glass-close-btn:active {
+      transform: scale(0.985);
+    }
+
+    .dark .apps-glass-close-btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 6px 16px -4px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    }
+
+    .dark .apps-glass-close-btn:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.12) 100%);
+    }
+
   </style>
 </head>
 <body class="overflow-hidden sidebar-hidden">
@@ -2418,26 +2579,23 @@
 
   <!-- Official Apps & Powered by Greentech (GTAF) Modal -->
   <div id="appsModal" class="hidden fixed inset-0 popup-backdrop-blur z-[72] flex items-center justify-center p-3 sm:p-4">
-    <div class="popup-glass w-full max-w-md rounded-3xl p-4 sm:p-5 shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden safe-bottom">
-      <div class="flex items-center justify-between pb-2.5 border-b border-[var(--border)] shrink-0">
+    <div class="apps-liquid-glass-sheet w-full max-w-md rounded-[30px] p-5 sm:p-6 max-h-[92dvh] flex flex-col overflow-hidden safe-bottom">
+      <div class="relative z-10 flex items-center justify-between pb-3.5 border-b border-white/45 dark:border-white/10 shrink-0">
         <div>
-          <h3 class="font-bold text-sm sm:text-base flex items-center gap-1.5">
-            <i data-lucide="smartphone" class="w-4 h-4"></i>
-            <span>Get Official Al Quran Apps</span>
-          </h3>
-          <p class="text-[11px] opacity-65">Available on Android, Apple, Windows, Linux &amp; Web</p>
+          <h3 class="font-bold text-[15px] sm:text-base tracking-[-0.02em]">Get Official Al Quran Apps</h3>
+          <p class="text-[11.5px] opacity-65 mt-0.5">Available on Android, Apple, Windows, Linux &amp; Web</p>
         </div>
-        <button data-close-modal="appsModal" type="button" class="p-1.5 rounded-full surface-muted hover:opacity-80" aria-label="Close">
+        <button data-close-modal="appsModal" type="button" class="apps-glass-pill w-8 h-8 rounded-full flex items-center justify-center hover:opacity-85 transition shrink-0" aria-label="Close">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="overflow-y-auto py-3 space-y-3">
+      <div class="relative z-10 overflow-y-auto py-4 space-y-3.5">
         <!-- Official OS / Store Download Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <!-- Google Play (Android) -->
-          <a href="https://play.google.com/store/apps/details?id=com.greentech.quran&amp;pcampaignid=web_share" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
-            <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+          <a href="https://play.google.com/store/apps/details?id=com.greentech.quran&amp;pcampaignid=web_share" target="_blank" rel="noopener noreferrer" class="apps-glass-tile flex items-center gap-3 p-3 rounded-2xl no-underline text-left">
+            <span class="apps-glass-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
               <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
                 <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.52 1.52 0 0 1-.61-1.22V3.034c0-.49.235-.93.61-1.22z"/>
                 <path fill="#34A853" d="M17.207 8.586L13.793 12 3.61 1.814c.38-.29.895-.36 1.36-.095l12.237 6.867z"/>
@@ -2446,27 +2604,27 @@
               </svg>
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold truncate">Google Play</span>
-              <span class="block text-[10.5px] opacity-65 truncate">Android App</span>
+              <span class="block text-[13px] font-bold tracking-[-0.01em] truncate">Google Play</span>
+              <span class="block text-[11px] opacity-65 truncate">Android App</span>
             </span>
           </a>
 
           <!-- Apple App Store -->
-          <a href="https://apps.apple.com/us/app/al-quran-tafsir-by-word/id1437038111?pt=119135452&amp;ct=quran&amp;mt=8" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
-            <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+          <a href="https://apps.apple.com/us/app/al-quran-tafsir-by-word/id1437038111?pt=119135452&amp;ct=quran&amp;mt=8" target="_blank" rel="noopener noreferrer" class="apps-glass-tile flex items-center gap-3 p-3 rounded-2xl no-underline text-left">
+            <span class="apps-glass-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
               <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.7-.15 1.85-1.01 2.96 1.07.08 2.16-.53 2.83-1.34z"/>
               </svg>
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold truncate">App Store</span>
-              <span class="block text-[10.5px] opacity-65 truncate">iOS &amp; macOS</span>
+              <span class="block text-[13px] font-bold tracking-[-0.01em] truncate">App Store</span>
+              <span class="block text-[11px] opacity-65 truncate">iOS &amp; macOS</span>
             </span>
           </a>
 
           <!-- Microsoft Store (Windows) -->
-          <a href="https://apps.microsoft.com/detail/9p1zd3k91xqt?ocid=webpdpshare" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
-            <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+          <a href="https://apps.microsoft.com/detail/9p1zd3k91xqt?ocid=webpdpshare" target="_blank" rel="noopener noreferrer" class="apps-glass-tile flex items-center gap-3 p-3 rounded-2xl no-underline text-left">
+            <span class="apps-glass-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
               <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
                 <rect x="2.5" y="2.5" width="8.8" height="8.8" rx="1" fill="#00A4EF"/>
                 <rect x="12.7" y="2.5" width="8.8" height="8.8" rx="1" fill="#00A4EF"/>
@@ -2475,14 +2633,14 @@
               </svg>
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold truncate">Windows</span>
-              <span class="block text-[10.5px] opacity-65 truncate">Microsoft Store</span>
+              <span class="block text-[13px] font-bold tracking-[-0.01em] truncate">Windows</span>
+              <span class="block text-[11px] opacity-65 truncate">Microsoft Store</span>
             </span>
           </a>
 
           <!-- Flathub (Linux) -->
-          <a href="https://flathub.org/apps/org.gtaf.quran?utm_source=gtaf-website&amp;utm_medium=quran&amp;utm_campaign=default" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
-            <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+          <a href="https://flathub.org/apps/org.gtaf.quran?utm_source=gtaf-website&amp;utm_medium=quran&amp;utm_campaign=default" target="_blank" rel="noopener noreferrer" class="apps-glass-tile flex items-center gap-3 p-3 rounded-2xl no-underline text-left">
+            <span class="apps-glass-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
               <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
                 <circle cx="7" cy="7" r="3.6" fill="#4A86CF"/>
                 <rect x="13" y="3.6" width="7.2" height="7.2" rx="1.6" fill="#3584E4"/>
@@ -2491,47 +2649,47 @@
               </svg>
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold truncate">Linux</span>
-              <span class="block text-[10.5px] opacity-65 truncate">Flathub App</span>
+              <span class="block text-[13px] font-bold tracking-[-0.01em] truncate">Linux</span>
+              <span class="block text-[11px] opacity-65 truncate">Flathub App</span>
             </span>
           </a>
 
           <!-- Official Web (GTAF) -->
-          <a href="https://quran.gtaf.org/?utm_source=gtaf-website&amp;utm_medium=quran&amp;utm_campaign=default" target="_blank" rel="noopener noreferrer" class="sm:col-span-2 flex items-center justify-between gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
+          <a href="https://quran.gtaf.org/?utm_source=gtaf-website&amp;utm_medium=quran&amp;utm_campaign=default" target="_blank" rel="noopener noreferrer" class="apps-glass-tile sm:col-span-2 flex items-center justify-between gap-3 p-3 rounded-2xl no-underline text-left">
             <span class="flex items-center gap-3 min-w-0">
-              <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+              <span class="apps-glass-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
                 <i data-lucide="globe" class="w-5 h-5" style="color:#0284c7;"></i>
               </span>
               <span class="min-w-0">
-                <span class="block text-xs font-bold truncate">Official Web</span>
-                <span class="block text-[10.5px] opacity-65 truncate">quran.gtaf.org</span>
+                <span class="block text-[13px] font-bold tracking-[-0.01em] truncate">Official Web</span>
+                <span class="block text-[11px] opacity-65 truncate">quran.gtaf.org</span>
               </span>
             </span>
-            <i data-lucide="external-link" class="w-4 h-4 opacity-50 shrink-0"></i>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 opacity-55 shrink-0"></i>
           </a>
         </div>
 
         <!-- Powered by Greentech Apps Foundation (GTAF) Card -->
-        <div class="rounded-2xl p-4 border border-[var(--border)] text-left space-y-2" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.05), rgba(30, 41, 59, 0.09));">
+        <div class="apps-glass-credit rounded-2xl p-4 text-left space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <svg viewBox="0 0 32 32" class="w-6 h-6 shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 32 32" class="w-5 h-5 shrink-0" aria-hidden="true">
                 <polygon points="4,12 14,4 13,12" fill="currentColor" opacity="0.85"/>
                 <polygon points="13,12 28,6 22,15" fill="currentColor"/>
                 <polygon points="4,12 26,14 15,28" fill="currentColor" opacity="0.92"/>
               </svg>
               <span class="text-sm font-extrabold tracking-tight">Greentech</span>
             </div>
-            <span class="px-2 py-0.5 rounded-full surface-muted text-[10px] font-bold uppercase tracking-wider opacity-75">Powered by</span>
+            <span class="apps-glass-pill px-2.5 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider opacity-75">Powered by</span>
           </div>
-          <p class="text-[11.5px] leading-relaxed opacity-80">
+          <p class="text-[11.5px] leading-relaxed opacity-75">
             Greentech Apps Foundation (GTAF) is a UK-based charity helping Muslims live a mission-driven life for the sake of Allah. We provide the tools to gain knowledge, build discipline, and stay committed to a purposeful life.
           </p>
         </div>
       </div>
 
-      <div class="pt-2 border-t border-[var(--border)] shrink-0">
-        <button data-close-modal="appsModal" type="button" class="w-full py-2 rounded-xl surface-muted font-semibold text-sm">Close</button>
+      <div class="relative z-10 pt-3 border-t border-white/45 dark:border-white/10 shrink-0">
+        <button data-close-modal="appsModal" type="button" class="apps-glass-close-btn w-full py-2.5 rounded-full font-semibold text-sm tracking-[-0.01em]">Close</button>
       </div>
     </div>
   </div>
