@@ -2359,7 +2359,7 @@
         if (!Array.isArray(list) || list.length === 0) return;
         const sel = $("tafsirSourceSelect");
         if (!sel) return;
-        const cur = sel.value || "169";
+        const cur = String(state.settings.tafsirSourceId || sel.value || "169");
         const grouped = {};
         list.forEach((t) => {
           const label = t.lang.charAt(0).toUpperCase() + t.lang.slice(1);
@@ -2570,6 +2570,7 @@
           translationIds: ["20"],
           wbwLanguage: "en",
           arabicFont: "kfgqpc",
+          tafsirSourceId: "169",
           arabicSize: 28,
           transSize: 16,
           zoomLevel: window.innerHeight <= 480 ? 80 : 100,
@@ -2955,12 +2956,13 @@
           librarySubtab: state.librarySubtab,
           expandedTopicId: typeof expandedTopicId !== "undefined" ? expandedTopicId : null,
           scrollRatio: getViewportScrollRatio(),
+          tafsirSourceId: String(state.settings.tafsirSourceId || ($("tafsirSourceSelect") ? $("tafsirSourceSelect").value : "169")),
           tafsir: activeTafsirOpen
             ? {
                 open: true,
                 surah: activeTafsirSurah,
                 ayah: activeTafsirAyah,
-                sourceId: $("tafsirSourceSelect") ? $("tafsirSourceSelect").value : "169"
+                sourceId: String(state.settings.tafsirSourceId || ($("tafsirSourceSelect") ? $("tafsirSourceSelect").value : "169"))
               }
             : { open: false },
           audio: {
@@ -3253,9 +3255,20 @@
             setActiveTab(targetTab, true);
           }
 
+          const remoteTafsirId = (data.tafsir && data.tafsir.sourceId) || data.tafsirSourceId;
+          if (remoteTafsirId && String(remoteTafsirId) !== String(state.settings.tafsirSourceId)) {
+            state.settings.tafsirSourceId = String(remoteTafsirId);
+            if ($("tafsirSourceSelect")) {
+              $("tafsirSourceSelect").value = state.settings.tafsirSourceId;
+              if ($("tafsirSourceSelect")._syncGlassTrigger) $("tafsirSourceSelect")._syncGlassTrigger();
+            }
+            saveState();
+          }
+
           if (data.tafsir && data.tafsir.open) {
-            if ($("tafsirSourceSelect") && data.tafsir.sourceId) {
-              $("tafsirSourceSelect").value = String(data.tafsir.sourceId);
+            if ($("tafsirSourceSelect") && remoteTafsirId) {
+              $("tafsirSourceSelect").value = String(remoteTafsirId);
+              if ($("tafsirSourceSelect")._syncGlassTrigger) $("tafsirSourceSelect")._syncGlassTrigger();
             }
             await openTafsirForAyah(Number(data.tafsir.surah) || state.currentSurah, Number(data.tafsir.ayah) || 1, true);
           } else if (activeTafsirOpen) {
@@ -4917,6 +4930,10 @@
         $("tafsirModalRef").textContent = `Surah ${s[0]}:${ayahNum}`;
         $("tafsirAyahPreview").textContent = v.text_uthmani || "";
         $("tafsirNoteInput").value = state.notes[v.verse_key] || "";
+        if ($("tafsirSourceSelect") && state.settings.tafsirSourceId) {
+          $("tafsirSourceSelect").value = String(state.settings.tafsirSourceId);
+          if ($("tafsirSourceSelect")._syncGlassTrigger) $("tafsirSourceSelect")._syncGlassTrigger();
+        }
         openModal("tafsirModal");
         if (!fromSync && isHost()) broadcastRoomState();
 
@@ -5928,13 +5945,23 @@
           playAyah(aNum);
         });
 
-        // Tafsir source switcher & note save
+        // Tafsir source switcher (auto-saved & synced by Host) & note save
+        if ($("tafsirSourceSelect") && state.settings.tafsirSourceId) {
+          $("tafsirSourceSelect").value = String(state.settings.tafsirSourceId);
+        }
         $("tafsirSourceSelect").addEventListener("change", () => {
-          if (!guardHostControl()) return;
+          if (!guardHostControl()) {
+            $("tafsirSourceSelect").value = String(state.settings.tafsirSourceId || "169");
+            if ($("tafsirSourceSelect")._syncGlassTrigger) $("tafsirSourceSelect")._syncGlassTrigger();
+            return;
+          }
+          state.settings.tafsirSourceId = String($("tafsirSourceSelect").value || "169");
+          saveState();
+          showToast("Tafsir source saved");
           if (activeTafsirVerse) {
             loadTafsirContent(activeTafsirVerse.verse_key, activeTafsirVerse.tafsir || "");
-            broadcastRoomState();
           }
+          if (isHost()) broadcastRoomState();
         });
         $("saveTafsirNoteBtn").addEventListener("click", () => {
           if (!activeTafsirVerse) return;
