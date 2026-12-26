@@ -727,6 +727,30 @@
     .salah-pop-card {
       animation: salahPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    @keyframes salahCheckPop {
+      0% { opacity: 0; transform: scale(0.45); }
+      65% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes salahCheckDraw {
+      0% { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes salahCheckRing {
+      0% { transform: scale(0.85); opacity: 0.7; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .salah-check-circle {
+      animation: salahCheckPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .salah-check-path {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: salahCheckDraw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    }
+    .salah-check-ring {
+      animation: salahCheckRing 0.75s ease-out 0.12s forwards;
+    }
     .creator-dua-card {
       position: relative;
       overflow: hidden;
@@ -2110,23 +2134,39 @@
   <!-- ================= MODAL: CREATE CUSTOM PLAN ================= -->
   
   <!-- Gentle Salah Reminder Popup on App Open -->
-  <div id="salahReminderModal" class="hidden fixed inset-0 popup-backdrop-blur z-[85] flex items-center justify-center p-4">
-    <div class="salah-pop-card popup-glass w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center space-y-3 safe-bottom">
-      <div class="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center border border-sky-400/30 shadow-sm" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.14));">
-        <i data-lucide="moon-star" class="w-5 h-5" style="color: #0284c7;"></i>
+  <div id="salahReminderModal" class="hidden fixed inset-0 popup-backdrop-blur z-[85] flex items-center justify-center p-4 transition-opacity duration-200">
+    <div class="salah-pop-card popup-glass w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center safe-bottom">
+      <!-- Prompt View -->
+      <div id="salahPromptView" class="space-y-3">
+        <div class="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center border border-sky-400/30 shadow-sm" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.14));">
+          <i data-lucide="moon-star" class="w-5 h-5" style="color: #0284c7;"></i>
+        </div>
+        <div class="space-y-0.5">
+          <div class="arabic-uthmani text-xl opacity-85" dir="rtl">السَّلَامُ عَلَيْكُمْ</div>
+          <h3 class="text-base font-extrabold tracking-tight">Don't forget your Salah</h3>
+        </div>
+        <p class="text-xs opacity-75">
+          May Allah accept your prayers and bless you.
+        </p>
+        <div class="pt-1">
+          <button id="salahConfirmBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl donate-glass-btn text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <i data-lucide="heart" class="w-4 h-4"></i>
+            <span>Ok, I will pray</span>
+          </button>
+        </div>
       </div>
-      <div class="space-y-0.5">
-        <div class="arabic-uthmani text-xl opacity-85" dir="rtl">السَّلَامُ عَلَيْكُمْ</div>
-        <h3 class="text-base font-extrabold tracking-tight">Don't forget your Salah</h3>
-      </div>
-      <p class="text-xs opacity-75">
-        May Allah accept your prayers and bless you.
-      </p>
-      <div class="pt-1">
-        <button id="salahConfirmBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl donate-glass-btn text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
-          <i data-lucide="heart" class="w-4 h-4"></i>
-          <span>I will pray</span>
-        </button>
+
+      <!-- Animated Green Checkmark Success View -->
+      <div id="salahSuccessView" class="hidden py-5 space-y-3">
+        <div class="relative w-16 h-16 mx-auto flex items-center justify-center">
+          <span class="salah-check-ring absolute inset-0 rounded-full bg-emerald-400/35"></span>
+          <div class="salah-check-circle w-16 h-16 rounded-full bg-emerald-500 shadow-lg flex items-center justify-center" style="box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);">
+            <svg viewBox="0 0 36 36" class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+              <path class="salah-check-path" d="M8.5 18.5 L15 25 L27.5 11.5" />
+            </svg>
+          </div>
+        </div>
+        <div class="text-base font-extrabold tracking-tight" style="color: #059669;">Ameen</div>
       </div>
     </div>
   </div>
@@ -8294,8 +8334,21 @@ ${v.translation}
         const salahConfirmBtn = $("salahConfirmBtn");
         if (salahConfirmBtn) {
           salahConfirmBtn.addEventListener("click", () => {
-            closeModal("salahReminderModal");
-            if (typeof showToast === "function") showToast("May Allah accept your Salah — Ameen");
+            const pView = $("salahPromptView");
+            const sView = $("salahSuccessView");
+            const modalEl = $("salahReminderModal");
+            if (pView) pView.classList.add("hidden");
+            if (sView) sView.classList.remove("hidden");
+            setTimeout(() => {
+              if (modalEl) modalEl.style.opacity = "0";
+              setTimeout(() => {
+                closeModal("salahReminderModal");
+                if (modalEl) modalEl.style.opacity = "";
+                if (pView) pView.classList.remove("hidden");
+                if (sView) sView.classList.add("hidden");
+                setActiveTab("home", true);
+              }, 200);
+            }, 820);
           });
         }
         ["audioModal", "tafsirModal", "wordModal", "settingsModal", "surahModal", "roomModal", "customPlanModal", "donateModal", "salahReminderModal"].forEach((id) => {
