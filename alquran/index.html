@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://api.qurancdn.com" crossorigin />
   <link rel="dns-prefetch" href="https://everyayah.com" />
   <link rel="dns-prefetch" href="https://api.alquran.cloud" />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Readex+Pro:wght@400;500;600&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -91,12 +91,29 @@
       text-shadow: 0 0 0.35px currentColor;
     }
 
+    .arabic-font-modern_naskh { font-family: 'Noto Naskh Arabic', 'IBM Plex Sans Arabic', sans-serif !important; font-weight: 500; }
+    .arabic-font-ibm_plex_modern { font-family: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', sans-serif !important; font-weight: 500; }
+    .arabic-font-readex_modern { font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif !important; font-weight: 400; }
+    .arabic-font-cairo_modern { font-family: 'Cairo', 'Noto Naskh Arabic', sans-serif !important; font-weight: 500; }
+    .arabic-font-tajawal_modern { font-family: 'Tajawal', 'Noto Naskh Arabic', sans-serif !important; font-weight: 500; }
     .arabic-font-kfgqpc { font-family: 'Amiri Quran', 'Scheherazade New', serif !important; }
     .arabic-font-me_quran { font-family: 'Scheherazade New', 'Amiri Quran', serif !important; }
     .arabic-font-kitab { font-family: 'Amiri', 'Noto Naskh Arabic', serif !important; }
     .arabic-font-noore_hidayat { font-family: 'Noto Naskh Arabic', 'Lateef', serif !important; }
     .arabic-font-noore_hira { font-family: 'Lateef', 'Noto Naskh Arabic', serif !important; }
     .arabic-font-noore_huda { font-family: 'Scheherazade New', 'Noto Naskh Arabic', serif !important; }
+    .arabic-font-nastaliq_urdu { font-family: 'Noto Nastaliq Urdu', 'Lateef', serif !important; line-height: 2.65 !important; }
+
+    .stats-bar-fill {
+      background: linear-gradient(180deg, rgba(24, 24, 27, 0.84) 0%, rgba(63, 63, 70, 0.72) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    html.dark .stats-bar-fill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(212, 212, 216, 0.72) 100%);
+      color: #111111;
+      box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
 
     .trans-text {
       font-size: var(--trans-size);
@@ -106,10 +123,12 @@
       letter-spacing: 0.005em;
     }
     #mushafBody {
-      font-size: clamp(25px, var(--arabic-size), 46px) !important;
-      line-height: 2.35 !important;
+      font-size: clamp(24px, var(--arabic-size), 46px) !important;
+      line-height: 2.22 !important;
       color: var(--arabic-ink) !important;
-      word-spacing: 0.08em;
+      word-spacing: 0.06em;
+      text-align: justify;
+      text-align-last: right;
     }
     @media (max-width: 480px) {
       #mushafBody {
@@ -1011,9 +1030,7 @@
                 <i data-lucide="play" class="w-4 h-4"></i>
                 <span>Continue</span>
               </button>
-              <button id="openQamarDemoBtn" type="button" class="px-3 py-2 rounded-xl bg-primary-soft text-primary text-xs sm:text-sm font-semibold hover:opacity-90 transition shrink-0">
-                54:40 Demo
-              </button>
+
             </div>
           </div>
 
@@ -1113,6 +1130,19 @@
                   <button data-script="uthmani" class="script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-white">Madani</button>
                   <button data-script="indopak" class="script-pill px-2 py-0.5 rounded-md text-[11px] font-semibold surface-muted">IndoPak</button>
                 </div>
+                <select id="mushafFontQuickSelect" aria-label="Mushaf text style" title="Change Mushaf text style" class="surface-muted rounded-lg px-2 py-0.5 text-[11px] font-semibold border border-[var(--border)] max-w-[142px]">
+                  <option value="modern_naskh">Modern Naskh</option>
+                  <option value="ibm_plex_modern">Modern Clean (IBM)</option>
+                  <option value="readex_modern">Modern Soft (Readex)</option>
+                  <option value="cairo_modern">Modern Bold (Cairo)</option>
+                  <option value="tajawal_modern">Modern Minimal (Tajawal)</option>
+                  <option value="kfgqpc">Classic Madani (Amiri Quran)</option>
+                  <option value="me_quran">Classic Uthmani (Scheherazade)</option>
+                  <option value="kitab">Kitab Naskh (Amiri)</option>
+                  <option value="noore_hidayat">IndoPak Naskh</option>
+                  <option value="noore_hira">IndoPak Lateef</option>
+                  <option value="nastaliq_urdu">IndoPak Nastaliq</option>
+                </select>
               </div>
             </div>
 
@@ -1224,9 +1254,10 @@
                 <div class="text-xs opacity-70">Daily Quran reading habit tracker</div>
               </div>
             </div>
-            <button id="logReadingMinBtn" type="button" class="px-3 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold shrink-0 transition">
-              + Log 5 min
-            </button>
+            <div id="liveReadingTimerBadge" class="px-3 py-1.5 rounded-full bg-primary text-xs font-semibold shrink-0 flex items-center gap-1.5" title="Reading time counts automatically while you read">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <span id="liveReadingTimerText">Auto • 00:00</span>
+            </div>
           </div>
 
           <div class="surface-card rounded-2xl p-4 flex items-center justify-between gap-4">
@@ -1271,7 +1302,7 @@
               <span id="milestoneNext" class="text-primary">7d Next Milestone</span>
             </div>
             <div class="w-full h-2.5 rounded-full surface-muted overflow-hidden">
-              <div id="milestoneBarFill" class="h-full bg-primary rounded-full transition-all duration-300" style="width: 15%"></div>
+              <div id="milestoneBarFill" class="h-full stats-bar-fill rounded-full transition-all duration-300" style="width: 15%"></div>
             </div>
           </div>
 
@@ -1618,12 +1649,18 @@
         <div>
           <label for="arabicFontSelect" class="block text-xs font-semibold opacity-75 mb-1">Arabic Font</label>
           <select id="arabicFontSelect" class="w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]">
-            <option value="kfgqpc">KFGQPC Hafs (Uthmani — Default)</option>
-            <option value="me_quran">Me Quran (Uthmani)</option>
-            <option value="kitab">Kitab (Uthmani)</option>
-            <option value="noore_hidayat">Noore Hidayat (IndoPak)</option>
-            <option value="noore_hira">Noore Hira (IndoPak)</option>
-            <option value="noore_huda">Noore Huda (IndoPak)</option>
+            <option value="modern_naskh">Modern Naskh (Clean — Default)</option>
+            <option value="ibm_plex_modern">Modern Clean (IBM Plex Arabic)</option>
+            <option value="readex_modern">Modern Soft (Readex Pro)</option>
+            <option value="cairo_modern">Modern Bold (Cairo)</option>
+            <option value="tajawal_modern">Modern Minimal (Tajawal)</option>
+            <option value="kfgqpc">Classic Madani (Amiri Quran)</option>
+            <option value="me_quran">Classic Uthmani (Scheherazade)</option>
+            <option value="kitab">Kitab Naskh (Amiri)</option>
+            <option value="noore_hidayat">IndoPak Naskh (Noore Hidayat)</option>
+            <option value="noore_hira">IndoPak Lateef (Noore Hira)</option>
+            <option value="noore_huda">IndoPak Uthmani (Noore Huda)</option>
+            <option value="nastaliq_urdu">IndoPak Nastaliq (Urdu Style)</option>
           </select>
         </div>
 
@@ -2741,11 +2778,24 @@
         } catch (_) {}
         return null;
       }
+      function getTodayDateKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             settings: state.settings,
             lastRead: state.lastRead,
+            lastSession: {
+              inReader: Boolean(state.inReader),
+              activeTab: state.activeTab || "home",
+              currentSurah: state.currentSurah || 1,
+              currentAyah: state.currentAyah || 1,
+              readerMode: state.readerMode || "wbw",
+              mushafSubMode: state.mushafSubMode || "surah",
+              mushafPage: state.mushafPage || 1
+            },
             bookmarks: state.bookmarks,
             pins: state.pins,
             notes: state.notes,
@@ -2786,7 +2836,7 @@
           translationId: "20",
           translationIds: ["20"],
           wbwLanguage: "en",
-          arabicFont: "kfgqpc",
+          arabicFont: "modern_naskh",
           tafsirSourceId: "169",
           arabicSize: 28,
           transSize: 16,
@@ -2808,7 +2858,9 @@
         myPlans: saved.myPlans || {},
         customPlans: Array.isArray(saved.customPlans) ? saved.customPlans : [],
         stats: Object.assign({
-          todayMin: 2,
+          todayMin: 0,
+          todaySec: 0,
+          lastCountDate: getTodayDateKey(),
           goalMin: 10,
           streak: 1,
           weekMinutes: [0, 0, 0, 0, 0, 0, 0],
@@ -2845,8 +2897,19 @@
       function getVerseCacheKey(surahNum) {
         return `${surahNum}_${getSelectedTranslationIds().join("-")}_${state.settings.wbwLanguage || "en"}`;
       }
-      if (state.stats.weekMinutes[todayIndex] < state.stats.todayMin) {
-        state.stats.weekMinutes[todayIndex] = state.stats.todayMin;
+      const _todayKey = getTodayDateKey();
+      if (state.stats.lastCountDate && state.stats.lastCountDate !== _todayKey) {
+        if (state.stats.todayMin > 0) state.stats.streak = (Number(state.stats.streak) || 0) + 1;
+        state.stats.todayMin = 0;
+        state.stats.todaySec = 0;
+        state.stats.lastCountDate = _todayKey;
+        state.stats.weekMinutes[todayIndex] = 0;
+      } else {
+        state.stats.lastCountDate = _todayKey;
+        state.stats.todaySec = Number(state.stats.todaySec) || 0;
+        if (state.stats.weekMinutes[todayIndex] < state.stats.todayMin) {
+          state.stats.weekMinutes[todayIndex] = state.stats.todayMin;
+        }
       }
 
       /* =====================================================================
@@ -3801,7 +3864,12 @@
         $("translationSelect").value = state.settings.translationId;
         updatePrimaryTransLabel();
         if ($("wbwLanguageSelect")) $("wbwLanguageSelect").value = state.settings.wbwLanguage || "en";
-        if ($("arabicFontSelect")) $("arabicFontSelect").value = state.settings.arabicFont || "kfgqpc";
+        const activeFontVal = state.settings.arabicFont || "modern_naskh";
+        if ($("arabicFontSelect")) $("arabicFontSelect").value = activeFontVal;
+        if ($("mushafFontQuickSelect")) {
+          $("mushafFontQuickSelect").value = activeFontVal;
+          if ($("mushafFontQuickSelect")._syncGlassTrigger) $("mushafFontQuickSelect")._syncGlassTrigger();
+        }
         if ($("transFontSizeRange")) $("transFontSizeRange").value = String(state.settings.transSize || 16);
         if ($("transFontSizeVal")) $("transFontSizeVal").textContent = `${state.settings.transSize || 16}px`;
         if ($("toggleArabic")) $("toggleArabic").checked = state.settings.showArabic !== false;
@@ -3895,7 +3963,12 @@
         if (tab === "stats") renderStatsView();
 
         $("mainViewport").scrollTop = 0;
-        if (window.__resetChromeProgress) window.__resetChromeProgress(); else document.body.classList.remove("chrome-hidden");
+        if (window.__resetChromeProgress) window.__resetChromeProgress();
+        if (window.__refreshIosScrollMetrics) {
+          window.__refreshIosScrollMetrics();
+          setTimeout(() => window.__refreshIosScrollMetrics && window.__refreshIosScrollMetrics(), 120);
+        }
+        if (!fromSync) saveState();
         scheduleIconRefresh();
         if (!fromSync && isHost()) broadcastRoomState();
       }
@@ -5947,7 +6020,7 @@
           return `
             <div class="flex flex-col items-center justify-end h-full gap-1.5">
               <div class="w-full max-w-[34px] flex-1 flex items-end justify-center">
-                <div class="w-6 sm:w-7 rounded-full transition-all duration-300 flex items-end justify-center pb-1 text-[10px] font-bold ${val > 0 ? "bg-primary text-white" : "surface-muted opacity-70"}" style="height:${val > 0 ? pct : 22}%">
+                <div class="w-6 sm:w-7 rounded-full transition-all duration-300 flex items-end justify-center pb-1 text-[10px] font-bold ${val > 0 ? "stats-bar-fill" : "surface-muted opacity-70"}" style="height:${val > 0 ? pct : 22}%">
                   ${days[idx]}
                 </div>
               </div>
@@ -6038,7 +6111,35 @@
 
         // Home quick buttons
         $("continueReadingBtn").addEventListener("click", () => openSurahReader(state.lastRead.surah, state.lastRead.ayah));
-        $("openQamarDemoBtn").addEventListener("click", () => openSurahReader(54, 40));
+        if ($("mushafFontQuickSelect")) {
+          $("mushafFontQuickSelect").addEventListener("change", (e) => {
+            if (!guardHostControl()) {
+              e.target.value = state.settings.arabicFont || "modern_naskh";
+              if (e.target._syncGlassTrigger) e.target._syncGlassTrigger();
+              return;
+            }
+            state.settings.arabicFont = e.target.value;
+            if ($("arabicFontSelect")) {
+              $("arabicFontSelect").value = state.settings.arabicFont;
+              if ($("arabicFontSelect")._syncGlassTrigger) $("arabicFontSelect")._syncGlassTrigger();
+            }
+            if (state.settings.arabicFont.startsWith("noore_") || state.settings.arabicFont === "nastaliq_urdu") {
+              state.scriptMode = "indopak";
+            } else {
+              state.scriptMode = "uthmani";
+            }
+            applyThemeAndFonts();
+            saveState();
+            if (state.inReader) {
+              if (state.readerMode === "mushaf" && state.mushafSubMode === "page") {
+                renderMushafPageView(state.mushafPage || 1);
+              } else {
+                renderReaderVerses(getLoadedSurahVerses(state.currentSurah));
+              }
+            }
+            if (isHost()) broadcastRoomState();
+          });
+        }
 
         // Home search & filters
         $("surahSearchInput").addEventListener("input", debounceFn(() => {
@@ -7094,14 +7195,7 @@ ${v.translation}
           }
         });
 
-        // Stats Events
-        $("logReadingMinBtn").addEventListener("click", () => {
-          state.stats.todayMin += 5;
-          state.stats.weekMinutes[todayIndex] = state.stats.todayMin;
-          saveState();
-          renderStatsView();
-          showToast("Added 5 minutes to today's reading");
-        });
+        // Stats Events (auto-counted live; no manual +5 min button)
         $("dailyGoalSelect").addEventListener("change", (e) => {
           state.stats.goalMin = Number(e.target.value) || 10;
           saveState();
@@ -7242,25 +7336,57 @@ ${v.translation}
         `).join("");
       }
 
+      function updateLiveReadingBadge() {
+        const el = $("liveReadingTimerText");
+        if (!el) return;
+        const mins = Number(state.stats.todayMin) || 0;
+        const secs = Number(state.stats.todaySec) || 0;
+        el.textContent = `Auto • ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+      updateLiveReadingBadge();
+
+      // Automatic per-second reading time counter (only while app is visible; auto-rolls over daily)
       setInterval(() => {
-        if (state.inReader && document.visibilityState === "visible") {
-          state.stats.todayMin += 1;
-          state.stats.weekMinutes[todayIndex] = state.stats.todayMin;
+        if (document.visibilityState !== "visible") return;
+        const curDay = getTodayDateKey();
+        if (state.stats.lastCountDate !== curDay) {
+          if (state.stats.todayMin > 0) state.stats.streak = (Number(state.stats.streak) || 0) + 1;
+          state.stats.todayMin = 0;
+          state.stats.todaySec = 0;
+          state.stats.lastCountDate = curDay;
+          state.stats.weekMinutes[new Date().getDay()] = 0;
+        }
+        state.stats.todaySec = (Number(state.stats.todaySec) || 0) + 1;
+        if (state.stats.todaySec >= 60) {
+          state.stats.todaySec = 0;
+          state.stats.todayMin = (Number(state.stats.todayMin) || 0) + 1;
+          const dIdx = new Date().getDay();
+          state.stats.weekMinutes[dIdx] = state.stats.todayMin;
+          saveState();
+          if (state.activeTab === "stats" && !state.inReader) renderStatsView();
+        } else if (state.stats.todaySec % 15 === 0) {
           saveState();
         }
-      }, 60000);
+        updateLiveReadingBadge();
+      }, 1000);
 
       /* =====================================================================
-         16. BOOTSTRAP (Desktop opens split-pane straight into Reader; Phone opens Home)
+         16. BOOTSTRAP (Always reopen the exact page/Surah/Mushaf where Host left off)
       ===================================================================== */
       applyThemeAndFonts();
       wireEvents();
       renderDesktopSurahSidebar();
       renderHomeView();
-      if (isDesktopSplit()) {
-        openSurahReader(state.lastRead.surah || 1, state.lastRead.ayah || 1, true);
+      const _lastSess = saved.lastSession;
+      if (_lastSess && _lastSess.inReader === false && _lastSess.activeTab && _lastSess.activeTab !== "reader") {
+        setActiveTab(_lastSess.activeTab, true);
       } else {
-        setActiveTab("home", true);
+        const resumeSurah = (_lastSess && _lastSess.currentSurah) || (state.lastRead && state.lastRead.surah) || 1;
+        const resumeAyah = (_lastSess && _lastSess.currentAyah) || (state.lastRead && state.lastRead.ayah) || 1;
+        if (_lastSess && _lastSess.readerMode) state.readerMode = _lastSess.readerMode;
+        if (_lastSess && _lastSess.mushafSubMode) state.mushafSubMode = _lastSess.mushafSubMode;
+        if (_lastSess && _lastSess.mushafPage) state.mushafPage = _lastSess.mushafPage;
+        openSurahReader(resumeSurah, resumeAyah, true);
       }
       applyRoleLockUI();
       updateRoomUI();
@@ -7334,11 +7460,21 @@ ${v.translation}
           return `${Math.round(ratio * 100)}%`;
         }
 
+        window.__refreshIosScrollMetrics = scheduleMetricsRefresh;
+
         function syncThumbFromViewport() {
           rafId = 0;
-          if (cachedMaxScroll <= 24) {
-            refreshMetrics();
-            if (cachedMaxScroll <= 24) return;
+          const liveMax = Math.max(0, vp.scrollHeight - vp.clientHeight);
+          if (Math.abs(liveMax - cachedMaxScroll) > 12 || cachedMaxScroll <= 24) {
+            cachedMaxScroll = liveMax;
+            cachedTravel = getThumbTravel();
+            window.__cachedMaxScroll = cachedMaxScroll;
+            const shouldHide = cachedMaxScroll <= 24;
+            if (shouldHide !== trackHidden) {
+              trackHidden = shouldHide;
+              track.classList.toggle("ios-scroll-hidden", shouldHide);
+            }
+            if (shouldHide) return;
           }
           const ratio = Math.max(0, Math.min(1, vp.scrollTop / cachedMaxScroll));
           thumb.style.transform = `translate3d(0, ${Math.round(ratio * cachedTravel)}px, 0)`;
@@ -7369,6 +7505,7 @@ ${v.translation}
         thumb.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           e.stopPropagation();
+          refreshMetrics();
           const maxScroll = vp.scrollHeight - vp.clientHeight;
           if (maxScroll <= 24) return;
           dragging = true;
@@ -7413,7 +7550,10 @@ ${v.translation}
         }
         const mo = new MutationObserver(scheduleMetricsRefresh);
         mo.observe(vp, { childList: true, subtree: false });
-        if ($("wbwContainer")) mo.observe($("wbwContainer"), { childList: true, subtree: false });
+        ["view-home", "view-reader", "view-planner", "view-topics", "view-library", "view-stats", "mushafContainer", "wbwContainer"].forEach((id) => {
+          const el = $(id);
+          if (el) mo.observe(el, { attributes: true, attributeFilter: ["class"], childList: true, subtree: false });
+        });
         setTimeout(scheduleMetricsRefresh, 150);
         setTimeout(scheduleMetricsRefresh, 600);
       })();
