@@ -1596,6 +1596,10 @@
       will-change: transform, opacity;
       transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
     }
+    #floatingBottomDock.hidden,
+    #floatingHomeOrbBtn.hidden {
+      display: none !important;
+    }
     #floatingBottomDock.chrome-is-hidden {
       transform: translate3d(-50%, 34px, 0) scale(0.92);
       opacity: 0;
@@ -1833,6 +1837,161 @@
     .autoscroll-stop-action:hover {
       filter: brightness(1.06);
     }
+
+
+    /* === iOS 27.3 Liquid Glass Agree CTA Button === */
+    .salah-glass-cta {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(238, 245, 255, 0.52) 100%) !important;
+      color: #0f172a !important;
+      border: 1px solid rgba(255, 255, 255, 0.90) !important;
+      box-shadow:
+        0 10px 26px -8px rgba(15, 23, 42, 0.18),
+        0 2px 6px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -1.5px 2px rgba(148, 163, 184, 0.24) !important;
+      backdrop-filter: blur(22px) saturate(210%);
+      -webkit-backdrop-filter: blur(22px) saturate(210%);
+      transition: transform 220ms cubic-bezier(0.32, 1.28, 0.56, 1), box-shadow 220ms ease, background 220ms ease;
+    }
+    .salah-glass-cta::before {
+      content: "";
+      position: absolute;
+      inset: 1.5px 6px auto 6px;
+      height: 46%;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+    .salah-glass-cta:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(240, 248, 255, 0.72) 100%) !important;
+      transform: translateY(-1.5px) scale(1.015);
+      box-shadow:
+        0 14px 32px -8px rgba(15, 23, 42, 0.22),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1) !important;
+    }
+    .salah-glass-cta:active {
+      transform: scale(0.96);
+    }
+    .dark .salah-glass-cta {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(148, 163, 184, 0.11) 100%) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255, 255, 255, 0.30) !important;
+      box-shadow:
+        0 12px 30px -8px rgba(0, 0, 0, 0.52),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.28) !important;
+    }
+    .dark .salah-glass-cta::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+    .dark .salah-glass-cta:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(148, 163, 184, 0.16) 100%) !important;
+    }
+
+    /* === 30 Distinct GPU-Accelerated Checkmark Animations === */
+    #salahSuccessStage { position: relative; width: 76px; height: 76px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+    #salahSuccessStage .sc-ring-1,
+    #salahSuccessStage .sc-ring-2 {
+      position: absolute; inset: 0; border-radius: 9999px; pointer-events: none; opacity: 0;
+    }
+    #salahSuccessStage .sc-badge {
+      position: relative; z-index: 2; width: 64px; height: 64px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+      will-change: transform, opacity;
+    }
+    #salahSuccessStage .sc-path {
+      stroke-dasharray: 42; stroke-dashoffset: 42;
+      animation: salahCheckDraw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    }
+    @keyframes scPopSpring { 0%{transform:scale(0.35);opacity:0} 65%{transform:scale(1.12);opacity:1} 100%{transform:scale(1);opacity:1} }
+    @keyframes scFlipY { 0%{transform:perspective(400px) rotateY(-95deg) scale(0.7);opacity:0} 70%{transform:perspective(400px) rotateY(12deg) scale(1.05);opacity:1} 100%{transform:perspective(400px) rotateY(0) scale(1);opacity:1} }
+    @keyframes scFlipX { 0%{transform:perspective(400px) rotateX(95deg) scale(0.7);opacity:0} 70%{transform:perspective(400px) rotateX(-12deg) scale(1.05);opacity:1} 100%{transform:perspective(400px) rotateX(0) scale(1);opacity:1} }
+    @keyframes scSpinBloom { 0%{transform:scale(0.2) rotate(-140deg);opacity:0} 75%{transform:scale(1.08) rotate(8deg);opacity:1} 100%{transform:scale(1) rotate(0);opacity:1} }
+    @keyframes scSpinCCW { 0%{transform:scale(0.25) rotate(140deg);opacity:0} 75%{transform:scale(1.08) rotate(-8deg);opacity:1} 100%{transform:scale(1) rotate(0);opacity:1} }
+    @keyframes scRiseFloat { 0%{transform:translateY(26px) scale(0.65);opacity:0} 65%{transform:translateY(-5px) scale(1.06);opacity:1} 100%{transform:translateY(0) scale(1);opacity:1} }
+    @keyframes scDropBounce { 0%{transform:translateY(-26px) scale(0.65);opacity:0} 65%{transform:translateY(4px) scale(1.05);opacity:1} 100%{transform:translateY(0) scale(1);opacity:1} }
+    @keyframes scLiquidSquish { 0%{transform:scale(0.4,1.3);opacity:0} 50%{transform:scale(1.16,0.88);opacity:1} 78%{transform:scale(0.95,1.05);opacity:1} 100%{transform:scale(1,1);opacity:1} }
+    @keyframes scElasticWide { 0%{transform:scale(1.35,0.45);opacity:0} 55%{transform:scale(0.90,1.12);opacity:1} 82%{transform:scale(1.04,0.97);opacity:1} 100%{transform:scale(1,1);opacity:1} }
+    @keyframes scSwingIn { 0%{transform:rotate(-28deg) scale(0.5);opacity:0} 55%{transform:rotate(12deg) scale(1.08);opacity:1} 80%{transform:rotate(-4deg) scale(0.99);opacity:1} 100%{transform:rotate(0) scale(1);opacity:1} }
+    @keyframes scSlideLeft { 0%{transform:translateX(28px) scale(0.7);opacity:0} 70%{transform:translateX(-4px) scale(1.05);opacity:1} 100%{transform:translateX(0) scale(1);opacity:1} }
+    @keyframes scSlideRight { 0%{transform:translateX(-28px) scale(0.7);opacity:0} 70%{transform:translateX(4px) scale(1.05);opacity:1} 100%{transform:translateX(0) scale(1);opacity:1} }
+    @keyframes scZoomBreath { 0%{transform:scale(1.45);opacity:0} 65%{transform:scale(0.94);opacity:1} 100%{transform:scale(1);opacity:1} }
+    @keyframes scTiltSettle { 0%{transform:scale(0.4) skewX(-16deg);opacity:0} 65%{transform:scale(1.06) skewX(5deg);opacity:1} 100%{transform:scale(1) skewX(0);opacity:1} }
+    @keyframes scHeartbeat { 0%{transform:scale(0.3);opacity:0} 40%{transform:scale(1.14);opacity:1} 62%{transform:scale(0.94);opacity:1} 82%{transform:scale(1.06);opacity:1} 100%{transform:scale(1);opacity:1} }
+    @keyframes scRingRipple { 0%{transform:scale(0.75);opacity:0.85} 100%{transform:scale(1.75);opacity:0} }
+    @keyframes scRingDashSpin { 0%{transform:scale(0.8) rotate(0deg);opacity:0.9} 100%{transform:scale(1.55) rotate(110deg);opacity:0} }
+    @keyframes scRingPulseHold { 0%{transform:scale(0.85);opacity:0} 45%{transform:scale(1.22);opacity:0.65} 100%{transform:scale(1.52);opacity:0} }
+
+    .sc-anim-1 .sc-badge { animation: scPopSpring 0.44s ease-out forwards; }
+    .sc-anim-1 .sc-ring-1 { animation: scRingRipple 0.72s ease-out 0.1s forwards; }
+    .sc-anim-2 .sc-badge { animation: scFlipY 0.50s ease-out forwards; }
+    .sc-anim-2 .sc-ring-1 { animation: scRingRipple 0.72s ease-out 0.12s forwards; }
+    .sc-anim-3 .sc-badge { animation: scFlipX 0.50s ease-out forwards; }
+    .sc-anim-3 .sc-ring-1 { animation: scRingPulseHold 0.76s ease-out 0.1s forwards; }
+    .sc-anim-4 .sc-badge { animation: scSpinBloom 0.52s ease-out forwards; }
+    .sc-anim-4 .sc-ring-1 { animation: scRingDashSpin 0.78s ease-out 0.08s forwards; border: 2px dashed currentColor; background: transparent !important; }
+    .sc-anim-5 .sc-badge { animation: scSpinCCW 0.52s ease-out forwards; }
+    .sc-anim-5 .sc-ring-1 { animation: scRingRipple 0.70s ease-out 0.1s forwards; }
+    .sc-anim-5 .sc-ring-2 { animation: scRingRipple 0.70s ease-out 0.26s forwards; }
+    .sc-anim-6 .sc-badge { animation: scRiseFloat 0.48s ease-out forwards; }
+    .sc-anim-6 .sc-ring-1 { animation: scRingPulseHold 0.74s ease-out 0.1s forwards; }
+    .sc-anim-7 .sc-badge { animation: scDropBounce 0.48s ease-out forwards; }
+    .sc-anim-7 .sc-ring-1 { animation: scRingRipple 0.72s ease-out 0.12s forwards; }
+    .sc-anim-8 .sc-badge { animation: scLiquidSquish 0.52s ease-out forwards; }
+    .sc-anim-8 .sc-ring-1 { animation: scRingRipple 0.68s ease-out 0.08s forwards; }
+    .sc-anim-8 .sc-ring-2 { animation: scRingRipple 0.74s ease-out 0.22s forwards; }
+    .sc-anim-9 .sc-badge { animation: scElasticWide 0.52s ease-out forwards; }
+    .sc-anim-9 .sc-ring-1 { animation: scRingDashSpin 0.78s ease-out 0.1s forwards; border: 2px dotted currentColor; background: transparent !important; }
+    .sc-anim-10 .sc-badge { animation: scSwingIn 0.52s ease-out forwards; }
+    .sc-anim-10 .sc-ring-1 { animation: scRingRipple 0.72s ease-out 0.12s forwards; }
+    .sc-anim-11 .sc-badge { animation: scSlideLeft 0.46s ease-out forwards; }
+    .sc-anim-11 .sc-ring-1 { animation: scRingPulseHold 0.72s ease-out 0.1s forwards; }
+    .sc-anim-12 .sc-badge { animation: scSlideRight 0.46s ease-out forwards; }
+    .sc-anim-12 .sc-ring-1 { animation: scRingRipple 0.70s ease-out 0.1s forwards; }
+    .sc-anim-13 .sc-badge { animation: scZoomBreath 0.46s ease-out forwards; }
+    .sc-anim-13 .sc-ring-1 { animation: scRingRipple 0.70s ease-out 0.08s forwards; }
+    .sc-anim-13 .sc-ring-2 { animation: scRingRipple 0.75s ease-out 0.24s forwards; }
+    .sc-anim-14 .sc-badge { animation: scTiltSettle 0.48s ease-out forwards; }
+    .sc-anim-14 .sc-ring-1 { animation: scRingDashSpin 0.76s ease-out 0.1s forwards; border: 2px dashed currentColor; background: transparent !important; }
+    .sc-anim-15 .sc-badge { animation: scHeartbeat 0.56s ease-out forwards; }
+    .sc-anim-15 .sc-ring-1 { animation: scRingPulseHold 0.78s ease-out 0.12s forwards; }
+    .sc-anim-16 .sc-badge { animation: scPopSpring 0.44s ease-out forwards; border-radius: 22px; }
+    .sc-anim-16 .sc-ring-1 { animation: scRingRipple 0.74s ease-out 0.1s forwards; border-radius: 24px; }
+    .sc-anim-17 .sc-badge { animation: scFlipY 0.50s ease-out forwards; border-radius: 22px; }
+    .sc-anim-17 .sc-ring-1 { animation: scRingRipple 0.72s ease-out 0.12s forwards; border-radius: 24px; }
+    .sc-anim-18 .sc-badge { animation: scSpinBloom 0.50s ease-out forwards; border-radius: 20px; }
+    .sc-anim-18 .sc-ring-1 { animation: scRingRipple 0.70s ease-out 0.1s forwards; border-radius: 24px; }
+    .sc-anim-18 .sc-ring-2 { animation: scRingRipple 0.76s ease-out 0.25s forwards; border-radius: 24px; }
+    .sc-anim-19 .sc-badge { animation: scLiquidSquish 0.50s ease-out forwards; border-radius: 22px; }
+    .sc-anim-19 .sc-ring-1 { animation: scRingPulseHold 0.74s ease-out 0.1s forwards; border-radius: 24px; }
+    .sc-anim-20 .sc-badge { animation: scRiseFloat 0.48s ease-out forwards; border-radius: 22px; }
+    .sc-anim-20 .sc-ring-1 { animation: scRingDashSpin 0.76s ease-out 0.1s forwards; border: 2px solid currentColor; background: transparent !important; }
+    .sc-anim-21 .sc-badge { animation: scHeartbeat 0.54s ease-out forwards; }
+    .sc-anim-21 .sc-ring-1 { animation: scRingRipple 0.68s ease-out 0.08s forwards; }
+    .sc-anim-21 .sc-ring-2 { animation: scRingRipple 0.76s ease-out 0.24s forwards; }
+    .sc-anim-22 .sc-badge { animation: scDropBounce 0.48s ease-out forwards; border-radius: 22px; }
+    .sc-anim-22 .sc-ring-1 { animation: scRingRipple 0.72s ease-out 0.1s forwards; border-radius: 24px; }
+    .sc-anim-23 .sc-badge { animation: scElasticWide 0.50s ease-out forwards; }
+    .sc-anim-23 .sc-ring-1 { animation: scRingPulseHold 0.74s ease-out 0.1s forwards; }
+    .sc-anim-24 .sc-badge { animation: scSwingIn 0.50s ease-out forwards; border-radius: 22px; }
+    .sc-anim-24 .sc-ring-1 { animation: scRingRipple 0.72s ease-out 0.1s forwards; }
+    .sc-anim-25 .sc-badge { animation: scSpinCCW 0.50s ease-out forwards; }
+    .sc-anim-25 .sc-ring-1 { animation: scRingDashSpin 0.78s ease-out 0.08s forwards; border: 2px dashed currentColor; background: transparent !important; }
+    .sc-anim-26 .sc-badge { animation: scZoomBreath 0.48s ease-out forwards; border-radius: 22px; }
+    .sc-anim-26 .sc-ring-1 { animation: scRingRipple 0.72s ease-out 0.1s forwards; border-radius: 24px; }
+    .sc-anim-27 .sc-badge { animation: scFlipX 0.50s ease-out forwards; border-radius: 22px; }
+    .sc-anim-27 .sc-ring-1 { animation: scRingRipple 0.70s ease-out 0.1s forwards; }
+    .sc-anim-27 .sc-ring-2 { animation: scRingRipple 0.76s ease-out 0.24s forwards; }
+    .sc-anim-28 .sc-badge { animation: scTiltSettle 0.48s ease-out forwards; }
+    .sc-anim-28 .sc-ring-1 { animation: scRingRipple 0.70s ease-out 0.1s forwards; }
+    .sc-anim-29 .sc-badge { animation: scSlideLeft 0.46s ease-out forwards; border-radius: 22px; }
+    .sc-anim-29 .sc-ring-1 { animation: scRingPulseHold 0.74s ease-out 0.1s forwards; }
+    .sc-anim-30 .sc-badge { animation: scPopSpring 0.46s ease-out forwards; }
+    .sc-anim-30 .sc-ring-1 { animation: scRingDashSpin 0.78s ease-out 0.08s forwards; border: 2px dotted currentColor; background: transparent !important; }
+    .sc-anim-30 .sc-ring-2 { animation: scRingRipple 0.74s ease-out 0.20s forwards; }
 
   </style>
 </head>
@@ -2997,37 +3156,38 @@
 
   <!-- ================= MODAL: CREATE CUSTOM PLAN ================= -->
   
-  <!-- Gentle Salah Reminder Popup on App Open -->
+  <!-- Gentle Rotating Islamic Reminder Popup on App Open (200 Messages, 40 Buttons, 30 Checkmark Animations) -->
   <div id="salahReminderModal" class="hidden fixed inset-0 popup-backdrop-blur z-[85] flex items-center justify-center p-4 transition-opacity duration-200">
-    <div class="salah-pop-card salah-liquid-glass-card w-full max-w-[332px] rounded-[30px] px-7 py-7 text-center safe-bottom">
+    <div class="salah-pop-card salah-liquid-glass-card w-full max-w-[348px] rounded-[32px] px-7 py-7 text-center safe-bottom">
       <!-- Prompt View -->
       <div id="salahPromptView" class="relative z-10 space-y-4">
         <div class="arabic-uthmani text-[26px] leading-snug opacity-85" dir="rtl">السَّلَامُ عَلَيْكُمْ</div>
         <div class="salah-glass-divider"></div>
         <div class="space-y-1.5">
-          <h3 class="text-[18px] font-bold tracking-[-0.02em]">Don't forget your Salah</h3>
-          <p class="text-[13px] leading-relaxed opacity-70">
-            May Allah accept your prayers and bless you.
+          <h3 id="salahReminderTitle" class="text-[18px] font-bold tracking-[-0.02em]">Guard Your Salah</h3>
+          <p id="salahReminderBody" class="text-[13px] leading-relaxed opacity-75">
+            Salah is the first deed you will be questioned about on the Day of Judgment.
           </p>
         </div>
         <div class="pt-1.5">
           <button id="salahConfirmBtn" type="button" class="salah-glass-cta w-full py-3 px-5 rounded-full text-[13.5px] font-semibold tracking-[-0.01em] flex items-center justify-center">
-            <span>Ok, I will pray</span>
+            <span id="salahConfirmBtnText">Ok, I will pray</span>
           </button>
         </div>
       </div>
 
-      <!-- Animated Green Checkmark Success View -->
+      <!-- 30-Variant Animated Liquid Glass Checkmark Success View -->
       <div id="salahSuccessView" class="relative z-10 hidden py-6 space-y-3">
-        <div class="relative w-16 h-16 mx-auto flex items-center justify-center">
-          <span class="salah-check-ring absolute inset-0 rounded-full bg-emerald-400/35"></span>
-          <div class="salah-check-circle w-16 h-16 rounded-full bg-emerald-500 shadow-lg flex items-center justify-center" style="box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);">
+        <div id="salahSuccessStage" class="sc-anim-1" style="color:#10b981;">
+          <span id="salahRing1" class="sc-ring-1"></span>
+          <span id="salahRing2" class="sc-ring-2"></span>
+          <div id="salahBadge" class="sc-badge">
             <svg viewBox="0 0 36 36" class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
-              <path class="salah-check-path" d="M8.5 18.5 L15 25 L27.5 11.5" />
+              <path id="salahCheckPath" class="sc-path" d="M8.5 18.5 L15 25 L27.5 11.5" />
             </svg>
           </div>
         </div>
-        <div class="text-base font-bold tracking-tight" style="color: #059669;">Ameen</div>
+        <div id="salahSuccessWord" class="text-base font-bold tracking-tight" style="color: #059669;">Ameen</div>
       </div>
     </div>
   </div>
@@ -9478,12 +9638,79 @@ ${v.translation}
             } catch (_) {}
           });
         }
+        // 200 Authentic Rotating Islamic Reminders + 40 Agree Labels + 30 Checkmark Animations (Zero-Repeat Shuffle Bags)
+        const SALAH_REMINDERS_200 = [["Guard Your Salah", "Salah is the first deed you will be questioned about on the Day of Judgment."], ["Do Not Delay Prayer", "Answer the call of Allah before the distractions of this world steal your time."], ["Peace in Sujood", "You are closest to your Lord when your forehead rests on the ground in prostration."], ["Stand Before Your Lord", "Five brief moments with Allah bring light to your entire day."], ["Establish Your Prayer", "Salah protects the heart from indecency, heedlessness, and wrongdoing."], ["Never Miss a Prayer", "No task in this temporary world is more urgent than standing before Allah."], ["Pray with Presence", "Slow down your recitation and remember who you are speaking to in Salah."], ["Light on the Last Day", "Whoever guards their prayers will have light and salvation on the Day of Judgment."], ["Return to the Prayer Mat", "Whenever your heart feels heavy, find rest and mercy in Salah."], ["Honor the Times of Prayer", "The most beloved deed to Allah is prayer offered on time."], ["Renew Your Wudu", "Wash away the dust of this world and stand pure before the Almighty."], ["Protect Your Fajr", "Whoever prays Fajr enters the day under the protection of Allah."], ["Guard Your Asr", "Do not let the busyness of the afternoon make you neglect your Asr prayer."], ["Make Salah Your Anchor", "When everything around you shakes, Salah keeps your soul steady."], ["Bow with Humility", "True honor belongs to the servant who humbles themselves before Allah."], ["Pray as Your Last", "Offer every Salah as if it were your final farewell before meeting your Lord."], ["Wash Away Sins", "The five daily prayers cleanse the believer just as a flowing river washes away dirt."], ["Seek Help Through Salah", "Turn to patience and prayer whenever hardship presses upon your heart."], ["Do Not Rush Sujood", "Stay a moment longer in prostration and pour your worries out to Allah."], ["A Pillar of Faith", "Guard your Salah firmly, for it is the pillar that holds your faith upright."], ["Sweetness of Worship", "Real tranquility is not found in screens or noise, but in sincere prayer."], ["Answer the Adhan", "When the call to prayer rises, leave what is passing for what is eternal."], ["Remember Allah in Salah", "Establish prayer so that your heart stays alive with the remembrance of Allah."], ["Wake for Your Lord", "Sleep is sweet, yet standing before Allah at dawn is far greater in reward."], ["Keep Your Heart Focused", "Leave worldly worries outside the prayer mat and speak directly to your Creator."], ["Mercy Descends in Prayer", "Every bow and prostration raises your rank and erases a sin."], ["Do Not Postpone", "Saying 'later' is a trap; stand up and pray while you still have breath."], ["Your Direct Connection", "You need no intermediary to speak to Allah; simply stand in Salah."], ["Strengthen Your Soul", "Just as the body needs food every day, the soul needs the five daily prayers."], ["A Shield for the Believer", "Consistent prayer builds discipline that protects you in every part of life."], ["Pause for Eternity", "Step away from worldly rush for five minutes and invest in your eternal home."], ["Humble Your Heart", "Success belongs to the believers who are humble and attentive in their prayers."], ["End Your Day with Isha", "Seal your night with Isha and sleep with a heart grateful to Allah."], ["Begin with Bismillah", "Enter every prayer seeking Allah's forgiveness, guidance, and acceptance."], ["Consistency Over Perfection", "Keep guarding every single prayer, even when your energy feels low."], ["Your Best Companion", "Money and status stay behind, but your Salah walks with you into the grave."], ["Speak to Al-Mujeeb", "The One who hears every whisper is waiting for you to call upon Him in prayer."], ["Do Not Trade Akhirah", "Never sacrifice an obligatory prayer for a passing worldly gain."], ["Refresh Your Intention", "Stand for Salah solely for the pleasure of Allah, not for habit or praise."], ["A Fountain of Barakah", "Blessings flow into the time of the one who puts Allah's prayer first."], ["Find Relief in Prayer", "Before complaining to people, place your forehead on the ground and ask Allah."], ["Guard the Middle Prayer", "Stand before Allah with devotion and protect every appointed time of Salah."], ["Let Your Heart Rest", "True rest for the weary soul is found in remembering Allah in prayer."], ["Keep the Promise", "Every Salah is a renewal of your covenant with your Creator."], ["Never Abandon Salah", "Even if you fall into a mistake, run back to Salah and ask Allah to forgive you."], ["Walk Toward Light", "Every step taken toward prayer is written as a good deed and erases a fault."], ["Stay Steadfast in Prayer", "Ask Allah daily to make you and your family steadfast in establishing Salah."], ["Treasures in Sujood", "No sincere tear shed in prostration is ever wasted with Allah."], ["Choose Obedience Now", "Put your phone down, make wudu, and honor your meeting with Allah."], ["A Gift from Above", "Salah is not a burden; it is a daily gift of mercy from the Lord of the Worlds."], ["This Life Is Not Forever", "Every breath brings you closer to the Akhirah, so prepare for your eternal home."], ["Remember the Hereafter", "This world is a brief bridge to cross, never a permanent home to settle in."], ["Live as a Traveler", "Pass through this world lightly and carry only deeds that will benefit you after death."], ["The Dunya Will Fade", "Everything you see today will vanish, while what is with Allah remains forever."], ["Prepare for the Meeting", "One day every soul will stand alone before Allah; let your deeds speak well for you."], ["Time Is Your Capital", "Each passing hour never returns, so spend it in what pleases your Lord."], ["Remember Death Often", "Recalling the end of this life softens the heart and weakens love for sin."], ["Build for Eternity", "Invest your energy in the Hereafter, for its reward never ends or decays."], ["Every Soul Shall Taste Death", "No wealth or power can delay the appointed hour, so stay ready at all times."], ["Do Not Be Deceived", "The glitter of this world is temporary, while the Akhirah is better and more lasting."], ["What Will You Bring?", "Only a sound heart and righteous deeds will benefit you on the Day of Judgment."], ["Short Days, Long Journey", "This life feels like a single afternoon compared to eternity in the Hereafter."], ["Guard Your Book of Deeds", "Write in your record today what you will be happy to read before Allah."], ["Seek Jannah First", "Make Paradise your highest ambition and Allah will put peace in your heart."], ["Fear the Fire", "Shield yourself from the Fire even with a kind word, sincere charity, and prayer."], ["Nothing Stays Behind", "Only three things follow you beyond the grave: ongoing charity, beneficial knowledge, and righteous prayer."], ["A Fleeting Shadow", "This world is like the shade of a tree where a traveler rests briefly and moves on."], ["Wake Up Before It Ends", "Do not wait for tomorrow to repent, for tomorrow is promised to no one."], ["Weigh Your Actions Today", "Hold yourself accountable now before your deeds are weighed on the Scale."], ["Paradise Awaits the Patient", "Endure the brief struggle of obedience today for eternal joy tomorrow."], ["Your Real Home", "Do not sell an eternal Paradise for a few moments of temporary pleasure."], ["The Grave Is a Reality", "Illuminate your future resting place with Salah, Quran, and sincere repentance."], ["Every Atom Counts", "Even the smallest act of goodness is seen by Allah and preserved for you."], ["Leave What Harms You", "Walk away from anything that makes you ashamed to meet Allah."], ["The Hour Is Drawing Near", "Every sunset means one less day in this world and one step closer to the next."], ["Value Your Youth", "Use your strength and health in obedience before weakness and old age arrive."], ["Value Your Free Time", "Two blessings many people waste are good health and spare time."], ["Sincere Repentance", "Turn back to Allah while the door of mercy is still wide open."], ["Do Not Chase Shadows", "Whoever makes the Akhirah their main concern will find Allah suffices their worldly needs."], ["A Day of Truth", "On the Day of Resurrection, every hidden intention will be brought to light."], ["Plant Seeds for Jannah", "Say SubhanAllah, Alhamdulillah, and Allahu Akbar to plant trees in Paradise."], ["This World Is a Test", "Ease and hardship are both trials to reveal who stays faithful to Allah."], ["Stay Ready Always", "Live in such a way that you would not fear if your final moment arrived today."], ["Look Beyond Today", "A wise believer measures every choice by how it affects their Akhirah."], ["Your True Wealth", "Your real wealth is not what you store in banks, but what you send ahead for Allah."], ["Mercy on the Last Day", "Show mercy to people on earth so the Most Merciful shows mercy to you."], ["Do Not Delay Tawbah", "A single sincere tear of regret can erase mountains of past mistakes."], ["Keep Your Heart Detached", "Hold the Dunya in your hand, never in your heart."], ["The Promise of Allah Is True", "Never doubt the Day of Recompense; Allah never breaks His promise."], ["Strive for Excellence", "Work for this life with honesty, but strive for the Hereafter with all your heart."], ["Remember the Bridge", "Light your path across the Sirat with steadfast faith and consistent prayer."], ["No Regret in Obedience", "Nobody in the Akhirah will ever regret a moment spent remembering Allah."], ["Guard Your Eyes and Tongue", "Every glance and every word is recorded and will be accounted for."], ["Peace Beyond Measure", "In Paradise there is no fatigue, no sorrow, and no fear—only eternal peace."], ["Choose Lasting Joy", "A moment of patience against sin saves you from years of regret."], ["Remember Who Owns Time", "Allah gave you today as a fresh chance to earn His pleasure."], ["Do Not Waste Your Life", "Fill your days with purpose, worship, and benefit to others."], ["Every Night Ends", "Just as dawn breaks after darkness, the believer's hardship ends in eternal relief."], ["Prepare Your Answer", "When asked how you spent your life, let your answer be filled with obedience."], ["Eyes on Eternity", "Keep your gaze fixed on meeting Allah with a pure and grateful heart."], ["Destroy Shaytan's Whispers", "Seek refuge in Allah the moment an evil thought knocks on your heart."], ["Shaytan Is Your Open Enemy", "Never treat his whispers as harmless; fight them with remembrance of Allah."], ["Defeat Laziness Now", "When Shaytan tells you to delay prayer, rise immediately and prove him wrong."], ["His Plot Is Weak", "The schemes of Shaytan are fragile before a servant who truly relies on Allah."], ["Starve Your Desires", "Do not feed tempting thoughts; cut them off at the first glance and move away."], ["Say A'udhu Billah", "Seeking refuge in Allah from the accursed Shaytan is your strongest shield."], ["Do Not Walk in His Footsteps", "Sin begins with one small compromise, so close the door before it opens."], ["Shaytan Fears Dhikr", "Keep your tongue moist with the remembrance of Allah and Shaytan retreats."], ["Break the Chain of Habit", "Every time you say no to sin for Allah's sake, your iman grows stronger."], ["Never Despair of Mercy", "Shaytan wants you to feel hopeless after a sin; turn to Allah and defeat him."], ["Guard Your Gaze", "Lowering your gaze protects your heart from arrows of temptation."], ["Fill Your Mind with Quran", "A heart occupied with the words of Allah leaves no room for Shaytan."], ["Stay Away from Isolation", "Shaytan preys on the lonely and idle; keep busy with righteous company and work."], ["Refuse His Excuses", "Do not listen when he says 'just this once'—obedience is always worth more."], ["Crush Pride Early", "Arrogance was the first sin of Shaytan; stay humble before Allah and people."], ["Control Your Anger", "Anger is a spark from Shaytan; calm it with silence, wudu, and seeking refuge."], ["Protect Your Private Moments", "True faith shines brightest when you avoid sin while nobody else is watching."], ["Watch Your Tongue", "Shaytan loves backbiting and harsh words; speak good or remain silent."], ["Replace Evil with Good", "Follow any slip with a sincere good deed and repentance to erase it."], ["Shaytan Has No Authority", "He can only invite you; he has zero power over those who trust in Allah."], ["Stay Alert Every Day", "Your enemy never sleeps, so keep your shield of Salah and morning adhkar raised."], ["Choose Truth Over Impulse", "A passing urge fades in minutes, while the honor of self-control stays forever."], ["Recite Ayat al-Kursi", "Guard yourself morning, evening, and before sleep with the verses of protection."], ["Beware of Procrastination", "Shaytan's favorite word is 'tomorrow'—do the good deed right now."], ["Purify Your Screen", "Avoid every sight and sound that weakens your heart and invites Shaytan."], ["Strengthen Your Will", "Ask Allah for firmness of heart, for no one succeeds without His help."], ["Do Not Justify Sin", "Call wrong by its real name, repent sincerely, and walk firmly away."], ["Make Your Home a Fortress", "Recite Quran in your home so Shaytan flees from its walls."], ["Seek Good Companions", "Righteous friends remind you of Allah when Shaytan tries to pull you down."], ["Guard Your Thoughts", "Watch what enters your mind, because thoughts become actions and habits."], ["Win the Daily Battle", "Every time you choose Salah over comfort, you strike a blow against Shaytan."], ["Hold Fast to Sincerity", "Shaytan cannot corrupt the sincere servants who seek only Allah's face."], ["Turn Away from Idle Talk", "Avoid gossip, arguments, and distractions that harden the heart."], ["Remember Allah Is Watching", "Awareness of Allah's sight destroys temptation before it can take root."], ["Never Give Up Fighting", "Even if you stumble, stand right back up, make tawbah, and keep moving forward."], ["Shaytan Promises Poverty", "He threatens you with loss when you give charity, while Allah promises abundance."], ["Keep Your Night Pure", "End your night with dhikr and forgiveness instead of mindless scrolling."], ["Close the Gates of Temptation", "Do not test your own weakness; stay far away from places that lead to sin."], ["Seek Allah's Protection", "Begin your day with the morning remembrances to walk under divine protection."], ["Overcome Doubts with Knowledge", "Shaytan thrives on ignorance; learn your faith and recite the Quran with understanding."], ["Stay Grateful Always", "Shaytan vowed to make people ungrateful; defeat him by saying Alhamdulillah."], ["Do Not Envy Others", "Envy burns away good deeds; wish goodness for others and trust Allah's decree."], ["Stay Firm Against Whispers", "Ignore intrusive doubts and keep your focus on obeying Allah."], ["Protect Your Heart's Peace", "Sin brings restlessness, while obedience brings deep and lasting serenity."], ["Act Before Regret", "Pause for five seconds before any temptation and remember Allah is watching."], ["Be Stronger Than Your Nafs", "True courage is mastering your own desires for the sake of Allah."], ["Let Istighfar Cleanse You", "Saying Astaghfirullah sincerely breaks Shaytan's hold on your heart."], ["Stand Firm in Truth", "Never trade your principles for approval from people."], ["Guard Your Morning", "Win the first hour of your day with Fajr and Quran, and Shaytan loses his grip."], ["Victory Belongs to the Believers", "With Tawhid, Salah, and remembrance of Allah, Shaytan can never defeat you."], ["Worship Allah Alone", "La ilaha illallah: none has the right to be worshiped in truth except Allah alone."], ["He Has No Partner", "Allah is One without equal, without rival, and without any need of His creation."], ["Rely Only on Allah", "Place your complete trust in Allah, for He alone controls every outcome."], ["Ask Allah Directly", "Call upon Allah alone in ease and hardship, for only He can answer every prayer."], ["Purity of Intention", "Direct every prayer, charity, and sacrifice solely for the sake of Allah."], ["He Is the Only Creator", "Every star in the sky and every beat of your heart exists by Allah's command alone."], ["Fear Allah Alone", "Do not fear creation when the Creator of the heavens and earth is with you."], ["Hope Only in Him", "Attach your heart to the Ever-Living who never dies, rather than fragile creation."], ["Tawhid Is the Key", "Pure monotheism is the foundation of faith and the key to eternal Paradise."], ["Allah Is Al-Razzaq", "Your provision is written by Allah alone; no human can withhold what He decrees for you."], ["Seek Help from Him Alone", "You alone we worship, and You alone we ask for help."], ["Love Allah Above All", "Let love for Allah guide every decision, relationship, and dream in your life."], ["He Knows Every Secret", "Nothing in the heavens or earth is hidden from Allah, the All-Hearing and All-Seeing."], ["Free Your Heart", "Worshiping Allah alone frees you from being a slave to people's opinions and desires."], ["Gratitude Belongs to Him", "Every blessing you enjoy comes from Allah alone, so thank Him with heart and action."], ["He Is Near to You", "Allah is closer to His servant than their own jugular vein and hears every silent dua."], ["Submit to His Wisdom", "Trust Allah's decree even when you do not yet understand the wisdom behind it."], ["Allah Is As-Samad", "All of creation depends completely upon Allah, while He depends on no one."], ["Keep Your Faith Pure", "Guard your heart from showing off and seek only the reward that is with Allah."], ["He Guides Whom He Wills", "Ask Allah daily to keep your heart firm upon pure Tawhid and straight guidance."], ["Only Allah Can Benefit or Harm", "If all people gathered to harm or help you, they could only do what Allah has written."], ["Glorify Your Lord", "Exalted is Allah far above anything that people associate with Him."], ["True Strength Is Tawakkul", "Tie your camel with honest effort, then leave the entire result to Allah alone."], ["He Is the First and the Last", "Before anything existed, Allah was; and after everything ends, Allah remains."], ["Honor His Names", "Call upon Allah by His most beautiful names: Al-Rahman, Al-Rahim, Al-Ghafur, Al-Wadud."], ["Patience for His Sake", "Be patient with Allah's decree, for He never wrongs any servant even by an atom's weight."], ["Live by La ilaha illallah", "Let the testimony of Allah's Oneness shape your character, honesty, and worship."], ["He Is Your Best Protector", "Sufficient for us is Allah, and He is the best Disposer of affairs."], ["Turn Only to Him in Grief", "Complain of your sorrow and distress to Allah alone, for He heals every broken heart."], ["Worship Without Compromise", "Never bow your heart to wealth, fame, or status—bow only to Allah."], ["Allah Loves the Sincere", "A small deed done purely for Allah outweighs mountains done to impress people."], ["He Is Al-Hakim", "Every command of Allah carries perfect wisdom and mercy for His servants."], ["Remember His Greatness", "The heavens and the earth are held in place by His power alone."], ["Seek His Pleasure First", "Whoever seeks Allah's pleasure above people's approval will be honored by Allah."], ["No Refuge Except in Him", "There is no escape and no safety from Allah except by turning back to Him."], ["Allah Is Al-Ghafur", "No matter how great your sins are, Allah's mercy is far greater when you repent sincerely."], ["Obey Him with Love", "True obedience flows from loving Allah, hoping in His mercy, and revering His majesty."], ["He Answers the Sincere", "Raise your hands with certainty, for Allah is shy to return empty hands raised to Him."], ["Your Purpose Is Clear", "You were created to know Allah, worship Him alone, and live a purposeful life."], ["Stand Firm on Tawhid", "Hold tightly to the rope of Allah and never let doubts shake your certainty."], ["He Is Al-Shafi", "Every cure for body and soul comes solely by the permission of Allah."], ["Do Not Rely on Luck", "Believers do not trust superstition or charms; they trust Allah alone."], ["Praise Him in Every State", "Say Alhamdulillah in times of joy and in times of trial, for Allah is always worthy of praise."], ["Allah Is Al-Qayyum", "He neither sleeps nor tires; He sustains every creature at every single moment."], ["Keep Your Dua Alive", "Dua is the essence of worship because it proves your total dependence on Allah."], ["Walk with Taqwa", "Be mindful of Allah wherever you are, and He will make a way out of every difficulty."], ["He Never Forgets You", "Even when the whole world forgets you, your Lord sees every tear and effort."], ["Sincerity Brings Light", "Purify your heart for Allah alone and He will fill your life with clarity."], ["All Dominion Is His", "To Allah belongs the kingdom of the heavens and the earth, and to Him is our return."], ["Die Upon Tawhid", "Ask Allah to grant you a good ending with La ilaha illallah as your final words."]];
+        const SALAH_BUTTONS_40 = ["Ok, I will pray", "InshaAllah, I will pray", "Yes, I will guard my Salah", "I will not miss my prayer", "With Allah's help, I will", "Ameen, I will stay steadfast", "Bismillah, I am ready", "I choose the Akhirah", "I turn back to Allah", "I will answer the call", "Yes, I will stand for Salah", "May Allah keep me firm", "I seek refuge in Allah", "My heart belongs to Allah", "I will defeat laziness today", "Salah comes first, InshaAllah", "I trust in Allah alone", "Ameen, guide my heart", "I will protect my prayer", "Yes, this life is temporary", "I will remember my Lord", "O Allah, help me obey You", "I will pray on time", "Strength is only from Allah", "I choose obedience today", "Yes, I will stay mindful", "May Allah accept from us", "I will not let Shaytan win", "My Lord is enough for me", "I will honor my Salah", "Ameen, keep me on Tawhid", "I am ready to remember Allah", "Yes, I will prepare for Akhirah", "I will guard my heart", "All praise belongs to Allah", "I commit to my prayers", "May Allah grant us sincerity", "I will rise for prayer", "InshaAllah, I will stay firm", "Alhamdulillah, I will pray"];
+        const SALAH_CHECK_ANIMS_30 = [{"cls": "sc-anim-1", "bg": "linear-gradient(145deg,#34d399,#059669)", "ring": "rgba(52,211,153,0.42)", "word": "Ameen"}, {"cls": "sc-anim-2", "bg": "linear-gradient(145deg,#2dd4bf,#0d9488)", "ring": "rgba(45,212,191,0.42)", "word": "InshaAllah"}, {"cls": "sc-anim-3", "bg": "linear-gradient(145deg,#4ade80,#16a34a)", "ring": "rgba(74,222,128,0.42)", "word": "BarakAllahu Feek"}, {"cls": "sc-anim-4", "bg": "linear-gradient(145deg,#38bdf8,#0284c7)", "ring": "rgba(56,189,248,0.42)", "word": "Ameen"}, {"cls": "sc-anim-5", "bg": "linear-gradient(145deg,#10b981,#047857)", "ring": "rgba(16,185,129,0.45)", "word": "Alhamdulillah"}, {"cls": "sc-anim-6", "bg": "linear-gradient(145deg,#22c55e,#15803d)", "ring": "rgba(34,197,94,0.44)", "word": "MashaAllah"}, {"cls": "sc-anim-7", "bg": "linear-gradient(145deg,#14b8a6,#0f766e)", "ring": "rgba(20,184,166,0.44)", "word": "Ameen"}, {"cls": "sc-anim-8", "bg": "linear-gradient(145deg,#34d399,#0d9488)", "ring": "rgba(52,211,153,0.40)", "word": "SubhanAllah"}, {"cls": "sc-anim-9", "bg": "linear-gradient(145deg,#22d3ee,#0284c7)", "ring": "rgba(34,211,238,0.40)", "word": "Bismillah"}, {"cls": "sc-anim-10", "bg": "linear-gradient(145deg,#34d399,#15803d)", "ring": "rgba(52,211,153,0.42)", "word": "Ameen"}, {"cls": "sc-anim-11", "bg": "linear-gradient(145deg,#2dd4bf,#059669)", "ring": "rgba(45,212,191,0.44)", "word": "InshaAllah"}, {"cls": "sc-anim-12", "bg": "linear-gradient(145deg,#4ade80,#059669)", "ring": "rgba(74,222,128,0.42)", "word": "JazakAllahu Khayran"}, {"cls": "sc-anim-13", "bg": "linear-gradient(145deg,#10b981,#0f766e)", "ring": "rgba(16,185,129,0.42)", "word": "Ameen"}, {"cls": "sc-anim-14", "bg": "linear-gradient(145deg,#38bdf8,#059669)", "ring": "rgba(56,189,248,0.40)", "word": "Alhamdulillah"}, {"cls": "sc-anim-15", "bg": "linear-gradient(145deg,#34d399,#047857)", "ring": "rgba(52,211,153,0.45)", "word": "Ameen"}, {"cls": "sc-anim-16", "bg": "linear-gradient(145deg,#22c55e,#0d9488)", "ring": "rgba(34,197,94,0.42)", "word": "InshaAllah"}, {"cls": "sc-anim-17", "bg": "linear-gradient(145deg,#2dd4bf,#0284c7)", "ring": "rgba(45,212,191,0.40)", "word": "Bismillah"}, {"cls": "sc-anim-18", "bg": "linear-gradient(145deg,#10b981,#16a34a)", "ring": "rgba(16,185,129,0.44)", "word": "Ameen"}, {"cls": "sc-anim-19", "bg": "linear-gradient(145deg,#4ade80,#0d9488)", "ring": "rgba(74,222,128,0.42)", "word": "BarakAllahu Feek"}, {"cls": "sc-anim-20", "bg": "linear-gradient(145deg,#14b8a6,#059669)", "ring": "rgba(20,184,166,0.44)", "word": "Ameen"}, {"cls": "sc-anim-21", "bg": "linear-gradient(145deg,#34d399,#0284c7)", "ring": "rgba(52,211,153,0.40)", "word": "MashaAllah"}, {"cls": "sc-anim-22", "bg": "linear-gradient(145deg,#22c55e,#047857)", "ring": "rgba(34,197,94,0.45)", "word": "Alhamdulillah"}, {"cls": "sc-anim-23", "bg": "linear-gradient(145deg,#2dd4bf,#15803d)", "ring": "rgba(45,212,191,0.42)", "word": "Ameen"}, {"cls": "sc-anim-24", "bg": "linear-gradient(145deg,#38bdf8,#0d9488)", "ring": "rgba(56,189,248,0.42)", "word": "InshaAllah"}, {"cls": "sc-anim-25", "bg": "linear-gradient(145deg,#10b981,#15803d)", "ring": "rgba(16,185,129,0.45)", "word": "SubhanAllah"}, {"cls": "sc-anim-26", "bg": "linear-gradient(145deg,#4ade80,#15803d)", "ring": "rgba(74,222,128,0.44)", "word": "Ameen"}, {"cls": "sc-anim-27", "bg": "linear-gradient(145deg,#14b8a6,#0284c7)", "ring": "rgba(20,184,166,0.42)", "word": "Bismillah"}, {"cls": "sc-anim-28", "bg": "linear-gradient(145deg,#34d399,#16a34a)", "ring": "rgba(52,211,153,0.44)", "word": "Ameen"}, {"cls": "sc-anim-29", "bg": "linear-gradient(145deg,#22d3ee,#059669)", "ring": "rgba(34,211,238,0.42)", "word": "InshaAllah"}, {"cls": "sc-anim-30", "bg": "linear-gradient(145deg,#10b981,#059669)", "ring": "rgba(16,185,129,0.46)", "word": "Ameen"}];
+
+        function drawFromShuffleBag(storageKey, totalCount) {
+          try {
+            let bag = JSON.parse(localStorage.getItem(storageKey) || "[]");
+            if (!Array.isArray(bag) || bag.length === 0) {
+              bag = Array.from({ length: totalCount }, (_, i) => i);
+              for (let i = bag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+              }
+              const lastIdx = Number(localStorage.getItem(storageKey + "_last"));
+              if (bag.length > 1 && bag[bag.length - 1] === lastIdx) {
+                const swap = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = swap;
+              }
+            }
+            const picked = bag.pop();
+            localStorage.setItem(storageKey, JSON.stringify(bag));
+            localStorage.setItem(storageKey + "_last", String(picked));
+            return picked;
+          } catch (_) {
+            return Math.floor(Math.random() * totalCount);
+          }
+        }
+
+        window.__prepareSalahReminder = function () {
+          const rIdx = drawFromShuffleBag("aq_salah_rem_bag_v1", SALAH_REMINDERS_200.length);
+          const bIdx = drawFromShuffleBag("aq_salah_btn_bag_v1", SALAH_BUTTONS_40.length);
+          const pair = SALAH_REMINDERS_200[rIdx] || SALAH_REMINDERS_200[0];
+          const btnTxt = SALAH_BUTTONS_40[bIdx] || SALAH_BUTTONS_40[0];
+          if ($("salahReminderTitle")) $("salahReminderTitle").textContent = pair[0];
+          if ($("salahReminderBody")) $("salahReminderBody").textContent = pair[1];
+          if ($("salahConfirmBtnText")) $("salahConfirmBtnText").textContent = btnTxt;
+        };
+        window.__prepareSalahReminder();
+
         const salahConfirmBtn = $("salahConfirmBtn");
         if (salahConfirmBtn) {
+          let salahDismissing = false;
           salahConfirmBtn.addEventListener("click", () => {
+            if (salahDismissing) return;
+            salahDismissing = true;
             const pView = $("salahPromptView");
             const sView = $("salahSuccessView");
             const modalEl = $("salahReminderModal");
+            const stageEl = $("salahSuccessStage");
+            const badgeEl = $("salahBadge");
+            const ring1El = $("salahRing1");
+            const ring2El = $("salahRing2");
+            const wordEl  = $("salahSuccessWord");
+
+            const aIdx = drawFromShuffleBag("aq_salah_anim_bag_v1", SALAH_CHECK_ANIMS_30.length);
+            const anim = SALAH_CHECK_ANIMS_30[aIdx] || SALAH_CHECK_ANIMS_30[0];
+            if (stageEl) {
+              stageEl.className = anim.cls;
+              stageEl.style.color = anim.ring;
+            }
+            if (badgeEl) badgeEl.style.background = anim.bg;
+            if (ring1El) ring1El.style.background = anim.ring;
+            if (ring2El) ring2El.style.background = anim.ring;
+            if (wordEl) wordEl.textContent = anim.word;
+
+            // Restart SVG checkmark draw smoothly
+            const pathEl = $("salahCheckPath");
+            if (pathEl) {
+              pathEl.style.animation = "none";
+              void pathEl.getBoundingClientRect();
+              pathEl.style.animation = "";
+            }
+
             if (pView) pView.classList.add("hidden");
             if (sView) sView.classList.remove("hidden");
             setTimeout(() => {
@@ -9493,6 +9720,7 @@ ${v.translation}
                 if (modalEl) modalEl.style.opacity = "";
                 if (pView) pView.classList.remove("hidden");
                 if (sView) sView.classList.add("hidden");
+                salahDismissing = false;
                 if (isHost()) {
                   setActiveTab("home", true);
                 } else if (lastReceivedHostState) {
@@ -9501,7 +9729,7 @@ ${v.translation}
                   requestHostState();
                 }
               }, 200);
-            }, 820);
+            }, 840);
           });
         }
         ["audioModal", "tafsirModal", "wordModal", "settingsModal", "surahModal", "roomModal", "customPlanModal", "donateModal", "appsModal", "salahReminderModal"].forEach((id) => {
@@ -9785,7 +10013,7 @@ ${v.translation}
       renderHomeView();
       setActiveTab("home", true);
       runAutoLocationLanguage(false);
-      setTimeout(() => { openModal("salahReminderModal"); }, 260);
+      setTimeout(() => { if (typeof window.__prepareSalahReminder === "function") window.__prepareSalahReminder(); openModal("salahReminderModal"); }, 260);
       // Silently warm up the last-read Surah during idle time so clicking Continue is instant
       const _idleWarm = window.requestIdleCallback || ((cb) => setTimeout(cb, 700));
       _idleWarm(() => {
