@@ -694,6 +694,12 @@
     html.dark #wordModalRootVal {
       color: #4ade80 !important;
     }
+    #toastEl, #toastEl * {
+      color: #0b0d12 !important;
+    }
+    html.dark #toastEl, html.dark #toastEl * {
+      color: #f8fafc !important;
+    }
     .creator-dua-card {
       position: relative;
       overflow: hidden;
@@ -1065,7 +1071,7 @@
           </div>
 
           <!-- Surah Quick Switcher (shown in reader mode) -->
-          <button id="surahSwitcherBtn" type="button" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] sm:text-xs min-w-0 max-w-[115px] sm:max-w-[240px] transition">
+          <button id="surahSwitcherBtn" type="button" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] sm:text-xs min-w-[116px] sm:min-w-[138px] max-w-[185px] sm:max-w-[240px] shrink-0 transition">
             <span id="surahSwitcherLabel" class="truncate">1. Al-Fatihah</span>
             <i data-lucide="chevron-down" class="w-3 h-3 shrink-0"></i>
           </button>
@@ -1083,16 +1089,16 @@
             </span>
             <button id="viewerAudioBtn" type="button" class="px-1.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[10px] flex items-center gap-1 transition" title="Toggle Live Host Audio">
               <i id="viewerAudioIcon" data-lucide="volume-2" class="w-3 h-3 shrink-0"></i>
-              <span id="viewerAudioLabel" class="hidden sm:inline">Audio Ready</span>
+              <span id="viewerAudioLabel" class="hidden lg:inline">Audio Ready</span>
             </button>
             <button id="viewerResyncBtn" type="button" class="px-1.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[10px] flex items-center gap-1 transition" title="Re-sync with Host">
               <i data-lucide="refresh-cw" class="w-3 h-3 shrink-0"></i>
-              <span class="hidden sm:inline">Sync</span>
+              <span class="hidden lg:inline">Sync</span>
             </button>
           </div>
 
           <!-- Zoom Controls (works for both Host & Viewers; shown in Settings on small phones) -->
-          <div id="headerZoomGroup" class="hidden sm:flex items-center rounded-full bg-white/15 p-0.5 text-[10px] font-bold shrink-0" title="Zoom In / Out">
+          <div id="headerZoomGroup" class="hidden md:flex items-center rounded-full bg-white/15 p-0.5 text-[10px] font-bold shrink-0" title="Zoom In / Out">
             <button id="zoomOutBtn" type="button" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full hover:bg-white/20 flex items-center justify-center transition" aria-label="Zoom out" title="Zoom Out">
               <i data-lucide="zoom-out" class="w-3 h-3"></i>
             </button>
@@ -1105,7 +1111,7 @@
           <!-- Free4Talk Live Room Pill -->
           <button id="roomSyncPill" type="button" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] sm:text-[11px] font-semibold transition" title="Free4Talk Group Study Sync">
             <span id="roomDot" class="w-1.5 h-1.5 rounded-full bg-lime-300 animate-pulse-soft shrink-0"></span>
-            <span id="roomPillText" class="hidden sm:inline">Room Sync</span>
+            <span id="roomPillText" class="hidden md:inline">Room Sync</span>
             <span id="roomCountBadge" class="bg-black/20 px-1.5 py-0.5 rounded-full text-[9px]">1</span>
           </button>
 
@@ -1917,6 +1923,14 @@
           <input id="toggleHideSidebar" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" />
         </label>
 
+        <label class="flex items-center justify-between py-0.5 cursor-pointer">
+          <div>
+            <span class="text-xs font-semibold block">Auto Language by Location</span>
+            <span id="autoLocDetectedBadge" class="text-[10px] opacity-60">Uses timezone &amp; network region (English fallback)</span>
+          </div>
+          <input id="toggleAutoLocationLang" type="checkbox" class="w-4 h-4 accent-slate-800 dark:accent-slate-200" checked />
+        </label>
+
         <!-- Creator Salam & Du'a Card (Last Section of Settings) -->
         <div class="creator-dua-card rounded-2xl p-4 sm:p-5 text-center space-y-2.5 mt-2">
           <div class="text-base sm:text-lg font-extrabold salam-title-anim" aria-label="Assalamu Alaikum">
@@ -2139,7 +2153,7 @@
   </button>
 
   <!-- Toast Notification -->
-  <div id="toastEl" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-[80] px-3.5 py-2 rounded-full bg-primary text-white text-xs font-semibold shadow-2xl transition max-w-[92vw] flex items-center justify-center gap-1.5 whitespace-nowrap"></div>
+  <div id="toastEl" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-[80] px-4 py-2 rounded-full bg-primary text-xs font-semibold shadow-2xl transition max-w-[92vw] flex items-center justify-center gap-2 whitespace-nowrap" style="color:var(--text);"></div>
 
   <audio id="quranAudioEl" preload="auto"></audio>
   <audio id="wordAudioEl" preload="auto"></audio>
@@ -3124,7 +3138,9 @@
           darkMode: false,
           hideSidebar: true,
           autoSpeakTranslation: false,
-          autoFollowRoom: true
+          autoFollowRoom: true,
+          autoLocationLanguage: true,
+          manualLanguageChosen: false
         }, saved.settings || {}, (!saved.settings || !saved.settings._sidebarDefaultHiddenV2) ? { hideSidebar: true, _sidebarDefaultHiddenV2: true } : {}),
         lastRead: saved.lastRead || { surah: 1, ayah: 1 },
         bookmarks: Array.isArray(saved.bookmarks) ? saved.bookmarks : ["1:1", "54:40"],
@@ -3399,16 +3415,16 @@
         if (Free4Talk.sdk.isEmbedded && hostId) {
           const av = Free4Talk.createClientIframe("avatar", hostId, { width: "20px", height: "20px" });
           const nm = Free4Talk.createClientIframe("name", hostId, {
-            color: "#ffffff",
+            color: state.settings.darkMode ? "#f8fafc" : "#0b0d12",
             fontSize: "12px",
             fontWeight: "700",
-            width: "90px",
+            width: "96px",
             height: "18px"
           });
           el.appendChild(av);
           el.appendChild(nm);
           const txt = document.createElement("span");
-          txt.className = "text-white/95 font-semibold shrink-0";
+          txt.className = "opacity-80 font-semibold shrink-0";
           txt.textContent = "is controlling (Host)";
           el.appendChild(txt);
         } else {
@@ -4615,6 +4631,7 @@
         const hideSb = Boolean(state.settings.hideSidebar);
         document.body.classList.toggle("sidebar-hidden", hideSb);
         if ($("toggleHideSidebar")) $("toggleHideSidebar").checked = hideSb;
+        if ($("toggleAutoLocationLang")) $("toggleAutoLocationLang").checked = state.settings.autoLocationLanguage !== false;
         if ($("toggleTransVoice")) $("toggleTransVoice").checked = Boolean(state.settings.autoSpeakTranslation);
         const sbIcon = $("toggleSidebarIcon");
         if (sbIcon) {
@@ -7222,6 +7239,7 @@
             return;
           }
           state.settings.translationId = e.target.value;
+            state.settings.manualLanguageChosen = true;
           state.settings.translationIds = [String(e.target.value)];
           renderMultiTransChecklist();
           saveState();
@@ -7315,6 +7333,7 @@
               return;
             }
             state.settings.wbwLanguage = e.target.value;
+            state.settings.manualLanguageChosen = true;
             saveState();
             if (state.inReader) openSurahReader(state.currentSurah, state.currentAyah);
             else broadcastRoomState();
@@ -7707,6 +7726,19 @@ ${v.translation}
           applyThemeAndFonts();
           saveState();
         });
+        if ($("toggleAutoLocationLang")) {
+          $("toggleAutoLocationLang").addEventListener("change", (e) => {
+            state.settings.autoLocationLanguage = e.target.checked;
+            if (e.target.checked) {
+              state.settings.manualLanguageChosen = false;
+              saveState();
+              runAutoLocationLanguage(true);
+            } else {
+              state.settings.manualLanguageChosen = true;
+              saveState();
+            }
+          });
+        }
         $("toggleSidebarBtn").addEventListener("click", () => {
           state.settings.hideSidebar = !state.settings.hideSidebar;
           applyThemeAndFonts();
@@ -8158,6 +8190,7 @@ ${v.translation}
               return;
             }
             state.settings.wbwLanguage = newLang;
+            state.settings.manualLanguageChosen = true;
             if ($("wbwLanguageSelect")) {
               $("wbwLanguageSelect").value = newLang;
               if ($("wbwLanguageSelect")._syncGlassTrigger) $("wbwLanguageSelect")._syncGlassTrigger();
@@ -8269,6 +8302,202 @@ ${v.translation}
       wireEvents();
       renderDesktopSurahSidebar();
       renderHomeView();
+
+      // =========================================================================
+      // AUTOMATIC LOCATION-BASED LANGUAGE ENGINE (FREE4TALK / WEBRTC SAFE)
+      // Tier 1: Zero-permission Timezone + Browser Locale (0ms)
+      // Tier 2: Passive IP Country Lookup (GeoJS -> ipwho.is, 2.4s timeout)
+      // Fallback: English (Sahih International + EN WBW + EN Ibn Kathir)
+      // =========================================================================
+      const COUNTRY_LANG_MAP = {
+        BD: { trans: "161", wbw: "bn", tafsir: "164", name: "Bangladesh (Bangla)" },
+        PK: { trans: "97",  wbw: "ur", tafsir: "169", name: "Pakistan (Urdu)" },
+        IN: { trans: "122", wbw: "hi", tafsir: "169", name: "India (Hindi)" },
+        ID: { trans: "33",  wbw: "id", tafsir: "169", name: "Indonesia (Indonesian)" },
+        MY: { trans: "39",  wbw: "id", tafsir: "169", name: "Malaysia (Malay)" },
+        BN: { trans: "39",  wbw: "id", tafsir: "169", name: "Brunei (Malay)" },
+        TR: { trans: "77",  wbw: "tr", tafsir: "169", name: "Turkey (Turkish)" },
+        FR: { trans: "31",  wbw: "fr", tafsir: "169", name: "France (French)" },
+        BE: { trans: "31",  wbw: "fr", tafsir: "169", name: "Belgium (French)" },
+        DE: { trans: "27",  wbw: "de", tafsir: "169", name: "Germany (German)" },
+        AT: { trans: "27",  wbw: "de", tafsir: "169", name: "Austria (German)" },
+        CH: { trans: "27",  wbw: "de", tafsir: "169", name: "Switzerland (German)" },
+        RU: { trans: "45",  wbw: "ru", tafsir: "169", name: "Russia (Russian)" },
+        KZ: { trans: "45",  wbw: "ru", tafsir: "169", name: "Kazakhstan (Russian)" },
+        KG: { trans: "45",  wbw: "ru", tafsir: "169", name: "Kyrgyzstan (Russian)" },
+        ES: { trans: "83",  wbw: "en", tafsir: "169", name: "Spain (Spanish)" },
+        MX: { trans: "83",  wbw: "en", tafsir: "169", name: "Mexico (Spanish)" },
+        CO: { trans: "83",  wbw: "en", tafsir: "169", name: "Colombia (Spanish)" },
+        AR: { trans: "83",  wbw: "en", tafsir: "169", name: "Argentina (Spanish)" },
+        IR: { trans: "29",  wbw: "fa", tafsir: "169", name: "Iran (Persian)" },
+        AF: { trans: "118", wbw: "fa", tafsir: "169", name: "Afghanistan (Pashto)" },
+        CN: { trans: "56",  wbw: "zh", tafsir: "169", name: "China (Chinese)" },
+        TW: { trans: "56",  wbw: "zh", tafsir: "169", name: "Taiwan (Chinese)" },
+        HK: { trans: "56",  wbw: "zh", tafsir: "169", name: "Hong Kong (Chinese)" },
+        JP: { trans: "35",  wbw: "en", tafsir: "169", name: "Japan (Japanese)" },
+        KR: { trans: "36",  wbw: "en", tafsir: "169", name: "Korea (Korean)" },
+        IT: { trans: "153", wbw: "en", tafsir: "169", name: "Italy (Italian)" },
+        PT: { trans: "43",  wbw: "en", tafsir: "169", name: "Portugal (Portuguese)" },
+        BR: { trans: "43",  wbw: "en", tafsir: "169", name: "Brazil (Portuguese)" },
+        NL: { trans: "144", wbw: "en", tafsir: "169", name: "Netherlands (Dutch)" },
+        KE: { trans: "49",  wbw: "en", tafsir: "169", name: "Kenya (Swahili)" },
+        TZ: { trans: "49",  wbw: "en", tafsir: "169", name: "Tanzania (Swahili)" },
+        BA: { trans: "126", wbw: "en", tafsir: "169", name: "Bosnia (Bosnian)" },
+        AL: { trans: "89",  wbw: "sq", tafsir: "169", name: "Albania (Albanian)" },
+        XK: { trans: "89",  wbw: "sq", tafsir: "169", name: "Kosovo (Albanian)" },
+        TH: { trans: "51",  wbw: "en", tafsir: "169", name: "Thailand (Thai)" },
+        SO: { trans: "46",  wbw: "en", tafsir: "169", name: "Somalia (Somali)" },
+        UZ: { trans: "55",  wbw: "ru", tafsir: "169", name: "Uzbekistan (Uzbek)" },
+        AZ: { trans: "75",  wbw: "tr", tafsir: "169", name: "Azerbaijan (Azerbaijani)" },
+        SA: { trans: "20",  wbw: "en", tafsir: "14",  name: "Saudi Arabia (Arabic Tafsir)" },
+        EG: { trans: "20",  wbw: "en", tafsir: "14",  name: "Egypt (Arabic Tafsir)" },
+        AE: { trans: "20",  wbw: "en", tafsir: "14",  name: "UAE (Arabic Tafsir)" },
+        QA: { trans: "20",  wbw: "en", tafsir: "14",  name: "Qatar (Arabic Tafsir)" },
+        KW: { trans: "20",  wbw: "en", tafsir: "14",  name: "Kuwait (Arabic Tafsir)" },
+        BH: { trans: "20",  wbw: "en", tafsir: "14",  name: "Bahrain (Arabic Tafsir)" },
+        OM: { trans: "20",  wbw: "en", tafsir: "14",  name: "Oman (Arabic Tafsir)" },
+        JO: { trans: "20",  wbw: "en", tafsir: "14",  name: "Jordan (Arabic Tafsir)" },
+        IQ: { trans: "20",  wbw: "en", tafsir: "14",  name: "Iraq (Arabic Tafsir)" },
+        MA: { trans: "20",  wbw: "en", tafsir: "14",  name: "Morocco (Arabic Tafsir)" },
+        DZ: { trans: "20",  wbw: "en", tafsir: "14",  name: "Algeria (Arabic Tafsir)" },
+        TN: { trans: "20",  wbw: "en", tafsir: "14",  name: "Tunisia (Arabic Tafsir)" }
+      };
+
+      const TZ_TO_COUNTRY = {
+        "Asia/Dhaka": "BD", "Asia/Dacca": "BD",
+        "Asia/Karachi": "PK",
+        "Asia/Kolkata": "IN", "Asia/Calcutta": "IN",
+        "Asia/Jakarta": "ID", "Asia/Makassar": "ID", "Asia/Jayapura": "ID", "Asia/Pontianak": "ID",
+        "Asia/Kuala_Lumpur": "MY", "Asia/Kuching": "MY", "Asia/Brunei": "BN",
+        "Europe/Istanbul": "TR", "Asia/Istanbul": "TR",
+        "Europe/Paris": "FR", "Europe/Brussels": "BE",
+        "Europe/Berlin": "DE", "Europe/Vienna": "AT", "Europe/Zurich": "CH",
+        "Europe/Moscow": "RU", "Asia/Yekaterinburg": "RU", "Asia/Novosibirsk": "RU", "Asia/Almaty": "KZ", "Asia/Bishkek": "KG",
+        "Europe/Madrid": "ES", "America/Mexico_City": "MX", "America/Bogota": "CO", "America/Argentina/Buenos_Aires": "AR",
+        "Asia/Tehran": "IR", "Asia/Kabul": "AF",
+        "Asia/Shanghai": "CN", "Asia/Taipei": "TW", "Asia/Hong_Kong": "HK",
+        "Asia/Tokyo": "JP", "Asia/Seoul": "KR",
+        "Europe/Rome": "IT", "Europe/Lisbon": "PT", "America/Sao_Paulo": "BR",
+        "Europe/Amsterdam": "NL",
+        "Africa/Nairobi": "KE", "Africa/Dar_es_Salaam": "TZ",
+        "Europe/Sarajevo": "BA", "Europe/Tirane": "AL",
+        "Asia/Bangkok": "TH", "Africa/Mogadishu": "SO",
+        "Asia/Tashkent": "UZ", "Asia/Samarkand": "UZ", "Asia/Baku": "AZ",
+        "Asia/Riyadh": "SA", "Africa/Cairo": "EG", "Asia/Dubai": "AE", "Asia/Qatar": "QA",
+        "Asia/Kuwait": "KW", "Asia/Bahrain": "BH", "Asia/Muscat": "OM", "Asia/Amman": "JO",
+        "Asia/Baghdad": "IQ", "Africa/Casablanca": "MA", "Africa/Algiers": "DZ", "Africa/Tunis": "TN"
+      };
+
+      const LANG_PREFIX_TO_COUNTRY = {
+        bn: "BD", ur: "PK", hi: "IN", id: "ID", ms: "MY", tr: "TR",
+        fr: "FR", de: "DE", ru: "RU", es: "ES", fa: "IR", ps: "AF",
+        zh: "CN", ja: "JP", ko: "KR", it: "IT", pt: "BR", nl: "NL",
+        sw: "KE", bs: "BA", sq: "AL", th: "TH", so: "SO", uz: "UZ",
+        az: "AZ", ar: "SA"
+      };
+
+      function detectCountryFromLocalSignals() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+          if (tz && TZ_TO_COUNTRY[tz]) return TZ_TO_COUNTRY[tz];
+        } catch (_) {}
+        try {
+          const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]).filter(Boolean);
+          for (const raw of langs) {
+            const parts = String(raw).split(/[-_]/);
+            if (parts[1] && COUNTRY_LANG_MAP[parts[1].toUpperCase()]) return parts[1].toUpperCase();
+            const base = (parts[0] || "").toLowerCase();
+            if (base && LANG_PREFIX_TO_COUNTRY[base]) return LANG_PREFIX_TO_COUNTRY[base];
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      async function detectCountryFromIP() {
+        try {
+          const cached = sessionStorage.getItem("alquran_geo_cc_v1");
+          if (cached) return cached;
+        } catch (_) {}
+        const endpoints = [
+          { url: "https://get.geojs.io/v1/ip/country.json", pick: (d) => d && d.country },
+          { url: "https://ipwho.is/", pick: (d) => d && d.success !== false && d.country_code }
+        ];
+        for (const ep of endpoints) {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 2400) : 0;
+          try {
+            const res = await fetch(ep.url, { mode: "cors", signal: ctrl ? ctrl.signal : undefined });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const cc = String(ep.pick(data) || "").trim().toUpperCase();
+            if (cc && cc.length === 2) {
+              try { sessionStorage.setItem("alquran_geo_cc_v1", cc); } catch (_) {}
+              return cc;
+            }
+          } catch (_) {
+            clearTimeout(timer);
+          }
+        }
+        return null;
+      }
+
+      function applyLocationLanguageProfile(cc) {
+        if (!cc) return false;
+        if (state.settings.autoLocationLanguage === false || state.settings.manualLanguageChosen) return false;
+        // Never fight Host room sync if we are a Viewer following a Host
+        if (!isHost() && state.settings.autoFollowRoom && typeof roomState !== "undefined" && roomState && roomState.connected) return false;
+
+        const prof = COUNTRY_LANG_MAP[cc] || { trans: "20", wbw: "en", tafsir: "169", name: `${cc} (English)` };
+        const changed =
+          String(state.settings.translationId) !== String(prof.trans) ||
+          String(state.settings.wbwLanguage) !== String(prof.wbw) ||
+          String(state.settings.tafsirSourceId) !== String(prof.tafsir);
+
+        if ($("autoLocDetectedBadge")) {
+          $("autoLocDetectedBadge").textContent = `Detected: ${prof.name}`;
+        }
+        if (!changed) return false;
+
+        state.settings.translationId = String(prof.trans);
+        state.settings.translationIds = [String(prof.trans)];
+        state.settings.wbwLanguage = prof.wbw;
+        state.settings.tafsirSourceId = String(prof.tafsir);
+
+        if ($("translationSelect")) $("translationSelect").value = String(prof.trans);
+        if ($("wbwLanguageSelect")) {
+          $("wbwLanguageSelect").value = prof.wbw;
+          if ($("wbwLanguageSelect")._syncGlassTrigger) $("wbwLanguageSelect")._syncGlassTrigger();
+        }
+        if ($("tafsirSourceSelect")) {
+          $("tafsirSourceSelect").value = String(prof.tafsir);
+          if ($("tafsirSourceSelect")._syncGlassTrigger) $("tafsirSourceSelect")._syncGlassTrigger();
+        }
+        if ($("wordModalLangSelect")) $("wordModalLangSelect").value = prof.wbw;
+        if (typeof updatePrimaryTransLabel === "function") updatePrimaryTransLabel();
+        saveState();
+
+        if (state.inReader) {
+          openSurahReader(state.currentSurah, state.currentAyah, true);
+        } else if (isHost()) {
+          broadcastRoomState();
+        }
+        return true;
+      }
+
+      function runAutoLocationLanguage(forceNow = false) {
+        if (forceNow) {
+          state.settings.autoLocationLanguage = true;
+          state.settings.manualLanguageChosen = false;
+        }
+        if (state.settings.autoLocationLanguage === false || state.settings.manualLanguageChosen) return;
+        const localCC = detectCountryFromLocalSignals();
+        if (localCC) applyLocationLanguageProfile(localCC);
+        detectCountryFromIP().then((ipCC) => {
+          if (ipCC) applyLocationLanguageProfile(ipCC);
+        });
+      }
+
       // Restore saved reading position metadata for the Home 'Continue' button,
       // while ALWAYS landing directly on the Home page on launch.
       const _lastSess = saved.lastSession;
@@ -8289,6 +8518,7 @@ ${v.translation}
       }
       renderHomeView();
       setActiveTab("home", true);
+      runAutoLocationLanguage(false);
       // Silently warm up the last-read Surah during idle time so clicking Continue is instant
       const _idleWarm = window.requestIdleCallback || ((cb) => setTimeout(cb, 700));
       _idleWarm(() => {
