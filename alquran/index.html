@@ -715,7 +715,7 @@
     html.dark #toastEl, html.dark #toastEl * {
       color: #f8fafc !important;
     }
-    html.dark #openPersonalWebBtn {
+    html.dark #openPersonalWebBtn, html.dark #openAppsModalBtn {
       background: rgba(255, 255, 255, 0.14) !important;
       color: #f8fafc !important;
       border-color: rgba(255, 255, 255, 0.24) !important;
@@ -1103,6 +1103,10 @@
                   <span>Rooms</span>
                 </span>
                 <span id="sidebarRoomCount" class="px-1.5 py-0.5 rounded-full bg-primary-soft text-primary text-[10px] font-bold">1</span>
+              </button>
+              <button id="navAppsModalBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold hover:bg-primary-soft transition text-left">
+                <i data-lucide="smartphone" class="w-4 h-4 text-primary shrink-0"></i>
+                <span>Get Official Apps</span>
               </button>
             </div>
           </div>
@@ -2004,6 +2008,10 @@
                 <i data-lucide="globe" class="w-3.5 h-3.5"></i>
                 <span>Web</span>
               </a>
+              <button id="openAppsModalBtn" type="button" title="Download Official Al Quran Apps (Android, iOS, Windows, Linux, Web)" class="donate-glass-btn" style="background: rgba(255,255,255,0.78); color: #0f172a; border: 1px solid rgba(15,23,42,0.14);">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Apps</span>
+              </button>
             </div>
             <div class="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold opacity-65">
               <span class="dua-heart-anim"><i data-lucide="sparkles" class="w-3 h-3"></i></span>
@@ -2167,6 +2175,126 @@
           </div>
         </div>
         <div class="text-base font-extrabold tracking-tight" style="color: #059669;">Ameen</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Apps & Powered by Greentech (GTAF) Modal -->
+  <div id="appsModal" class="hidden fixed inset-0 popup-backdrop-blur z-[72] flex items-center justify-center p-3 sm:p-4">
+    <div class="popup-glass w-full max-w-md rounded-3xl p-4 sm:p-5 shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden safe-bottom">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[var(--border)] shrink-0">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base flex items-center gap-1.5">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span>Get Official Al Quran Apps</span>
+          </h3>
+          <p class="text-[11px] opacity-65">Available on Android, Apple, Windows, Linux &amp; Web</p>
+        </div>
+        <button data-close-modal="appsModal" type="button" class="p-1.5 rounded-full surface-muted hover:opacity-80" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto py-3 space-y-3">
+        <!-- Official OS / Store Download Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- Google Play (Android) -->
+          <a href="https://play.google.com/store/apps/details?id=com.greentech.quran&amp;pcampaignid=web_share" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
+            <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.52 1.52 0 0 1-.61-1.22V3.034c0-.49.235-.93.61-1.22z"/>
+                <path fill="#34A853" d="M17.207 8.586L13.793 12 3.61 1.814c.38-.29.895-.36 1.36-.095l12.237 6.867z"/>
+                <path fill="#FBBC05" d="M20.39 10.372c.813.456.813 1.8 0 2.256l-3.183 1.786L13.793 12l3.414-3.414 3.183 1.786z"/>
+                <path fill="#EA4335" d="M13.793 12l3.414 3.414-12.237 6.867a1.18 1.18 0 0 1-1.36-.095L13.793 12z"/>
+              </svg>
+            </span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold truncate">Google Play</span>
+              <span class="block text-[10.5px] opacity-65 truncate">Android App</span>
+            </span>
+          </a>
+
+          <!-- Apple App Store -->
+          <a href="https://apps.apple.com/us/app/al-quran-tafsir-by-word/id1437038111?pt=119135452&amp;ct=quran&amp;mt=8" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
+            <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.7-.15 1.85-1.01 2.96 1.07.08 2.16-.53 2.83-1.34z"/>
+              </svg>
+            </span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold truncate">App Store</span>
+              <span class="block text-[10.5px] opacity-65 truncate">iOS &amp; macOS</span>
+            </span>
+          </a>
+
+          <!-- Microsoft Store (Windows) -->
+          <a href="https://apps.microsoft.com/detail/9p1zd3k91xqt?ocid=webpdpshare" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
+            <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="8.8" height="8.8" rx="1" fill="#00A4EF"/>
+                <rect x="12.7" y="2.5" width="8.8" height="8.8" rx="1" fill="#00A4EF"/>
+                <rect x="2.5" y="12.7" width="8.8" height="8.8" rx="1" fill="#00A4EF"/>
+                <rect x="12.7" y="12.7" width="8.8" height="8.8" rx="1" fill="#00A4EF"/>
+              </svg>
+            </span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold truncate">Windows</span>
+              <span class="block text-[10.5px] opacity-65 truncate">Microsoft Store</span>
+            </span>
+          </a>
+
+          <!-- Flathub (Linux) -->
+          <a href="https://flathub.org/apps/org.gtaf.quran?utm_source=gtaf-website&amp;utm_medium=quran&amp;utm_campaign=default" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
+            <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                <circle cx="7" cy="7" r="3.6" fill="#4A86CF"/>
+                <rect x="13" y="3.6" width="7.2" height="7.2" rx="1.6" fill="#3584E4"/>
+                <polygon points="7,13 11,20.5 3,20.5" fill="#1C71D8"/>
+                <polygon points="16.6,13.2 20.6,17 16.6,20.8 12.6,17" fill="#62A0EA"/>
+              </svg>
+            </span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold truncate">Linux</span>
+              <span class="block text-[10.5px] opacity-65 truncate">Flathub App</span>
+            </span>
+          </a>
+
+          <!-- Official Web (GTAF) -->
+          <a href="https://quran.gtaf.org/?utm_source=gtaf-website&amp;utm_medium=quran&amp;utm_campaign=default" target="_blank" rel="noopener noreferrer" class="sm:col-span-2 flex items-center justify-between gap-3 p-3 rounded-2xl surface-muted border border-[var(--border)] hover:opacity-90 transition no-underline text-left">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="globe" class="w-5 h-5" style="color:#0284c7;"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold truncate">Official Web</span>
+                <span class="block text-[10.5px] opacity-65 truncate">quran.gtaf.org</span>
+              </span>
+            </span>
+            <i data-lucide="external-link" class="w-4 h-4 opacity-50 shrink-0"></i>
+          </a>
+        </div>
+
+        <!-- Powered by Greentech Apps Foundation (GTAF) Card -->
+        <div class="rounded-2xl p-4 border border-[var(--border)] text-left space-y-2" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.05), rgba(30, 41, 59, 0.09));">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <svg viewBox="0 0 32 32" class="w-6 h-6 shrink-0" aria-hidden="true">
+                <polygon points="4,12 14,4 13,12" fill="currentColor" opacity="0.85"/>
+                <polygon points="13,12 28,6 22,15" fill="currentColor"/>
+                <polygon points="4,12 26,14 15,28" fill="currentColor" opacity="0.92"/>
+              </svg>
+              <span class="text-sm font-extrabold tracking-tight">Greentech</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full surface-muted text-[10px] font-bold uppercase tracking-wider opacity-75">Powered by</span>
+          </div>
+          <p class="text-[11.5px] leading-relaxed opacity-80">
+            Greentech Apps Foundation (GTAF) is a UK-based charity helping Muslims live a mission-driven life for the sake of Allah. We provide the tools to gain knowledge, build discipline, and stay committed to a purposeful life.
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-[var(--border)] shrink-0">
+        <button data-close-modal="appsModal" type="button" class="w-full py-2 rounded-xl surface-muted font-semibold text-sm">Close</button>
       </div>
     </div>
   </div>
@@ -3613,6 +3741,20 @@
           showTajweed: Boolean(state.settings.showTajweed),
           showTranslit: state.settings.showTranslit,
           surahFilter: state.surahFilter,
+          homeBrowseTab: state.homeBrowseTab || "surah",
+          arabicSize: state.settings.arabicSize || 30,
+          transSize: state.settings.transSize || 15,
+          wordModal: ($("wordModal") && !$("wordModal").classList.contains("hidden") && activeWordModalCtx)
+            ? {
+                open: true,
+                sNum: activeWordModalCtx.sNum,
+                aNum: activeWordModalCtx.aNum,
+                wordPos: activeWordModalCtx.wordPos,
+                detailsOpen: Boolean($("wordModalDetailsDrawer") && !$("wordModalDetailsDrawer").classList.contains("hidden"))
+              }
+            : { open: false },
+          appsModalOpen: Boolean($("appsModal") && !$("appsModal").classList.contains("hidden")),
+          donateModalOpen: Boolean($("donateModal") && !$("donateModal").classList.contains("hidden")),
           plannerSubtab: state.plannerSubtab,
           librarySubtab: state.librarySubtab,
           expandedTopicId: typeof expandedTopicId !== "undefined" ? expandedTopicId : null,
@@ -3914,6 +4056,51 @@
           } else {
             const targetTab = data.activeTab || "home";
             setActiveTab(targetTab, true);
+          }
+
+          if (data.homeBrowseTab && data.homeBrowseTab !== state.homeBrowseTab) {
+            state.homeBrowseTab = data.homeBrowseTab;
+            if (!state.inReader && state.activeTab === "home") renderHomeView();
+          }
+          if (data.arabicSize && Number(data.arabicSize) !== Number(state.settings.arabicSize)) {
+            state.settings.arabicSize = Number(data.arabicSize);
+            applyThemeAndFonts();
+          }
+          if (data.transSize && Number(data.transSize) !== Number(state.settings.transSize)) {
+            state.settings.transSize = Number(data.transSize);
+            applyThemeAndFonts();
+          }
+          if (typeof data.appsModalOpen === "boolean") {
+            if (data.appsModalOpen) openModal("appsModal");
+            else closeModal("appsModal", true);
+          }
+          if (typeof data.donateModalOpen === "boolean") {
+            if (data.donateModalOpen) openModal("donateModal");
+            else closeModal("donateModal", true);
+          }
+          if (data.wordModal && data.wordModal.open) {
+            const ws = Number(data.wordModal.sNum) || state.currentSurah;
+            const wa = Number(data.wordModal.aNum) || state.currentAyah;
+            const wp = Number(data.wordModal.wordPos) || 1;
+            const vList = state.versesCache[getVerseCacheKey(ws)] || BUILTIN_VERSES[ws] || [];
+            const vObj = vList.find((item) => item.verse_number === wa);
+            const wObj = vObj && vObj.words && (vObj.words.find((x, i) => (Number(x.pos) || (i + 1)) === wp) || vObj.words[wp - 1]);
+            if (wObj) {
+              activeWordModalCtx = { sNum: ws, aNum: wa, wordPos: wp, w: wObj };
+              renderWordModalContent(activeWordModalCtx);
+              if ($("wordModalDetailsDrawer")) $("wordModalDetailsDrawer").classList.toggle("hidden", !data.wordModal.detailsOpen);
+              if ($("wordModalLearnMoreChev")) $("wordModalLearnMoreChev").style.transform = data.wordModal.detailsOpen ? "rotate(180deg)" : "";
+              openModal("wordModal");
+              if (!MORPH_CACHE.loaded) {
+                ensureMorphologyCorpusLoaded().then((ok) => {
+                  if (ok && activeWordModalCtx && activeWordModalCtx.sNum === ws && activeWordModalCtx.aNum === wa && activeWordModalCtx.wordPos === wp) {
+                    renderWordModalContent(activeWordModalCtx);
+                  }
+                });
+              }
+            }
+          } else if (data.wordModal && data.wordModal.open === false) {
+            closeModal("wordModal", true);
           }
 
           const remoteTafsirId = (data.tafsir && data.tafsir.sourceId) || data.tafsirSourceId;
@@ -4655,6 +4842,8 @@
         $(id).classList.add("hidden");
         if (id === "tafsirModal") {
           activeTafsirOpen = false;
+          if (!fromSync && isHost()) broadcastRoomState();
+        } else if (id === "wordModal" || id === "appsModal" || id === "donateModal") {
           if (!fromSync && isHost()) broadcastRoomState();
         }
       }
@@ -7128,6 +7317,7 @@
               activeWordModalCtx = { sNum, aNum, wordPos, w };
               renderWordModalContent(activeWordModalCtx);
               openModal("wordModal");
+              if (isHost()) broadcastRoomState();
               if (!MORPH_CACHE.loaded) {
                 ensureMorphologyCorpusLoaded().then((ok) => {
                   if (ok && activeWordModalCtx && activeWordModalCtx.sNum === sNum && activeWordModalCtx.aNum === aNum && activeWordModalCtx.wordPos === wordPos) {
@@ -8227,6 +8417,7 @@ ${v.translation}
           const willOpen = forceOpen ? true : drawer.classList.contains("hidden");
           drawer.classList.toggle("hidden", !willOpen);
           if (chev) chev.style.transform = willOpen ? "rotate(180deg)" : "";
+          if (isHost()) broadcastRoomState();
           if (willOpen && !MORPH_CACHE.loaded) {
             ensureMorphologyCorpusLoaded().then((ok) => {
               if (ok && activeWordModalCtx) renderWordModalContent(activeWordModalCtx);
@@ -8306,8 +8497,18 @@ ${v.translation}
 
         const openDonateBtn = $("openDonateModalBtn");
         if (openDonateBtn) {
-          openDonateBtn.addEventListener("click", () => openModal("donateModal"));
+          openDonateBtn.addEventListener("click", () => {
+            openModal("donateModal");
+            if (isHost()) broadcastRoomState();
+          });
         }
+        const openAppsHandler = () => {
+          if (typeof closeAppNavDropdown === "function") closeAppNavDropdown();
+          openModal("appsModal");
+          if (isHost()) broadcastRoomState();
+        };
+        if ($("openAppsModalBtn")) $("openAppsModalBtn").addEventListener("click", openAppsHandler);
+        if ($("navAppsModalBtn")) $("navAppsModalBtn").addEventListener("click", openAppsHandler);
         const copyDonateBtn = $("copyDonateNumberBtn");
         if (copyDonateBtn) {
           copyDonateBtn.addEventListener("click", async () => {
@@ -8351,7 +8552,7 @@ ${v.translation}
             }, 820);
           });
         }
-        ["audioModal", "tafsirModal", "wordModal", "settingsModal", "surahModal", "roomModal", "customPlanModal", "donateModal", "salahReminderModal"].forEach((id) => {
+        ["audioModal", "tafsirModal", "wordModal", "settingsModal", "surahModal", "roomModal", "customPlanModal", "donateModal", "appsModal", "salahReminderModal"].forEach((id) => {
           $(id).addEventListener("click", (e) => {
             if (e.target === $(id)) closeModal(id);
           });
