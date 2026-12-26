@@ -1178,6 +1178,98 @@
       transform: translateX(12px);
     }
 
+
+    /* === Professional Liquid Glass Salah Reminder Modal === */
+    .salah-liquid-glass-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(244, 249, 255, 0.56) 55%, rgba(235, 245, 255, 0.48) 100%);
+      backdrop-filter: blur(42px) saturate(210%);
+      -webkit-backdrop-filter: blur(42px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.80);
+      box-shadow:
+        0 28px 64px -16px rgba(15, 23, 42, 0.24),
+        0 8px 24px -8px rgba(15, 23, 42, 0.10),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .salah-liquid-glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 52%;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0) 100%);
+      border-radius: inherit;
+    }
+
+    .dark .salah-liquid-glass-card {
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.66) 0%, rgba(15, 23, 42, 0.56) 55%, rgba(12, 18, 32, 0.64) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 32px 72px -16px rgba(0, 0, 0, 0.68),
+        0 10px 28px -10px rgba(0, 0, 0, 0.42),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .dark .salah-liquid-glass-card::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .salah-glass-divider {
+      width: 44px;
+      height: 1px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, transparent 0%, rgba(100, 116, 139, 0.35) 50%, transparent 100%);
+    }
+
+    .dark .salah-glass-divider {
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+    }
+
+    .salah-glass-cta {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(24, 34, 52, 0.88) 0%, rgba(15, 23, 42, 0.94) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 10px 24px -8px rgba(15, 23, 42, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      transition: transform 0.22s cubic-bezier(0.32, 1.15, 0.56, 1), box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .salah-glass-cta:hover {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.98) 100%);
+      box-shadow:
+        0 14px 28px -8px rgba(15, 23, 42, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      transform: translateY(-1px);
+    }
+
+    .salah-glass-cta:active {
+      transform: scale(0.98);
+    }
+
+    .dark .salah-glass-cta {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(234, 242, 255, 0.86) 100%);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 12px 28px -8px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 0 rgba(148, 163, 184, 0.28);
+    }
+
+    .dark .salah-glass-cta:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 247, 255, 0.92) 100%);
+    }
+
   </style>
 </head>
 <body class="overflow-hidden sidebar-hidden">
@@ -2291,29 +2383,26 @@
   
   <!-- Gentle Salah Reminder Popup on App Open -->
   <div id="salahReminderModal" class="hidden fixed inset-0 popup-backdrop-blur z-[85] flex items-center justify-center p-4 transition-opacity duration-200">
-    <div class="salah-pop-card popup-glass w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center safe-bottom">
+    <div class="salah-pop-card salah-liquid-glass-card w-full max-w-[332px] rounded-[30px] px-7 py-7 text-center safe-bottom">
       <!-- Prompt View -->
-      <div id="salahPromptView" class="space-y-3">
-        <div class="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center border border-sky-400/30 shadow-sm" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.14));">
-          <i data-lucide="moon-star" class="w-5 h-5" style="color: #0284c7;"></i>
+      <div id="salahPromptView" class="relative z-10 space-y-4">
+        <div class="arabic-uthmani text-[26px] leading-snug opacity-85" dir="rtl">السَّلَامُ عَلَيْكُمْ</div>
+        <div class="salah-glass-divider"></div>
+        <div class="space-y-1.5">
+          <h3 class="text-[18px] font-bold tracking-[-0.02em]">Don't forget your Salah</h3>
+          <p class="text-[13px] leading-relaxed opacity-70">
+            May Allah accept your prayers and bless you.
+          </p>
         </div>
-        <div class="space-y-0.5">
-          <div class="arabic-uthmani text-xl opacity-85" dir="rtl">السَّلَامُ عَلَيْكُمْ</div>
-          <h3 class="text-base font-extrabold tracking-tight">Don't forget your Salah</h3>
-        </div>
-        <p class="text-xs opacity-75">
-          May Allah accept your prayers and bless you.
-        </p>
-        <div class="pt-1">
-          <button id="salahConfirmBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl donate-glass-btn text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
-            <i data-lucide="heart" class="w-4 h-4"></i>
+        <div class="pt-1.5">
+          <button id="salahConfirmBtn" type="button" class="salah-glass-cta w-full py-3 px-5 rounded-full text-[13.5px] font-semibold tracking-[-0.01em] flex items-center justify-center">
             <span>Ok, I will pray</span>
           </button>
         </div>
       </div>
 
       <!-- Animated Green Checkmark Success View -->
-      <div id="salahSuccessView" class="hidden py-5 space-y-3">
+      <div id="salahSuccessView" class="relative z-10 hidden py-6 space-y-3">
         <div class="relative w-16 h-16 mx-auto flex items-center justify-center">
           <span class="salah-check-ring absolute inset-0 rounded-full bg-emerald-400/35"></span>
           <div class="salah-check-circle w-16 h-16 rounded-full bg-emerald-500 shadow-lg flex items-center justify-center" style="box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);">
@@ -2322,7 +2411,7 @@
             </svg>
           </div>
         </div>
-        <div class="text-base font-extrabold tracking-tight" style="color: #059669;">Ameen</div>
+        <div class="text-base font-bold tracking-tight" style="color: #059669;">Ameen</div>
       </div>
     </div>
   </div>
