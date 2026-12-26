@@ -32,8 +32,8 @@
       --trans-size: 16px;
       --arabic-ink: #090d16;
       --reading-ink: #172033;
-      --mushaf-bg: #faf6ee;
-      --mushaf-border: #d7ccb8;
+      --mushaf-bg: #f0f7ff;
+      --mushaf-border: #93c5fd;
     }
 
     html.dark {
@@ -49,8 +49,8 @@
       --border: rgba(255, 255, 255, 0.11);
       --arabic-ink: #f7f4ec;
       --reading-ink: #e5eaf2;
-      --mushaf-bg: #121824;
-      --mushaf-border: #2b364a;
+      --mushaf-bg: #0f172a;
+      --mushaf-border: rgba(96, 165, 250, 0.35);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -250,15 +250,30 @@
     }
 
     .mushaf-frame {
-      background-color: var(--mushaf-bg);
+      background: linear-gradient(180deg, #f4f9ff 0%, #eaf3ff 100%);
       border: 2px solid var(--mushaf-border);
-      box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--mushaf-border);
+      box-shadow:
+        0 10px 30px rgba(37, 99, 235, 0.08),
+        inset 0 0 0 4px rgba(255, 255, 255, 0.85),
+        inset 0 0 0 5px rgba(96, 165, 250, 0.45);
+    }
+    html.dark .mushaf-frame {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(17, 29, 54, 0.96) 100%);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.38),
+        inset 0 0 0 4px rgba(15, 23, 42, 0.75),
+        inset 0 0 0 5px rgba(96, 165, 250, 0.28);
     }
 
     .mushaf-surah-banner {
-      background: linear-gradient(90deg, rgba(15,23,42,0.06), rgba(30,41,59,0.12), rgba(15,23,42,0.06));
-      border-top: 2px solid var(--primary);
-      border-bottom: 2px solid var(--primary);
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.08), rgba(59, 130, 246, 0.16), rgba(37, 99, 235, 0.08));
+      border: 1.5px solid rgba(59, 130, 246, 0.40);
+      color: #1e3a8a;
+    }
+    html.dark .mushaf-surah-banner {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.12), rgba(96, 165, 250, 0.22), rgba(59, 130, 246, 0.12));
+      border: 1.5px solid rgba(96, 165, 250, 0.38);
+      color: #dbeafe;
     }
 
     .ayah-medallion {
@@ -700,6 +715,18 @@
     html.dark #toastEl, html.dark #toastEl * {
       color: #f8fafc !important;
     }
+    html.dark #openPersonalWebBtn {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #f8fafc !important;
+      border-color: rgba(255, 255, 255, 0.24) !important;
+    }
+    @keyframes salahPopIn {
+      0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .salah-pop-card {
+      animation: salahPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
     .creator-dua-card {
       position: relative;
       overflow: hidden;
@@ -1063,12 +1090,7 @@
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
 
-          <div id="headerTitleWrap" class="hidden" aria-hidden="true">
-            <div class="min-w-0">
-              <h1 id="headerTitle" class="font-bold text-xs sm:text-sm truncate leading-tight">Al Quran (Tafsir &amp; by Word)</h1>
-              <p id="headerSubtitle" class="text-[9px] sm:text-[10px] text-white/80 truncate leading-tight">Word-by-Word • Tafsir • Mushaf</p>
-            </div>
-          </div>
+          <div id="headerTitleWrap" class="hidden" style="display:none !important;" aria-hidden="true"><span id="headerTitle"></span><span id="headerSubtitle"></span></div>
 
           <!-- Surah Quick Switcher (shown in reader mode) -->
           <button id="surahSwitcherBtn" type="button" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] sm:text-xs min-w-[116px] sm:min-w-[138px] max-w-[185px] sm:max-w-[240px] shrink-0 transition">
@@ -1949,10 +1971,16 @@
             If this app helps you read, listen to, or reflect on the Quran, please keep me in your prayers. May Allah accept it and bless you abundantly. Ameen.
           </p>
           <div class="pt-1 flex flex-col items-center gap-2">
-            <button id="openDonateModalBtn" type="button" class="donate-glass-btn">
-              <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
-              <span>Donate via Bangla QR</span>
-            </button>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button id="openDonateModalBtn" type="button" class="donate-glass-btn">
+                <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+                <span>Donate via Bangla QR</span>
+              </button>
+              <a id="openPersonalWebBtn" href="https://hypercorelab.github.io/free4talk-alquran/alquran/" target="_blank" rel="noopener noreferrer" title="Open standalone web version for personal use" class="donate-glass-btn no-underline" style="background: rgba(255,255,255,0.78); color: #0f172a; border: 1px solid rgba(15,23,42,0.14);">
+                <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                <span>Web</span>
+              </a>
+            </div>
             <div class="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold opacity-65">
               <span class="dua-heart-anim"><i data-lucide="sparkles" class="w-3 h-3"></i></span>
               <span>JazakAllahu Khayran</span>
@@ -2081,6 +2109,31 @@
 
   <!-- ================= MODAL: CREATE CUSTOM PLAN ================= -->
   
+  <!-- Gentle Salah Reminder Popup on App Open -->
+  <div id="salahReminderModal" class="hidden fixed inset-0 popup-backdrop-blur z-[85] flex items-center justify-center p-4">
+    <div class="salah-pop-card popup-glass w-full max-w-sm rounded-3xl p-5 sm:p-6 shadow-2xl text-center space-y-3.5 safe-bottom">
+      <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center border border-sky-400/30 shadow-sm" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.14));">
+        <i data-lucide="moon-star" class="w-6 h-6" style="color: #0284c7;"></i>
+      </div>
+      <div class="space-y-1">
+        <div class="arabic-uthmani text-xl sm:text-2xl opacity-85" dir="rtl">السَّلَامُ عَلَيْكُمْ</div>
+        <h3 class="text-base sm:text-lg font-extrabold tracking-tight">A Gentle Reminder for Salah</h3>
+      </div>
+      <p class="text-xs sm:text-[13px] leading-relaxed opacity-80">
+        Please don't forget to pray your Salah on time. May Allah accept your prayers, fill your heart with peace, and bless your time reading the Quran.
+      </p>
+      <div class="px-3 py-2 rounded-2xl surface-muted border border-[var(--border)] text-[11px] italic opacity-75">
+        "And establish prayer for My remembrance." <span class="not-italic font-semibold opacity-85">— Quran 20:14</span>
+      </div>
+      <div class="pt-1">
+        <button id="salahConfirmBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl donate-glass-btn text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+          <i data-lucide="heart" class="w-4 h-4"></i>
+          <span>In sha Allah, I will pray</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Bangla QR Donate Modal -->
   <div id="donateModal" class="hidden fixed inset-0 popup-backdrop-blur z-[70] flex items-center justify-center p-2 sm:p-4">
     <div class="popup-glass w-full max-w-lg rounded-3xl p-3.5 sm:p-5 shadow-2xl max-h-[95dvh] flex flex-col overflow-hidden safe-bottom">
@@ -4685,7 +4738,7 @@
         $("miniAudioBar").classList.add("hidden");
 
         const titles = {
-          home: ["Al Quran (Tafsir & by Word)", "Word-by-Word • Tafsir • Mushaf"],
+          home: ["", ""],
           planner: ["Planner", "Structured daily Quran goals"],
           topics: ["Explore by Topic", "Curated Quranic themes & verses"],
           library: ["Library", "Saved bookmarks & reflections"],
@@ -8241,7 +8294,14 @@ ${v.translation}
             } catch (_) {}
           });
         }
-        ["audioModal", "tafsirModal", "wordModal", "settingsModal", "surahModal", "roomModal", "customPlanModal", "donateModal"].forEach((id) => {
+        const salahConfirmBtn = $("salahConfirmBtn");
+        if (salahConfirmBtn) {
+          salahConfirmBtn.addEventListener("click", () => {
+            closeModal("salahReminderModal");
+            if (typeof showToast === "function") showToast("May Allah accept your Salah — Ameen");
+          });
+        }
+        ["audioModal", "tafsirModal", "wordModal", "settingsModal", "surahModal", "roomModal", "customPlanModal", "donateModal", "salahReminderModal"].forEach((id) => {
           $(id).addEventListener("click", (e) => {
             if (e.target === $(id)) closeModal(id);
           });
@@ -8519,6 +8579,7 @@ ${v.translation}
       renderHomeView();
       setActiveTab("home", true);
       runAutoLocationLanguage(false);
+      setTimeout(() => { openModal("salahReminderModal"); }, 260);
       // Silently warm up the last-read Surah during idle time so clicking Continue is instant
       const _idleWarm = window.requestIdleCallback || ((cb) => setTimeout(cb, 700));
       _idleWarm(() => {
