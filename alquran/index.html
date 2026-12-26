@@ -640,6 +640,123 @@
       -webkit-overflow-scrolling: touch;
       will-change: scroll-position;
     }
+
+    /* iOS-Style Bold Frosted-Blur Scroll Handle */
+    #mainViewport {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    #mainViewport::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    #iosScrollTrack {
+      position: absolute;
+      top: 56px;
+      bottom: 72px;
+      right: 5px;
+      width: 34px;
+      z-index: 38;
+      pointer-events: none;
+      transition: opacity 220ms ease, top 240ms ease, bottom 240ms ease;
+    }
+    body.chrome-hidden #iosScrollTrack {
+      top: 14px;
+      bottom: 18px;
+    }
+    #iosScrollTrack.ios-scroll-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    #iosScrollThumb {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 28px;
+      height: 54px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(30, 41, 59, 0.58) 100%);
+      backdrop-filter: blur(18px) saturate(185%);
+      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      border: 1.5px solid rgba(255, 255, 255, 0.48);
+      box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      color: #ffffff;
+      opacity: 0.78;
+      transition: opacity 180ms ease, width 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      will-change: transform;
+    }
+    html.dark #iosScrollThumb {
+      background: linear-gradient(180deg, rgba(241, 245, 249, 0.28) 0%, rgba(148, 163, 184, 0.20) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+      color: #f8fafc;
+    }
+    #iosScrollThumb:hover,
+    #iosScrollThumb.scrolling-active {
+      opacity: 0.96;
+    }
+    #iosScrollThumb.dragging {
+      cursor: grabbing;
+      opacity: 1;
+      width: 32px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.78) 100%);
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.48), 0 0 0 3px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    html.dark #iosScrollThumb.dragging {
+      background: linear-gradient(180deg, rgba(248, 250, 252, 0.42) 0%, rgba(203, 213, 225, 0.30) 100%);
+      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.7), 0 0 0 3px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    #iosScrollBadge {
+      position: absolute;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 140ms ease;
+      background: rgba(15, 23, 42, 0.80);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.38);
+    }
+    html.dark #iosScrollBadge {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    #iosScrollThumb.dragging #iosScrollBadge {
+      opacity: 1;
+    }
+    @media (max-width: 639px) {
+      #iosScrollTrack {
+        right: 3px;
+        top: 50px;
+        bottom: 66px;
+      }
+      #iosScrollThumb {
+        width: 26px;
+        height: 52px;
+      }
+      #iosScrollThumb.dragging {
+        width: 30px;
+      }
+    }
   </style>
 </head>
 <body class="overflow-hidden">
@@ -1096,6 +1213,18 @@
           </div>
         </section>
       </main>
+
+      <!-- iOS-Style Bold Frosted-Blur Scroll Handle -->
+      <div id="iosScrollTrack" class="ios-scroll-hidden" aria-hidden="true">
+        <div id="iosScrollThumb" role="slider" aria-label="Scroll page" tabindex="-1">
+          <svg width="15" height="22" viewBox="0 0 15 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4 7.2L7.5 3.7L11 7.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="4.2" y1="11" x2="10.8" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity="0.72"/>
+            <path d="M4 14.8L7.5 18.3L11 14.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="iosScrollBadge">1%</span>
+        </div>
+      </div>
 
       <!-- Modern Floating Blur-Gradient Audio Capsule (floats centered over page, no full-width bar, no green) -->
       <div id="miniAudioBar" class="hidden floating-pill-bar floating-audio-pill rounded-full px-2 sm:px-2.5 w-fit max-w-[calc(100%-16px)] flex items-center justify-center gap-2">
@@ -6869,6 +6998,119 @@ ${v.translation}
         window.speechSynthesis.getVoices();
       }
       Free4Talk.sendReady();
+
+      // iOS-Style Bold Frosted-Blur Scroll Handle Controller
+      (function initIosScrollHandle() {
+        const vp = $("mainViewport");
+        const track = $("iosScrollTrack");
+        const thumb = $("iosScrollThumb");
+        const badge = $("iosScrollBadge");
+        if (!vp || !track || !thumb) return;
+
+        let dragging = false;
+        let dragStartY = 0;
+        let dragStartScrollTop = 0;
+        let rafId = 0;
+        let activeFadeTimer = null;
+
+        function getThumbTravel() {
+          const trackH = track.clientHeight || 1;
+          const thumbH = thumb.offsetHeight || 54;
+          return Math.max(1, trackH - thumbH);
+        }
+
+        function computeLiveLabel(ratio) {
+          if (state.inReader) {
+            if (state.readerMode === "mushaf" && state.mushafSubMode === "page") {
+              return `Page ${state.mushafPage || 1}`;
+            }
+            const s = getSurah(state.currentSurah);
+            const totalAyahs = (s && s[4]) || 1;
+            const estAyah = Math.max(1, Math.min(totalAyahs, Math.round(1 + ratio * (totalAyahs - 1))));
+            return `${state.currentSurah}:${estAyah}`;
+          }
+          return `${Math.round(ratio * 100)}%`;
+        }
+
+        function syncThumbFromViewport() {
+          rafId = 0;
+          const maxScroll = vp.scrollHeight - vp.clientHeight;
+          if (maxScroll <= 24) {
+            track.classList.add("ios-scroll-hidden");
+            return;
+          }
+          track.classList.remove("ios-scroll-hidden");
+          const ratio = Math.max(0, Math.min(1, vp.scrollTop / maxScroll));
+          const y = Math.round(ratio * getThumbTravel());
+          thumb.style.transform = `translate3d(0, ${y}px, 0)`;
+          if (badge && dragging) {
+            badge.textContent = computeLiveLabel(ratio);
+          }
+        }
+
+        function scheduleSync() {
+          if (!rafId) rafId = requestAnimationFrame(syncThumbFromViewport);
+        }
+
+        vp.addEventListener("scroll", () => {
+          thumb.classList.add("scrolling-active");
+          clearTimeout(activeFadeTimer);
+          activeFadeTimer = setTimeout(() => {
+            if (!dragging) thumb.classList.remove("scrolling-active");
+          }, 900);
+          scheduleSync();
+        }, { passive: true });
+
+        thumb.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const maxScroll = vp.scrollHeight - vp.clientHeight;
+          if (maxScroll <= 24) return;
+          dragging = true;
+          dragStartY = e.clientY;
+          dragStartScrollTop = vp.scrollTop;
+          thumb.classList.add("dragging", "scrolling-active");
+          try { thumb.setPointerCapture(e.pointerId); } catch (_) {}
+          const ratio = Math.max(0, Math.min(1, vp.scrollTop / maxScroll));
+          if (badge) badge.textContent = computeLiveLabel(ratio);
+        });
+
+        thumb.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          e.preventDefault();
+          const maxScroll = vp.scrollHeight - vp.clientHeight;
+          if (maxScroll <= 24) return;
+          const travel = getThumbTravel();
+          const dy = e.clientY - dragStartY;
+          const nextTop = Math.max(0, Math.min(maxScroll, dragStartScrollTop + (dy / travel) * maxScroll));
+          vp.scrollTop = nextTop;
+          const ratio = nextTop / maxScroll;
+          const y = Math.round(ratio * travel);
+          thumb.style.transform = `translate3d(0, ${y}px, 0)`;
+          if (badge) badge.textContent = computeLiveLabel(ratio);
+        });
+
+        const endDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          thumb.classList.remove("dragging");
+          clearTimeout(activeFadeTimer);
+          activeFadeTimer = setTimeout(() => thumb.classList.remove("scrolling-active"), 700);
+          try { if (e && e.pointerId != null) thumb.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+        thumb.addEventListener("pointerup", endDrag);
+        thumb.addEventListener("pointercancel", endDrag);
+
+        window.addEventListener("resize", scheduleSync, { passive: true });
+        if (typeof ResizeObserver === "function") {
+          const ro = new ResizeObserver(scheduleSync);
+          ro.observe(vp);
+        }
+        const mo = new MutationObserver(scheduleSync);
+        mo.observe(vp, { childList: true, subtree: true });
+        setTimeout(scheduleSync, 150);
+        setTimeout(scheduleSync, 600);
+      })();
     })();
   </script>
 </body>
