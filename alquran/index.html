@@ -1431,6 +1431,358 @@
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.12) 100%);
     }
 
+
+    /* === 100% Native Apple iOS 27.3 Liquid Glass Settings Sheet === */
+    .ios-settings-sheet {
+      position: relative;
+      background: linear-gradient(160deg, rgba(245, 248, 255, 0.72) 0%, rgba(236, 242, 252, 0.58) 55%, rgba(230, 238, 250, 0.54) 100%);
+      backdrop-filter: blur(46px) saturate(215%);
+      -webkit-backdrop-filter: blur(46px) saturate(215%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 32px 72px -16px rgba(15, 23, 42, 0.26),
+        0 10px 26px -8px rgba(15, 23, 42, 0.12),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .dark .ios-settings-sheet {
+      background: linear-gradient(160deg, rgba(24, 30, 44, 0.72) 0%, rgba(16, 21, 33, 0.64) 55%, rgba(11, 15, 25, 0.70) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 34px 78px -16px rgba(0, 0, 0, 0.74),
+        0 10px 28px -10px rgba(0, 0, 0, 0.45),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.20),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .ios-sheet-grabber {
+      width: 38px;
+      height: 4.5px;
+      border-radius: 9999px;
+      margin: 0 auto 10px auto;
+      background: rgba(60, 60, 67, 0.24);
+    }
+    .dark .ios-sheet-grabber {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .ios-section-header {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      opacity: 0.56;
+      padding: 0 14px 6px 14px;
+    }
+
+    .ios-inset-group {
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.48) 100%);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      box-shadow:
+        0 4px 16px -4px rgba(15, 23, 42, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .dark .ios-inset-group {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.055) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 6px 20px -6px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .ios-inset-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 46px;
+      padding: 10px 15px;
+      transition: background 0.16s ease;
+    }
+
+    .ios-inset-row + .ios-inset-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 15px;
+      right: 0;
+      height: 0.5px;
+      background: rgba(60, 60, 67, 0.14);
+    }
+
+    .dark .ios-inset-row + .ios-inset-row::before {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    button.ios-inset-row:hover {
+      background: rgba(255, 255, 255, 0.36);
+    }
+    .dark button.ios-inset-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .ios-segmented-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px;
+      border-radius: 9999px;
+      background: rgba(118, 118, 128, 0.14);
+      border: 0.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .dark .ios-segmented-pill {
+      background: rgba(118, 118, 128, 0.28);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.36);
+    }
+    .ios-segmented-pill button {
+      border-radius: 9999px;
+      height: 28px;
+      transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+    }
+    .ios-segmented-pill button:hover {
+      background: rgba(255, 255, 255, 0.80);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
+    }
+    .dark .ios-segmented-pill button:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .ios-segmented-pill button:active {
+      transform: scale(0.95);
+    }
+
+    .ios-done-btn {
+      background: linear-gradient(180deg, #0a84ff 0%, #0071e3 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      box-shadow:
+        0 8px 20px -6px rgba(0, 113, 227, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ios-done-btn:hover {
+      filter: brightness(1.05);
+      box-shadow:
+        0 10px 24px -6px rgba(0, 113, 227, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.50);
+    }
+    .ios-done-btn:active {
+      transform: scale(0.985);
+    }
+
+
+    /* === Detached iOS 27.3 Liquid Glass Bottom Dock & Separate Home Orb === */
+    #floatingBottomDock {
+      position: absolute;
+      left: 50%;
+      bottom: 60px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      max-width: calc(100% - 16px);
+      transform-origin: bottom center;
+      transform: translate3d(-50%, 0, 0);
+      pointer-events: none;
+      opacity: 1;
+      will-change: transform, opacity;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+    #floatingBottomDock.chrome-is-hidden {
+      transform: translate3d(-50%, 34px, 0) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (min-width: 768px) {
+      #floatingBottomDock {
+        bottom: 14px;
+      }
+    }
+    body.viewer-locked #floatingBottomDock {
+      bottom: 10px !important;
+    }
+
+    #floatingBottomDock #miniAudioBar {
+      position: relative !important;
+      left: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      pointer-events: auto;
+      height: 46px;
+    }
+
+    #floatingHomeOrbBtn {
+      position: relative;
+      pointer-events: auto;
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #0f172a;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.78) 0%, rgba(241, 246, 255, 0.58) 58%, rgba(226, 236, 250, 0.52) 100%);
+      backdrop-filter: blur(30px) saturate(210%);
+      -webkit-backdrop-filter: blur(30px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 12px 32px rgba(15, 23, 42, 0.15),
+        0 2px 6px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1px rgba(148, 163, 184, 0.22);
+      transition: transform 200ms cubic-bezier(0.32, 1.25, 0.56, 1), box-shadow 200ms ease, background 200ms ease;
+    }
+    #floatingHomeOrbBtn::before {
+      content: "";
+      position: absolute;
+      inset: 2px 5px auto 5px;
+      height: 42%;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+    #floatingHomeOrbBtn:hover {
+      transform: translateY(-1.5px) scale(1.06);
+      box-shadow:
+        0 16px 36px rgba(15, 23, 42, 0.18),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1);
+    }
+    #floatingHomeOrbBtn:active {
+      transform: scale(0.93);
+    }
+    html.dark #floatingHomeOrbBtn {
+      color: #f8fafc;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.17) 0%, rgba(148, 163, 184, 0.10) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.45),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.22);
+    }
+    html.dark #floatingHomeOrbBtn::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    /* === 100% Apple iOS 27.3 Liquid Glass Search Bar & Segmented Controls === */
+    .ios27-search-dock {
+      position: relative;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.68) 0%, rgba(244, 248, 255, 0.50) 100%);
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.80);
+      box-shadow:
+        0 10px 30px -12px rgba(15, 23, 42, 0.10),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+      contain: layout style;
+    }
+    html.dark .ios27-search-dock {
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.56) 0%, rgba(15, 23, 42, 0.48) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 14px 34px -12px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .ios27-seg-track {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 9999px;
+      background: rgba(118, 118, 128, 0.11);
+      border: 0.5px solid rgba(255, 255, 255, 0.60);
+      box-shadow: inset 0 1px 2.5px rgba(15, 23, 42, 0.08);
+    }
+    html.dark .ios27-seg-track {
+      background: rgba(118, 118, 128, 0.24);
+      border-color: rgba(255, 255, 255, 0.10);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.36);
+    }
+
+    .ios27-seg-track .glass-pill {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      color: inherit;
+      opacity: 0.72;
+    }
+    .ios27-seg-track .glass-pill:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.34) !important;
+    }
+    html.dark .ios27-seg-track .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .ios27-seg-track .bg-primary {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 255, 0.88) 100%) !important;
+      color: #0f172a !important;
+      border: 0.5px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow:
+        0 3px 10px -2px rgba(15, 23, 42, 0.14),
+        0 1px 2px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+      opacity: 1;
+    }
+    html.dark .ios27-seg-track .bg-primary {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.13) 100%) !important;
+      color: #ffffff !important;
+      border: 0.5px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow:
+        0 3px 12px -2px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+    }
+
+    .ios27-search-capsule {
+      height: 40px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(118, 118, 128, 0.11) 0%, rgba(118, 118, 128, 0.07) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow:
+        inset 0 1.5px 3.5px rgba(15, 23, 42, 0.08),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.72),
+        0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .ios27-search-capsule:focus {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(10, 132, 255, 0.55);
+      box-shadow:
+        0 0 0 3.5px rgba(10, 132, 255, 0.18),
+        inset 0 1px 2px rgba(15, 23, 42, 0.05);
+      outline: none;
+    }
+    html.dark .ios27-search-capsule {
+      background: linear-gradient(180deg, rgba(118, 118, 128, 0.24) 0%, rgba(118, 118, 128, 0.16) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.34),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    }
+    html.dark .ios27-search-capsule:focus {
+      background: rgba(30, 41, 59, 0.78);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.20);
+    }
+
+    /* === Performance: Virtualized Card Painting & Layout Containment === */
+    #surahListGrid > * {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 74px;
+    }
+    .ayah-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 185px;
+    }
+
   </style>
 </head>
 <body class="overflow-hidden sidebar-hidden">
@@ -1617,25 +1969,30 @@
             <button data-quick-jump="114:1" class="quick-jump-btn shrink-0 px-3 py-1.5 rounded-full surface-card text-xs font-semibold hover:border-slate-400 transition">An-Nas</button>
           </div>
 
-          <!-- Rounded Glass Filter & Navigation Bar -->
-          <div class="glass-filter-bar p-2.5 sm:p-3 space-y-2.5">
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <button data-home-browse="surah" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white transition shrink-0 shadow-sm">Surah</button>
-              <button data-home-browse="page" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill transition shrink-0">Page</button>
-              <button data-home-browse="juz" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill transition shrink-0">Juz</button>
-              <button data-home-browse="hizb" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill transition shrink-0">Hizb</button>
-              <button data-home-browse="ruku" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-bold glass-pill transition shrink-0">Ruku</button>
+          <!-- iOS 27.3 Liquid Glass Search & Segmented Control Bar -->
+          <div class="ios27-search-dock p-3 sm:p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+              <div class="ios27-seg-track gap-0.5 shrink-0">
+                <button data-home-browse="surah" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-white transition shrink-0">Surah</button>
+                <button data-home-browse="page" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill transition shrink-0">Page</button>
+                <button data-home-browse="juz" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill transition shrink-0">Juz</button>
+                <button data-home-browse="hizb" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill transition shrink-0">Hizb</button>
+                <button data-home-browse="ruku" class="home-browse-tab px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill transition shrink-0">Ruku</button>
+              </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <div class="relative flex-1">
-                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50"></i>
-                <input id="surahSearchInput" type="text" placeholder="Search Surah, Page (1-604), Juz (1-30), Hizb, or Ayah (e.g. 2:255)..." class="w-full pl-10 pr-4 py-2 rounded-full glass-pill text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
+                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none"></i>
+                <input id="surahSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Search Surah, Page (1–604), Juz, or Ayah (2:255)..." class="ios27-search-capsule w-full pl-10 pr-9 text-[13px] sm:text-sm font-medium placeholder:opacity-55" />
+                <button id="surahSearchClearBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-500/25 hover:bg-slate-500/40 dark:bg-white/20 dark:hover:bg-white/30 flex items-center justify-center transition" aria-label="Clear search">
+                  <i data-lucide="x" class="w-3 h-3"></i>
+                </button>
               </div>
-              <div id="surahFilterPills" class="grid grid-cols-3 sm:flex gap-1.5 shrink-0">
-                <button data-filter="all" class="surah-filter-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-primary text-white transition shadow-sm">All (114)</button>
-                <button data-filter="Meccan" class="surah-filter-btn px-3.5 py-2 rounded-full text-xs font-semibold glass-pill transition">Makki</button>
-                <button data-filter="Medinan" class="surah-filter-btn px-3.5 py-2 rounded-full text-xs font-semibold glass-pill transition">Madani</button>
+              <div id="surahFilterPills" class="ios27-seg-track grid grid-cols-3 sm:inline-flex gap-0.5 shrink-0">
+                <button data-filter="all" class="surah-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-white transition">All (114)</button>
+                <button data-filter="Meccan" class="surah-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold glass-pill transition">Makki</button>
+                <button data-filter="Medinan" class="surah-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold glass-pill transition">Madani</button>
               </div>
             </div>
           </div>
@@ -1914,8 +2271,13 @@
         </div>
       </div>
 
-      <!-- Modern Floating Blur-Gradient Audio Capsule (floats centered over page, no full-width bar, no green) -->
-      <div id="miniAudioBar" class="hidden floating-pill-bar floating-audio-pill rounded-full px-2 sm:px-2.5 w-fit max-w-[calc(100%-16px)] flex items-center justify-center gap-2">
+      <!-- iOS 27.3 Floating Bottom Dock: Completely Detached Home Orb + Audio Capsule -->
+      <div id="floatingBottomDock" class="hidden">
+        <button id="floatingHomeOrbBtn" type="button" title="Go to Home" aria-label="Go to Home">
+          <i data-lucide="home" class="w-5 h-5"></i>
+        </button>
+        <!-- Modern Floating Blur-Gradient Audio Capsule (floats centered over page, no full-width bar, no green) -->
+        <div id="miniAudioBar" class="hidden floating-pill-bar floating-audio-pill rounded-full px-2 sm:px-2.5 w-fit max-w-[calc(100%-16px)] flex items-center justify-center gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <button id="miniPlayPauseBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition" title="Play / Pause">
             <i id="miniPlayIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
@@ -1943,6 +2305,8 @@
             <span class="hidden sm:inline">Audio</span>
           </button>
         </div>
+      </div>
+
       </div>
 
       <!-- Mobile Bottom Navigation Bar -->
@@ -2186,247 +2550,273 @@
   </div>
 
 <!-- ================= MODAL: SETTINGS ================= -->
-  <div id="settingsModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-center justify-center p-2 sm:p-4">
-    <div class="popup-glass w-full sm:max-w-md rounded-2xl p-3 sm:p-5 shadow-2xl max-h-[86dvh] flex flex-col overflow-hidden safe-bottom">
-      <div class="flex items-center justify-between pb-2.5 border-b border-[var(--border)] shrink-0">
-        <h3 class="font-bold text-sm sm:text-base">Display &amp; Translation Settings</h3>
-        <button data-close-modal="settingsModal" type="button" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto py-3 pr-0.5 space-y-3.5 text-sm">
-        <!-- Page Zoom (especially handy on mobile) -->
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl surface-muted">
-          <span class="text-xs font-semibold">Page Zoom</span>
-          <div class="flex items-center gap-1">
-            <button id="settingsZoomOutBtn" type="button" class="w-7 h-7 rounded-lg surface-card hover:bg-primary-soft flex items-center justify-center transition" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
-            <button id="settingsZoomResetBtn" type="button" class="px-2 h-7 rounded-lg surface-card hover:bg-primary-soft text-xs font-bold transition">100%</button>
-            <button id="settingsZoomInBtn" type="button" class="w-7 h-7 rounded-lg surface-card hover:bg-primary-soft flex items-center justify-center transition" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
-          </div>
-        </div>
-
-        <!-- Content Toggles (matching quran.gtaf.org) -->
-        <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl surface-muted">
-          <label class="flex items-center justify-between gap-2 cursor-pointer">
-            <span class="text-xs font-semibold">Arabic</span>
-            <input id="toggleArabic" type="checkbox" checked class="ios-switch ios-switch-sm" role="switch" />
-          </label>
-          <label class="flex items-center justify-between gap-2 cursor-pointer">
-            <span class="text-xs font-semibold">Word by Word</span>
-            <input id="toggleWbw" type="checkbox" checked class="ios-switch ios-switch-sm" role="switch" />
-          </label>
-          <label class="flex items-center justify-between gap-2 cursor-pointer">
-            <span class="text-xs font-semibold">Translation</span>
-            <input id="toggleTranslation" type="checkbox" checked class="ios-switch ios-switch-sm" role="switch" />
-          </label>
-          <label class="flex items-center justify-between gap-2 cursor-pointer">
-            <span class="text-xs font-semibold">Tajweed</span>
-            <input id="toggleTajweed" type="checkbox" class="ios-switch ios-switch-sm" role="switch" />
-          </label>
-        </div>
-
-        <!-- Quick Preferences (iOS 27.3 Layered Switches) -->
-        <div class="p-3 rounded-2xl surface-muted space-y-2.5">
-          <label class="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
-            <div>
-              <div class="text-xs font-semibold">Auto-Speak Translation After Arabic</div>
-              <div class="text-[10px] opacity-65">Reads each Ayah's translation aloud in the selected language</div>
-            </div>
-            <input id="toggleTransVoice" type="checkbox" class="ios-switch shrink-0" role="switch" />
-          </label>
-
-          <label class="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
-            <span class="text-xs font-semibold">Show Transliteration</span>
-            <input id="toggleTranslit" type="checkbox" class="ios-switch" role="switch" />
-          </label>
-
-          <label class="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
-            <span class="text-xs font-semibold">Dark Mode</span>
-            <input id="toggleDarkMode" type="checkbox" class="ios-switch" role="switch" />
-          </label>
-
-          <label class="hidden md:flex items-center justify-between gap-3 py-0.5 cursor-pointer">
-            <span class="text-xs font-semibold">Hide Sidebar</span>
-            <input id="toggleHideSidebar" type="checkbox" class="ios-switch" role="switch" />
-          </label>
-
-          <label class="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
-            <div>
-              <span class="text-xs font-semibold block">Auto Language by Location</span>
-              <span id="autoLocDetectedBadge" class="text-[10px] opacity-60">Uses timezone &amp; network region (English fallback)</span>
-            </div>
-            <input id="toggleAutoLocationLang" type="checkbox" class="ios-switch" role="switch" checked />
-          </label>
-        </div>
-
-        <!-- Primary Translation (Popup Picker — Default: Sahih International) -->
-        <div>
-          <div class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
-            <span>Primary Translation</span>
-            <span id="translationCountBadge" class="text-[10px] font-bold text-primary">All Languages</span>
-          </div>
-          <button id="openPrimaryTransModalBtn" type="button" class="w-full surface-muted hover:bg-primary-soft/60 border border-[var(--border)] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-left transition">
-            <span id="primaryTransLabel" class="text-xs font-semibold truncate">English — Sahih International</span>
-            <i data-lucide="chevron-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+  <div id="settingsModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-center justify-center p-2.5 sm:p-4">
+    <div class="ios-settings-sheet w-full sm:max-w-[430px] rounded-[32px] px-4 pt-3 pb-4 sm:px-5 sm:pt-3.5 sm:pb-5 max-h-[88dvh] flex flex-col overflow-hidden safe-bottom">
+      <!-- iOS Sheet Grabber & Navigation Header -->
+      <div class="shrink-0 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
+        <div class="ios-sheet-grabber" aria-hidden="true"></div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="w-8 shrink-0"></div>
+          <h3 class="font-bold text-[15px] sm:text-[16px] tracking-[-0.02em] text-center truncate">Display &amp; Translation</h3>
+          <button data-close-modal="settingsModal" type="button" class="apps-glass-pill w-8 h-8 rounded-full flex items-center justify-center hover:opacity-85 transition shrink-0" aria-label="Close">
+            <i data-lucide="x" class="w-4 h-4"></i>
           </button>
-          <select id="translationSelect" class="hidden" aria-hidden="true">
-            <option value="20">English — Sahih International</option>
-            <option value="131">English — Dr. Mustafa Khattab (The Clear Quran)</option>
-            <option value="85">English — Abdul Haleem</option>
-            <option value="84">English — Mufti Taqi Usmani</option>
-            <option value="19">English — Pickthall</option>
-            <option value="22">English — Yusuf Ali</option>
-            <option value="203">English — Al-Hilali &amp; Khan</option>
-            <option value="161">Bengali — Taisirul Quran</option>
-            <option value="213">Bengali — Dr. Abu Bakr Muhammad Zakaria</option>
-            <option value="97">Urdu — Fateh Muhammad Jalandhry</option>
-            <option value="122">Hindi — Maulana Azizul Haque al-Umari</option>
-            <option value="33">Indonesian — Ministry of Religious Affairs</option>
-            <option value="39">Malay — Abdullah Muhammad Basmeih</option>
-            <option value="77">Turkish — Diyanet Isleri</option>
-            <option value="31">French — Muhammad Hamidullah</option>
-            <option value="83">Spanish — Sheikh Isa Garcia</option>
-            <option value="27">German — Frank Bubenheim &amp; Nadeem</option>
-            <option value="45">Russian — Elmir Kuliev</option>
-            <option value="56">Chinese — Ma Jian</option>
-            <option value="35">Japanese — Ryoichi Mita</option>
-            <option value="36">Korean — Hamid Choi</option>
-            <option value="50">Tamil — Jan Turst Foundation</option>
-            <option value="37">Malayalam — Abdul-Hamid Haidar &amp; Kanhi</option>
-            <option value="29">Persian — Hussein Taji Kal Dari</option>
-            <option value="118">Pashto — Zakaria Abulsalam</option>
-            <option value="153">Italian — Hamza Roberto Piccardo</option>
-            <option value="43">Portuguese — Samir El-Hayek</option>
-            <option value="144">Dutch — Sofian S. Siregar</option>
-            <option value="49">Swahili — Ali Muhsin Al-Barwani</option>
-            <option value="126">Bosnian — Besim Korkut</option>
-            <option value="89">Albanian — Sherif Ahmeti</option>
-            <option value="51">Thai — King Fahad Quran Complex</option>
-            <option value="46">Somali — Mahmud Muhammad Abduh</option>
-            <option value="55">Uzbek — Muhammad Sodik Muhammad Yusuf</option>
-            <option value="75">Azerbaijani — Alikhan Musayev</option>
-          </select>
-        </div>
-
-        <!-- Secondary / Multi-Select Translations (Popup Trigger) -->
-        <div>
-          <button id="openMultiTransModalBtn" type="button" class="w-full surface-muted hover:bg-primary-soft/60 border border-[var(--border)] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-left transition">
-            <div class="min-w-0">
-              <div class="text-xs font-semibold">Compare Additional Translations</div>
-              <div id="multiTransSummary" class="text-[11px] opacity-65 truncate">Sahih International</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="multiTransCountBadge" class="px-2 py-0.5 rounded-full bg-primary-soft text-primary text-[10px] font-bold">1 selected</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
-            </div>
-          </button>
-        </div>
-
-        <!-- Word by Word Language (All 12 quran.gtaf.org languages) -->
-        <div>
-          <label for="wbwLanguageSelect" class="block text-xs font-semibold opacity-75 mb-1">Word by Word Language (12 Languages)</label>
-          <select id="wbwLanguageSelect" class="w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]">
-            <option value="en">English</option>
-            <option value="bn">Bangla (বাংলা)</option>
-            <option value="ur">Urdu (اردو)</option>
-            <option value="id">Indonesian</option>
-            <option value="tr">Turkish</option>
-            <option value="fr">French</option>
-            <option value="de">German</option>
-            <option value="ru">Russian</option>
-            <option value="hi">Hindi (हिन्दी)</option>
-            <option value="fa">Farsi (فارسی)</option>
-            <option value="zh">Chinese (中文)</option>
-            <option value="sq">Albanian</option>
-          </select>
-        </div>
-
-        <!-- Arabic Font (All 6 quran.gtaf.org fonts) -->
-        <div>
-          <label for="arabicFontSelect" class="block text-xs font-semibold opacity-75 mb-1">Arabic Font</label>
-          <select id="arabicFontSelect" class="w-full surface-muted rounded-xl px-3 py-2 text-xs font-semibold border border-[var(--border)]">
-            <option value="modern_naskh">Modern Naskh (Clean — Default)</option>
-            <option value="ibm_plex_modern">Modern Clean (IBM Plex Arabic)</option>
-            <option value="readex_modern">Modern Soft (Readex Pro)</option>
-            <option value="cairo_modern">Modern Bold (Cairo)</option>
-            <option value="tajawal_modern">Modern Minimal (Tajawal)</option>
-            <option value="kfgqpc">Classic Madani (Amiri Quran)</option>
-            <option value="me_quran">Classic Uthmani (Scheherazade)</option>
-            <option value="kitab">Kitab Naskh (Amiri)</option>
-            <option value="noore_hidayat">IndoPak Naskh (Noore Hidayat)</option>
-            <option value="noore_hira">IndoPak Lateef (Noore Hira)</option>
-            <option value="noore_huda">IndoPak Uthmani (Noore Huda)</option>
-            <option value="nastaliq_urdu">IndoPak Nastaliq (Urdu Style)</option>
-          </select>
-        </div>
-
-        <!-- Font Sizes & Zoom -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="arabicFontSizeRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
-              <span>Arabic Size</span>
-              <span id="arabicFontSizeVal">28px</span>
-            </label>
-            <input id="arabicFontSizeRange" type="range" min="22" max="44" value="28" class="ios-glass-slider" />
-          </div>
-          <div>
-            <label for="transFontSizeRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
-              <span>Translation Size</span>
-              <span id="transFontSizeVal">16px</span>
-            </label>
-            <input id="transFontSizeRange" type="range" min="12" max="24" value="16" class="ios-glass-slider" />
-          </div>
-        </div>
-
-        <div>
-          <label for="zoomRange" class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
-            <span>Page Zoom</span>
-            <span id="zoomVal">100%</span>
-          </label>
-          <input id="zoomRange" type="range" min="50" max="150" step="5" value="100" class="ios-glass-slider" />
-        </div>
-
-        <!-- Creator Salam & Du'a Card (Last Section of Settings) -->
-        <div class="creator-dua-card rounded-2xl p-4 sm:p-5 text-center space-y-2.5 mt-2">
-          <div class="text-base sm:text-lg font-extrabold salam-title-anim" aria-label="Assalamu Alaikum">
-            <span class="salam-ch" style="--i:0">A</span><span class="salam-ch" style="--i:1">s</span><span class="salam-ch" style="--i:2">s</span><span class="salam-ch" style="--i:3">a</span><span class="salam-ch" style="--i:4">l</span><span class="salam-ch" style="--i:5">a</span><span class="salam-ch" style="--i:6">m</span><span class="salam-ch" style="--i:7">u</span><span class="salam-ch-space" aria-hidden="true"></span><span class="salam-ch" style="--i:8">A</span><span class="salam-ch" style="--i:9">l</span><span class="salam-ch" style="--i:10">a</span><span class="salam-ch" style="--i:11">i</span><span class="salam-ch" style="--i:12">k</span><span class="salam-ch" style="--i:13">u</span><span class="salam-ch" style="--i:14">m</span>
-          </div>
-          <div class="flex flex-col items-center gap-1.5">
-            <div class="text-xs sm:text-[13px] font-bold tracking-tight">
-              Made &amp; designed by Riajul
-            </div>
-            <span class="bd-origin-pill">
-              <span class="bd-flag-dot" aria-hidden="true"></span>
-              <span>From Bangladesh</span>
-            </span>
-          </div>
-          <p class="text-[11.5px] leading-relaxed opacity-80 max-w-xs mx-auto">
-            If this app helps you read, listen to, or reflect on the Quran, please keep me in your prayers. May Allah accept it and bless you abundantly. Ameen.
-          </p>
-          <div class="pt-1 flex flex-col items-center gap-2">
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <button id="openDonateModalBtn" type="button" class="donate-glass-btn">
-                <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
-                <span>Donate via Bangla QR</span>
-              </button>
-              <a id="openPersonalWebBtn" href="https://hypercorelab.github.io/free4talk-alquran/alquran/" target="_blank" rel="noopener noreferrer" title="Open standalone web version for personal use" class="donate-glass-btn no-underline" style="background: rgba(255,255,255,0.78); color: #0f172a; border: 1px solid rgba(15,23,42,0.14);">
-                <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-                <span>Web</span>
-              </a>
-              <button id="openAppsModalBtn" type="button" title="Download Official Al Quran Apps (Android, iOS, Windows, Linux, Web)" class="donate-glass-btn" style="background: rgba(255,255,255,0.78); color: #0f172a; border: 1px solid rgba(15,23,42,0.14);">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span>Apps</span>
-              </button>
-            </div>
-            <div class="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold opacity-65">
-              <span class="dua-heart-anim"><i data-lucide="sparkles" class="w-3 h-3"></i></span>
-              <span>JazakAllahu Khayran</span>
-            </div>
-          </div>
         </div>
       </div>
 
-      <div class="pt-2.5 border-t border-[var(--border)] shrink-0">
-        <button data-close-modal="settingsModal" type="button" class="w-full py-2.5 rounded-xl bg-primary text-white font-semibold text-sm shadow-lg transition">Done</button>
+      <div class="flex-1 overflow-y-auto py-3.5 pr-0.5 space-y-5 text-sm">
+        <!-- SECTION 1: PREFERENCES (Top Position — iOS 27.3 Inset Grouped Switches) -->
+        <div>
+          <div class="ios-section-header">Preferences</div>
+          <div class="ios-inset-group">
+            <label class="ios-inset-row cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-[13.5px] font-medium tracking-[-0.01em]">Auto-Speak Translation</div>
+                <div class="text-[11px] opacity-60 leading-snug">Reads each Ayah's translation aloud after Arabic</div>
+              </div>
+              <input id="toggleTransVoice" type="checkbox" class="ios-switch shrink-0" role="switch" />
+            </label>
+
+            <label class="ios-inset-row cursor-pointer">
+              <span class="text-[13.5px] font-medium tracking-[-0.01em]">Show Transliteration</span>
+              <input id="toggleTranslit" type="checkbox" class="ios-switch" role="switch" />
+            </label>
+
+            <label class="ios-inset-row cursor-pointer">
+              <span class="text-[13.5px] font-medium tracking-[-0.01em]">Dark Mode</span>
+              <input id="toggleDarkMode" type="checkbox" class="ios-switch" role="switch" />
+            </label>
+
+            <label class="ios-inset-row hidden md:flex cursor-pointer">
+              <span class="text-[13.5px] font-medium tracking-[-0.01em]">Hide Sidebar</span>
+              <input id="toggleHideSidebar" type="checkbox" class="ios-switch" role="switch" />
+            </label>
+
+            <label class="ios-inset-row cursor-pointer">
+              <div class="min-w-0">
+                <span class="text-[13.5px] font-medium tracking-[-0.01em] block">Auto Language by Location</span>
+                <span id="autoLocDetectedBadge" class="text-[11px] opacity-60 leading-snug block truncate">Uses timezone &amp; network region (English fallback)</span>
+              </div>
+              <input id="toggleAutoLocationLang" type="checkbox" class="ios-switch shrink-0" role="switch" checked />
+            </label>
+          </div>
+        </div>
+
+        <!-- SECTION 2: DISPLAY & ZOOM -->
+        <div>
+          <div class="ios-section-header">Display</div>
+          <div class="ios-inset-group">
+            <div class="ios-inset-row">
+              <span class="text-[13.5px] font-medium tracking-[-0.01em]">Page Zoom</span>
+              <div class="ios-segmented-pill gap-0.5">
+                <button id="settingsZoomOutBtn" type="button" class="w-8 flex items-center justify-center" aria-label="Zoom out"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+                <button id="settingsZoomResetBtn" type="button" class="px-2.5 text-xs font-semibold tabular-nums">100%</button>
+                <button id="settingsZoomInBtn" type="button" class="w-8 flex items-center justify-center" aria-label="Zoom in"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+
+            <label class="ios-inset-row cursor-pointer">
+              <span class="text-[13.5px] font-medium tracking-[-0.01em]">Arabic Script</span>
+              <input id="toggleArabic" type="checkbox" checked class="ios-switch" role="switch" />
+            </label>
+
+            <label class="ios-inset-row cursor-pointer">
+              <span class="text-[13.5px] font-medium tracking-[-0.01em]">Word by Word</span>
+              <input id="toggleWbw" type="checkbox" checked class="ios-switch" role="switch" />
+            </label>
+
+            <label class="ios-inset-row cursor-pointer">
+              <span class="text-[13.5px] font-medium tracking-[-0.01em]">Translation</span>
+              <input id="toggleTranslation" type="checkbox" checked class="ios-switch" role="switch" />
+            </label>
+
+            <label class="ios-inset-row cursor-pointer">
+              <span class="text-[13.5px] font-medium tracking-[-0.01em]">Tajweed Colors</span>
+              <input id="toggleTajweed" type="checkbox" class="ios-switch" role="switch" />
+            </label>
+          </div>
+        </div>
+
+        <!-- SECTION 3: TRANSLATION & SCRIPT -->
+        <div>
+          <div class="ios-section-header">Translation &amp; Script</div>
+          <div class="ios-inset-group">
+            <!-- Primary Translation -->
+            <button id="openPrimaryTransModalBtn" type="button" class="ios-inset-row w-full text-left">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[13.5px] font-medium tracking-[-0.01em]">Primary Translation</span>
+                  <span id="translationCountBadge" class="text-[10px] font-semibold opacity-55">All Languages</span>
+                </div>
+                <div id="primaryTransLabel" class="text-[12px] opacity-65 truncate mt-0.5">English — Sahih International</div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 opacity-40 shrink-0"></i>
+            </button>
+            <select id="translationSelect" class="hidden" aria-hidden="true">
+              <option value="20">English — Sahih International</option>
+              <option value="131">English — Dr. Mustafa Khattab (The Clear Quran)</option>
+              <option value="85">English — Abdul Haleem</option>
+              <option value="84">English — Mufti Taqi Usmani</option>
+              <option value="19">English — Pickthall</option>
+              <option value="22">English — Yusuf Ali</option>
+              <option value="203">English — Al-Hilali &amp; Khan</option>
+              <option value="161">Bengali — Taisirul Quran</option>
+              <option value="213">Bengali — Dr. Abu Bakr Muhammad Zakaria</option>
+              <option value="97">Urdu — Fateh Muhammad Jalandhry</option>
+              <option value="122">Hindi — Maulana Azizul Haque al-Umari</option>
+              <option value="33">Indonesian — Ministry of Religious Affairs</option>
+              <option value="39">Malay — Abdullah Muhammad Basmeih</option>
+              <option value="77">Turkish — Diyanet Isleri</option>
+              <option value="31">French — Muhammad Hamidullah</option>
+              <option value="83">Spanish — Sheikh Isa Garcia</option>
+              <option value="27">German — Frank Bubenheim &amp; Nadeem</option>
+              <option value="45">Russian — Elmir Kuliev</option>
+              <option value="56">Chinese — Ma Jian</option>
+              <option value="35">Japanese — Ryoichi Mita</option>
+              <option value="36">Korean — Hamid Choi</option>
+              <option value="50">Tamil — Jan Turst Foundation</option>
+              <option value="37">Malayalam — Abdul-Hamid Haidar &amp; Kanhi</option>
+              <option value="29">Persian — Hussein Taji Kal Dari</option>
+              <option value="118">Pashto — Zakaria Abulsalam</option>
+              <option value="153">Italian — Hamza Roberto Piccardo</option>
+              <option value="43">Portuguese — Samir El-Hayek</option>
+              <option value="144">Dutch — Sofian S. Siregar</option>
+              <option value="49">Swahili — Ali Muhsin Al-Barwani</option>
+              <option value="126">Bosnian — Besim Korkut</option>
+              <option value="89">Albanian — Sherif Ahmeti</option>
+              <option value="51">Thai — King Fahad Quran Complex</option>
+              <option value="46">Somali — Mahmud Muhammad Abduh</option>
+              <option value="55">Uzbek — Muhammad Sodik Muhammad Yusuf</option>
+              <option value="75">Azerbaijani — Alikhan Musayev</option>
+            </select>
+
+            <!-- Compare Additional Translations -->
+            <button id="openMultiTransModalBtn" type="button" class="ios-inset-row w-full text-left">
+              <div class="min-w-0">
+                <div class="text-[13.5px] font-medium tracking-[-0.01em]">Compare Translations</div>
+                <div id="multiTransSummary" class="text-[12px] opacity-65 truncate mt-0.5">Sahih International</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="multiTransCountBadge" class="apps-glass-pill px-2 py-0.5 rounded-full text-[10.5px] font-semibold opacity-80">1 selected</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 opacity-40"></i>
+              </div>
+            </button>
+
+            <!-- Word by Word Language -->
+            <div class="ios-inset-row flex-col items-stretch gap-1.5 py-2.5">
+              <label for="wbwLanguageSelect" class="text-[12.5px] font-medium opacity-75">Word by Word Language</label>
+              <select id="wbwLanguageSelect" class="w-full rounded-xl px-3 py-2 text-xs font-semibold bg-white/55 dark:bg-white/10 border border-white/60 dark:border-white/15">
+                <option value="en">English</option>
+                <option value="bn">Bangla (বাংলা)</option>
+                <option value="ur">Urdu (اردو)</option>
+                <option value="id">Indonesian</option>
+                <option value="tr">Turkish</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="ru">Russian</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="fa">Farsi (فارسی)</option>
+                <option value="zh">Chinese (中文)</option>
+                <option value="sq">Albanian</option>
+              </select>
+            </div>
+
+            <!-- Arabic Font -->
+            <div class="ios-inset-row flex-col items-stretch gap-1.5 py-2.5">
+              <label for="arabicFontSelect" class="text-[12.5px] font-medium opacity-75">Arabic Font</label>
+              <select id="arabicFontSelect" class="w-full rounded-xl px-3 py-2 text-xs font-semibold bg-white/55 dark:bg-white/10 border border-white/60 dark:border-white/15">
+                <option value="modern_naskh">Modern Naskh (Clean — Default)</option>
+                <option value="ibm_plex_modern">Modern Clean (IBM Plex Arabic)</option>
+                <option value="readex_modern">Modern Soft (Readex Pro)</option>
+                <option value="cairo_modern">Modern Bold (Cairo)</option>
+                <option value="tajawal_modern">Modern Minimal (Tajawal)</option>
+                <option value="kfgqpc">Classic Madani (Amiri Quran)</option>
+                <option value="me_quran">Classic Uthmani (Scheherazade)</option>
+                <option value="kitab">Kitab Naskh (Amiri)</option>
+                <option value="noore_hidayat">IndoPak Naskh (Noore Hidayat)</option>
+                <option value="noore_hira">IndoPak Lateef (Noore Hira)</option>
+                <option value="noore_huda">IndoPak Uthmani (Noore Huda)</option>
+                <option value="nastaliq_urdu">IndoPak Nastaliq (Urdu Style)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: TEXT SIZE & ZOOM -->
+        <div>
+          <div class="ios-section-header">Text Size &amp; Scale</div>
+          <div class="ios-inset-group">
+            <div class="ios-inset-row flex-col items-stretch gap-2 py-3">
+              <label for="arabicFontSizeRange" class="flex items-center justify-between text-[13px] font-medium">
+                <span>Arabic Size</span>
+                <span id="arabicFontSizeVal" class="text-xs font-semibold opacity-65 tabular-nums">28px</span>
+              </label>
+              <input id="arabicFontSizeRange" type="range" min="22" max="44" value="28" class="ios-glass-slider" />
+            </div>
+
+            <div class="ios-inset-row flex-col items-stretch gap-2 py-3">
+              <label for="transFontSizeRange" class="flex items-center justify-between text-[13px] font-medium">
+                <span>Translation Size</span>
+                <span id="transFontSizeVal" class="text-xs font-semibold opacity-65 tabular-nums">16px</span>
+              </label>
+              <input id="transFontSizeRange" type="range" min="12" max="24" value="16" class="ios-glass-slider" />
+            </div>
+
+            <div class="ios-inset-row flex-col items-stretch gap-2 py-3">
+              <label for="zoomRange" class="flex items-center justify-between text-[13px] font-medium">
+                <span>Page Zoom</span>
+                <span id="zoomVal" class="text-xs font-semibold opacity-65 tabular-nums">100%</span>
+              </label>
+              <input id="zoomRange" type="range" min="50" max="150" step="5" value="100" class="ios-glass-slider" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 5: Creator Salam & Du'a Card (Last Section of Settings) -->
+        <div>
+          <div class="ios-section-header">About</div>
+          <div class="creator-dua-card rounded-[22px] p-4 sm:p-5 text-center space-y-2.5">
+            <div class="text-base sm:text-lg font-extrabold salam-title-anim" aria-label="Assalamu Alaikum">
+              <span class="salam-ch" style="--i:0">A</span><span class="salam-ch" style="--i:1">s</span><span class="salam-ch" style="--i:2">s</span><span class="salam-ch" style="--i:3">a</span><span class="salam-ch" style="--i:4">l</span><span class="salam-ch" style="--i:5">a</span><span class="salam-ch" style="--i:6">m</span><span class="salam-ch" style="--i:7">u</span><span class="salam-ch-space" aria-hidden="true"></span><span class="salam-ch" style="--i:8">A</span><span class="salam-ch" style="--i:9">l</span><span class="salam-ch" style="--i:10">a</span><span class="salam-ch" style="--i:11">i</span><span class="salam-ch" style="--i:12">k</span><span class="salam-ch" style="--i:13">u</span><span class="salam-ch" style="--i:14">m</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="text-xs sm:text-[13px] font-bold tracking-tight">
+                Made &amp; designed by Riajul
+              </div>
+              <span class="bd-origin-pill">
+                <span class="bd-flag-dot" aria-hidden="true"></span>
+                <span>From Bangladesh</span>
+              </span>
+            </div>
+            <p class="text-[11.5px] leading-relaxed opacity-80 max-w-xs mx-auto">
+              If this app helps you read, listen to, or reflect on the Quran, please keep me in your prayers. May Allah accept it and bless you abundantly. Ameen.
+            </p>
+            <div class="pt-1 flex flex-col items-center gap-2">
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="openDonateModalBtn" type="button" class="donate-glass-btn">
+                  <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+                  <span>Donate via Bangla QR</span>
+                </button>
+                <a id="openPersonalWebBtn" href="https://hypercorelab.github.io/free4talk-alquran/alquran/" target="_blank" rel="noopener noreferrer" title="Open standalone web version for personal use" class="donate-glass-btn no-underline" style="background: rgba(255,255,255,0.78); color: #0f172a; border: 1px solid rgba(15,23,42,0.14);">
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                  <span>Web</span>
+                </a>
+                <button id="openAppsModalBtn" type="button" title="Download Official Al Quran Apps (Android, iOS, Windows, Linux, Web)" class="donate-glass-btn" style="background: rgba(255,255,255,0.78); color: #0f172a; border: 1px solid rgba(15,23,42,0.14);">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Apps</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold opacity-65">
+                <span class="dua-heart-anim"><i data-lucide="sparkles" class="w-3 h-3"></i></span>
+                <span>JazakAllahu Khayran</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] shrink-0">
+        <button data-close-modal="settingsModal" type="button" class="ios-done-btn w-full py-2.5 rounded-full font-semibold text-sm tracking-[-0.01em]">Done</button>
       </div>
     </div>
   </div>
@@ -5379,7 +5769,7 @@
         $("surahSwitcherBtn").classList.remove("flex");
         $("mushafToggleBtn").classList.add("hidden");
         $("headerTitleWrap").classList.add("hidden");
-        $("miniAudioBar").classList.add("hidden");
+        $("miniAudioBar").classList.add("hidden"); if ($("floatingBottomDock")) $("floatingBottomDock").classList.add("hidden");
 
         const titles = {
           home: ["", ""],
@@ -5819,7 +6209,7 @@
         if (_iconRefreshRaf || !window.lucide || typeof window.lucide.createIcons !== "function") return;
         _iconRefreshRaf = requestAnimationFrame(() => {
           _iconRefreshRaf = 0;
-          if (!document.querySelector("[data-lucide]")) return;
+          if (!document.querySelector("i[data-lucide]")) return;
           try { window.lucide.createIcons(); } catch (_) {}
         });
       }
@@ -6117,7 +6507,7 @@
         $("surahSwitcherBtn").classList.add("flex");
         $("surahSwitcherLabel").textContent = `${s[0]}. ${s[1]}`;
         $("mushafToggleBtn").classList.remove("hidden");
-        $("miniAudioBar").classList.remove("hidden");
+        $("miniAudioBar").classList.remove("hidden"); if ($("floatingBottomDock")) $("floatingBottomDock").classList.remove("hidden");
 
         $("readerMetaLine").textContent = `Juz ${s[6]} • ${s[5]} • ${s[4]} Ayahs`;
         $("readerSurahNum").textContent = String(s[0]);
@@ -6714,7 +7104,7 @@
         $("surahSwitcherBtn").classList.add("flex");
         $("headerBackBtn").classList.remove("hidden");
         $("mushafToggleBtn").classList.remove("hidden");
-        $("miniAudioBar").classList.remove("hidden");
+        $("miniAudioBar").classList.remove("hidden"); if ($("floatingBottomDock")) $("floatingBottomDock").classList.remove("hidden");
         $("wbwContainer").classList.add("hidden");
         $("mushafContainer").classList.remove("hidden");
         $("readerModeWbwBtn").className = "px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold surface-muted transition";
@@ -7566,6 +7956,24 @@
           if (e.key === "Escape") toggleAppNavDropdown(false);
         });
         $("headerBackBtn").addEventListener("click", () => setActiveTab("home"));
+        if ($("floatingHomeOrbBtn")) {
+          $("floatingHomeOrbBtn").addEventListener("click", () => {
+            if (!guardHostControl()) return;
+            setActiveTab("home");
+          });
+        }
+        if ($("surahSearchClearBtn") && $("surahSearchInput")) {
+          const _syncClearBtn = () => {
+            $("surahSearchClearBtn").classList.toggle("hidden", !$("surahSearchInput").value.trim());
+          };
+          $("surahSearchInput").addEventListener("input", _syncClearBtn);
+          $("surahSearchClearBtn").addEventListener("click", () => {
+            $("surahSearchInput").value = "";
+            _syncClearBtn();
+            renderHomeView();
+            $("surahSearchInput").focus();
+          });
+        }
 
         // Desktop Surah Sidebar search & click
         $("desktopSurahSearch").addEventListener("input", debounceFn(renderDesktopSurahSidebar, 70));
@@ -8529,6 +8937,8 @@ ${v.translation}
           chromeHiddenState = next;
           if (_hdrEl) _hdrEl.classList.toggle("chrome-is-hidden", next);
           if (_audEl) _audEl.classList.toggle("chrome-is-hidden", next);
+          const _dockEl = $("floatingBottomDock");
+          if (_dockEl) _dockEl.classList.toggle("chrome-is-hidden", next);
           if (_mobEl) _mobEl.classList.toggle("chrome-is-hidden", next);
         }
         window.__resetChromeProgress = () => {
