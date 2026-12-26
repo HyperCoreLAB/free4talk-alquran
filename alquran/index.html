@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://api.qurancdn.com" crossorigin />
   <link rel="dns-prefetch" href="https://everyayah.com" />
   <link rel="dns-prefetch" href="https://api.alquran.cloud" />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Readex+Pro:wght@400;500;600&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -3040,19 +3040,28 @@
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
-      function saveState() {
+      let _saveStateTimer = 0;
+      function saveStateNow() {
+        clearTimeout(_saveStateTimer);
+        _saveStateTimer = 0;
         try {
+          const enrichedLastRead = Object.assign({}, state.lastRead || { surah: 1, ayah: 1 }, {
+            readerMode: state.inReader ? (state.readerMode || "wbw") : ((state.lastRead && state.lastRead.readerMode) || state.readerMode || "wbw"),
+            mushafSubMode: state.inReader ? (state.mushafSubMode || "surah") : ((state.lastRead && state.lastRead.mushafSubMode) || state.mushafSubMode || "surah"),
+            mushafPage: state.inReader ? (state.mushafPage || 1) : ((state.lastRead && state.lastRead.mushafPage) || state.mushafPage || 1)
+          });
+          state.lastRead = enrichedLastRead;
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             settings: state.settings,
-            lastRead: state.lastRead,
+            lastRead: enrichedLastRead,
             lastSession: {
               inReader: Boolean(state.inReader),
               activeTab: state.activeTab || "home",
-              currentSurah: state.currentSurah || 1,
-              currentAyah: state.currentAyah || 1,
-              readerMode: state.readerMode || "wbw",
-              mushafSubMode: state.mushafSubMode || "surah",
-              mushafPage: state.mushafPage || 1
+              currentSurah: enrichedLastRead.surah || state.currentSurah || 1,
+              currentAyah: enrichedLastRead.ayah || state.currentAyah || 1,
+              readerMode: enrichedLastRead.readerMode || "wbw",
+              mushafSubMode: enrichedLastRead.mushafSubMode || "surah",
+              mushafPage: enrichedLastRead.mushafPage || 1
             },
             bookmarks: state.bookmarks,
             pins: state.pins,
@@ -3067,8 +3076,16 @@
               speed: state.audio.speed
             }
           }));
-        } catch (_) {}
+        } catch (e) {}
       }
+      function saveState() {
+        if (_saveStateTimer) return;
+        _saveStateTimer = setTimeout(saveStateNow, 110);
+      }
+      window.addEventListener("pagehide", saveStateNow);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") saveStateNow();
+      });
 
       const saved = loadSavedState() || {};
       const todayIndex = new Date().getDay();
@@ -3482,7 +3499,7 @@
           translationId: state.settings.translationId,
           translationIds: getSelectedTranslationIds(),
           wbwLanguage: state.settings.wbwLanguage || "en",
-          arabicFont: state.settings.arabicFont || "kfgqpc",
+          arabicFont: state.settings.arabicFont || "modern_naskh",
           showArabic: state.settings.showArabic !== false,
           showTranslation: state.settings.showTranslation !== false,
           autoSpeakTranslation: state.settings.autoSpeakTranslation,
@@ -4523,6 +4540,33 @@
         }
       }
 
+      const LOADED_FONT_STYLES = new Set(["modern_naskh", "kfgqpc"]);
+      const ON_DEMAND_FONT_URLS = {
+        ibm_plex_modern: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap",
+        readex_modern: "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&display=swap",
+        cairo_modern: "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap",
+        tajawal_modern: "https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap",
+        me_quran: "https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap",
+        kitab: "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap",
+        amiri_classic: "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap",
+        indopak_noorehuda: "https://fonts.googleapis.com/css2?family=Lateef:wght@400;700&display=swap",
+        indopak_noorehira: "https://fonts.googleapis.com/css2?family=Lateef:wght@400;700&display=swap",
+        indopak_nastaliq: "https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap",
+        indopak_al_qalam: "https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap"
+      };
+      function ensureArabicFontLoaded(fontKey) {
+        if (!fontKey || LOADED_FONT_STYLES.has(fontKey)) return;
+        const href = ON_DEMAND_FONT_URLS[fontKey];
+        if (!href) return;
+        LOADED_FONT_STYLES.add(fontKey);
+        if (!document.querySelector(`link[href="${href}"]`)) {
+          const lnk = document.createElement("link");
+          lnk.rel = "stylesheet";
+          lnk.href = href;
+          document.head.appendChild(lnk);
+        }
+      }
+
       function applyThemeAndFonts() {
         document.documentElement.classList.toggle("dark", Boolean(state.settings.darkMode));
         document.documentElement.style.setProperty("--arabic-size", `${state.settings.arabicSize}px`);
@@ -4541,6 +4585,7 @@
         updatePrimaryTransLabel();
         if ($("wbwLanguageSelect")) $("wbwLanguageSelect").value = state.settings.wbwLanguage || "en";
         const activeFontVal = state.settings.arabicFont || "modern_naskh";
+        ensureArabicFontLoaded(activeFontVal);
         if ($("arabicFontSelect")) $("arabicFontSelect").value = activeFontVal;
         if ($("mushafFontQuickSelect")) {
           $("mushafFontQuickSelect").value = activeFontVal;
@@ -4760,9 +4805,13 @@
          7. HOME VIEW (114 SURAHS)
       ===================================================================== */
       function renderHomeView() {
-        const lr = getSurah(state.lastRead.surah);
-        $("lastReadTitle").textContent = `${lr[0]}. ${lr[1]} — Ayah ${state.lastRead.ayah}`;
-        $("lastReadMeta").textContent = `${lr[5]} • ${lr[4]} Ayahs • ${lr[3]}`;
+        const lrObj = state.lastRead || { surah: 1, ayah: 1 };
+        const lr = getSurah(lrObj.surah || 1);
+        $("lastReadTitle").textContent = `${lr[0]}. ${lr[1]} — Ayah ${lrObj.ayah || 1}`;
+        const modeTag = lrObj.readerMode === "mushaf"
+          ? (lrObj.mushafSubMode === "page" ? `Mushaf Page ${lrObj.mushafPage || 1}` : "Mushaf Mode")
+          : "Word by Word";
+        $("lastReadMeta").textContent = `${lr[5]} • ${lr[4]} Ayahs • ${modeTag}`;
 
         const query = ($("surahSearchInput").value || "").trim().toLowerCase();
         const tab = state.homeBrowseTab || "surah";
@@ -5037,11 +5086,15 @@
         }
       }
 
-      // Instant Lucide icon refresher + dynamic icon swapper
+      // rAF-coalesced Lucide icon refresher (eliminates redundant full-DOM scans)
+      let _iconRefreshRaf = 0;
       function scheduleIconRefresh() {
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
+        if (_iconRefreshRaf || !window.lucide || typeof window.lucide.createIcons !== "function") return;
+        _iconRefreshRaf = requestAnimationFrame(() => {
+          _iconRefreshRaf = 0;
+          if (!document.querySelector("[data-lucide]")) return;
           try { window.lucide.createIcons(); } catch (_) {}
-        }
+        });
       }
 
       function setLucideIcon(el, iconName) {
@@ -5652,7 +5705,7 @@
       }
 
       function getReaderRenderCtx() {
-        const fontKey = state.settings.arabicFont || "kfgqpc";
+        const fontKey = state.settings.arabicFont || "modern_naskh";
         const useIndopak = state.scriptMode === "indopak" || fontKey.startsWith("noore_");
         return {
           fontKey,
@@ -5874,7 +5927,7 @@
         if ($("mushafLoadMoreWrap")) { $("mushafLoadMoreWrap").classList.add("hidden"); $("mushafLoadMoreWrap").innerHTML = ""; }
         const body = $("mushafBody");
         const useIndopak = state.scriptMode === "indopak";
-        const fontKey = state.settings.arabicFont || "kfgqpc";
+        const fontKey = state.settings.arabicFont || "modern_naskh";
         const scriptClass = `${useIndopak ? "arabic-indopak" : "arabic-uthmani"} arabic-font-${fontKey}`;
         body.className = `${scriptClass} text-right leading-[2.35] px-0.5 sm:px-3`;
 
@@ -6786,7 +6839,13 @@
         });
 
         // Home quick buttons
-        $("continueReadingBtn").addEventListener("click", () => openSurahReader(state.lastRead.surah, state.lastRead.ayah));
+        $("continueReadingBtn").addEventListener("click", () => {
+          const lr = state.lastRead || { surah: 1, ayah: 1 };
+          state.readerMode = lr.readerMode || "wbw";
+          state.mushafSubMode = lr.mushafSubMode || "surah";
+          state.mushafPage = lr.mushafPage || 1;
+          openSurahReader(lr.surah || 1, lr.ayah || 1);
+        });
         if ($("mushafFontQuickSelect")) {
           $("mushafFontQuickSelect").addEventListener("change", (e) => {
             if (!guardHostControl()) {
@@ -7226,7 +7285,7 @@
         if ($("arabicFontSelect")) {
           $("arabicFontSelect").addEventListener("change", (e) => {
             if (!guardHostControl()) {
-              e.target.value = state.settings.arabicFont || "kfgqpc";
+              e.target.value = state.settings.arabicFont || "modern_naskh";
               return;
             }
             state.settings.arabicFont = e.target.value;
@@ -8171,17 +8230,36 @@ ${v.translation}
       wireEvents();
       renderDesktopSurahSidebar();
       renderHomeView();
+      // Restore saved reading position metadata for the Home 'Continue' button,
+      // while ALWAYS landing directly on the Home page on launch.
       const _lastSess = saved.lastSession;
-      if (_lastSess && _lastSess.inReader === false && _lastSess.activeTab && _lastSess.activeTab !== "reader") {
-        setActiveTab(_lastSess.activeTab, true);
-      } else {
-        const resumeSurah = (_lastSess && _lastSess.currentSurah) || (state.lastRead && state.lastRead.surah) || 1;
-        const resumeAyah = (_lastSess && _lastSess.currentAyah) || (state.lastRead && state.lastRead.ayah) || 1;
-        if (_lastSess && _lastSess.readerMode) state.readerMode = _lastSess.readerMode;
-        if (_lastSess && _lastSess.mushafSubMode) state.mushafSubMode = _lastSess.mushafSubMode;
-        if (_lastSess && _lastSess.mushafPage) state.mushafPage = _lastSess.mushafPage;
-        openSurahReader(resumeSurah, resumeAyah, true);
+      if (_lastSess) {
+        if (!state.lastRead || !state.lastRead.surah) {
+          state.lastRead = {
+            surah: _lastSess.currentSurah || 1,
+            ayah: _lastSess.currentAyah || 1,
+            readerMode: _lastSess.readerMode || "wbw",
+            mushafSubMode: _lastSess.mushafSubMode || "surah",
+            mushafPage: _lastSess.mushafPage || 1
+          };
+        } else {
+          if (!state.lastRead.readerMode && _lastSess.readerMode) state.lastRead.readerMode = _lastSess.readerMode;
+          if (!state.lastRead.mushafSubMode && _lastSess.mushafSubMode) state.lastRead.mushafSubMode = _lastSess.mushafSubMode;
+          if (!state.lastRead.mushafPage && _lastSess.mushafPage) state.lastRead.mushafPage = _lastSess.mushafPage;
+        }
       }
+      renderHomeView();
+      setActiveTab("home", true);
+      // Silently warm up the last-read Surah during idle time so clicking Continue is instant
+      const _idleWarm = window.requestIdleCallback || ((cb) => setTimeout(cb, 700));
+      _idleWarm(() => {
+        try {
+          const lrSurah = (state.lastRead && state.lastRead.surah) || 1;
+          if (typeof fetchSurahVersesPage === "function" && !state.versesCache[getVerseCacheKey(lrSurah)]) {
+            fetchSurahVersesPage(lrSurah, 1, null).catch(() => {});
+          }
+        } catch (_) {}
+      });
       applyRoleLockUI();
       updateRoomUI();
       loadAllTranslationsCatalog();
@@ -8296,32 +8374,32 @@ ${v.translation}
           scheduleSync();
         }, { passive: true });
 
+        let dragMaxScroll = 0;
+        let dragTravel = 1;
         thumb.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           e.stopPropagation();
           refreshMetrics();
-          const maxScroll = vp.scrollHeight - vp.clientHeight;
-          if (maxScroll <= 24) return;
+          dragMaxScroll = vp.scrollHeight - vp.clientHeight;
+          if (dragMaxScroll <= 24) return;
+          dragTravel = Math.max(1, getThumbTravel());
           dragging = true;
           dragStartY = e.clientY;
           dragStartScrollTop = vp.scrollTop;
           thumb.classList.add("dragging", "scrolling-active");
           try { thumb.setPointerCapture(e.pointerId); } catch (_) {}
-          const ratio = Math.max(0, Math.min(1, vp.scrollTop / maxScroll));
+          const ratio = Math.max(0, Math.min(1, vp.scrollTop / dragMaxScroll));
           if (badge) badge.textContent = computeLiveLabel(ratio);
         });
 
         thumb.addEventListener("pointermove", (e) => {
-          if (!dragging) return;
+          if (!dragging || dragMaxScroll <= 24) return;
           e.preventDefault();
-          const maxScroll = vp.scrollHeight - vp.clientHeight;
-          if (maxScroll <= 24) return;
-          const travel = getThumbTravel();
           const dy = e.clientY - dragStartY;
-          const nextTop = Math.max(0, Math.min(maxScroll, dragStartScrollTop + (dy / travel) * maxScroll));
+          const nextTop = Math.max(0, Math.min(dragMaxScroll, dragStartScrollTop + (dy / dragTravel) * dragMaxScroll));
           vp.scrollTop = nextTop;
-          const ratio = nextTop / maxScroll;
-          const y = Math.round(ratio * travel);
+          const ratio = nextTop / dragMaxScroll;
+          const y = Math.round(ratio * dragTravel);
           thumb.style.transform = `translate3d(0, ${y}px, 0)`;
           if (badge) badge.textContent = computeLiveLabel(ratio);
         });
@@ -8337,6 +8415,28 @@ ${v.translation}
         thumb.addEventListener("pointerup", endDrag);
         thumb.addEventListener("pointercancel", endDrag);
 
+        let _lrTrackTimer = 0;
+        vp.addEventListener("scroll", () => {
+          if (!state.inReader || state.readerMode === "mushaf") return;
+          clearTimeout(_lrTrackTimer);
+          _lrTrackTimer = setTimeout(() => {
+            if (!state.inReader || state.readerMode === "mushaf") return;
+            const s = getSurah(state.currentSurah);
+            const maxSc = Math.max(1, vp.scrollHeight - vp.clientHeight);
+            const approxAyah = Math.max(1, Math.min(s[4], Math.round((vp.scrollTop / maxSc) * (s[4] - 1)) + 1));
+            if (approxAyah !== state.currentAyah) {
+              state.currentAyah = approxAyah;
+              state.lastRead = Object.assign({}, state.lastRead || {}, {
+                surah: state.currentSurah,
+                ayah: approxAyah,
+                readerMode: state.readerMode,
+                mushafSubMode: state.mushafSubMode,
+                mushafPage: state.mushafPage
+              });
+              saveState();
+            }
+          }, 350);
+        }, { passive: true });
         window.addEventListener("resize", scheduleMetricsRefresh, { passive: true });
         if (typeof ResizeObserver === "function") {
           const ro = new ResizeObserver(scheduleMetricsRefresh);
