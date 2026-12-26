@@ -2111,24 +2111,21 @@
   
   <!-- Gentle Salah Reminder Popup on App Open -->
   <div id="salahReminderModal" class="hidden fixed inset-0 popup-backdrop-blur z-[85] flex items-center justify-center p-4">
-    <div class="salah-pop-card popup-glass w-full max-w-sm rounded-3xl p-5 sm:p-6 shadow-2xl text-center space-y-3.5 safe-bottom">
-      <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center border border-sky-400/30 shadow-sm" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.14));">
-        <i data-lucide="moon-star" class="w-6 h-6" style="color: #0284c7;"></i>
+    <div class="salah-pop-card popup-glass w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center space-y-3 safe-bottom">
+      <div class="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center border border-sky-400/30 shadow-sm" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.14));">
+        <i data-lucide="moon-star" class="w-5 h-5" style="color: #0284c7;"></i>
       </div>
-      <div class="space-y-1">
-        <div class="arabic-uthmani text-xl sm:text-2xl opacity-85" dir="rtl">السَّلَامُ عَلَيْكُمْ</div>
-        <h3 class="text-base sm:text-lg font-extrabold tracking-tight">A Gentle Reminder for Salah</h3>
+      <div class="space-y-0.5">
+        <div class="arabic-uthmani text-xl opacity-85" dir="rtl">السَّلَامُ عَلَيْكُمْ</div>
+        <h3 class="text-base font-extrabold tracking-tight">Don't forget your Salah</h3>
       </div>
-      <p class="text-xs sm:text-[13px] leading-relaxed opacity-80">
-        Please don't forget to pray your Salah on time. May Allah accept your prayers, fill your heart with peace, and bless your time reading the Quran.
+      <p class="text-xs opacity-75">
+        May Allah accept your prayers and bless you.
       </p>
-      <div class="px-3 py-2 rounded-2xl surface-muted border border-[var(--border)] text-[11px] italic opacity-75">
-        "And establish prayer for My remembrance." <span class="not-italic font-semibold opacity-85">— Quran 20:14</span>
-      </div>
       <div class="pt-1">
         <button id="salahConfirmBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl donate-glass-btn text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
           <i data-lucide="heart" class="w-4 h-4"></i>
-          <span>In sha Allah, I will pray</span>
+          <span>I will pray</span>
         </button>
       </div>
     </div>
