@@ -2542,19 +2542,19 @@
           <div id="wordModalMetaRow" class="flex items-end justify-center gap-2 pt-1">
             <div id="wordModalLemmaCol" class="flex-1 text-left space-y-1 min-w-0">
               <div id="wordModalLemmaLabel" class="text-[10.5px] font-semibold opacity-65 truncate">Lemma / Derived Form:</div>
-              <button id="wordModalLemmaBtn" type="button" class="w-full py-2 px-2.5 rounded-full surface-muted hover:opacity-90 border border-[var(--border)] flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <span id="wordModalLemmaVal" class="arabic-uthmani text-base sm:text-lg font-bold leading-relaxed" style="color:#15803d;" dir="rtl">—</span>
-                <span id="wordModalLemmaCount" class="text-[10px] font-bold opacity-55"></span>
+              <button id="wordModalLemmaBtn" type="button" class="w-full h-11 px-3 rounded-full surface-muted hover:opacity-90 border border-[var(--border)] flex items-center justify-center gap-2 transition cursor-pointer">
+                <span id="wordModalLemmaVal" class="arabic-uthmani text-lg font-bold inline-flex items-center" style="color:#15803d; line-height:1.15 !important;" dir="rtl">—</span>
+                <span id="wordModalLemmaCount" class="text-[11.5px] font-semibold opacity-65 leading-none tabular-nums inline-flex items-center" dir="ltr"></span>
               </button>
             </div>
             <div id="wordModalRootCol" class="flex-1 text-left space-y-1 min-w-0">
               <div id="wordModalRootLabel" class="text-[10.5px] font-semibold opacity-65 truncate">Root:</div>
-              <button id="wordModalRootBtn" type="button" class="w-full py-2 px-2.5 rounded-full surface-muted hover:opacity-90 border border-[var(--border)] flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <span id="wordModalRootVal" class="arabic-uthmani text-base sm:text-lg font-bold leading-relaxed" style="color:#15803d;" dir="rtl">—</span>
-                <span id="wordModalRootCount" class="text-[10px] font-bold opacity-55"></span>
+              <button id="wordModalRootBtn" type="button" class="w-full h-11 px-3 rounded-full surface-muted hover:opacity-90 border border-[var(--border)] flex items-center justify-center gap-2 transition cursor-pointer">
+                <span id="wordModalRootVal" class="arabic-uthmani text-lg font-bold inline-flex items-center" style="color:#15803d; line-height:1.15 !important;" dir="rtl">—</span>
+                <span id="wordModalRootCount" class="text-[11.5px] font-semibold opacity-65 leading-none tabular-nums inline-flex items-center" dir="ltr"></span>
               </button>
             </div>
-            <button id="wordModalPlayWordBtn" type="button" title="Pronounce Word" class="w-10 h-10 rounded-full surface-muted hover:opacity-85 border border-[var(--border)] flex items-center justify-center shrink-0 transition cursor-pointer">
+            <button id="wordModalPlayWordBtn" type="button" title="Pronounce Word" class="w-11 h-11 rounded-full surface-muted hover:opacity-85 border border-[var(--border)] flex items-center justify-center shrink-0 transition cursor-pointer">
               <i data-lucide="volume-2" class="w-4 h-4"></i>
             </button>
           </div>
@@ -5655,10 +5655,16 @@
           lemmaValEl.textContent = mainLem || "—";
           rootValEl.textContent = mainRoot || "—";
 
+          const formatModalNum = (n) => {
+            const s = String(n);
+            const maps = { bn: "০১২৩৪৫৬৭৮৯", ur: "۰۱۲۳۴۵۶۷۸۹", fa: "۰۱۲۳۴۵۶۷۸۹", hi: "०१२३४५६७८९" };
+            const m = maps[lang];
+            return m ? s.replace(/[0-9]/g, (d) => m[Number(d)]) : s;
+          };
           const lemInfo = mainLem && MORPH_CACHE.byLemma[mainLem];
           const rootInfo = mainRoot && MORPH_CACHE.byRoot[mainRoot];
-          lemmaCntEl.textContent = lemInfo ? `(${lemInfo.count})` : "";
-          rootCntEl.textContent = rootInfo ? `(${rootInfo.count})` : "";
+          lemmaCntEl.textContent = lemInfo ? `(${formatModalNum(lemInfo.count)})` : "";
+          rootCntEl.textContent = rootInfo ? `(${formatModalNum(rootInfo.count)})` : "";
           ctx.lemma = mainLem;
           ctx.root = mainRoot;
 
@@ -5680,7 +5686,7 @@
           const occLabel = rootInfo ? mainRoot : mainLem;
           if (occSource && occSource.refs && occSource.refs.length) {
             occWrapEl.classList.remove("hidden");
-            occTitleEl.textContent = `${occLabel} — ${occSource.count} ${t.occurrences}`;
+            occTitleEl.textContent = `${occLabel} — ${formatModalNum(occSource.count)} ${t.occurrences}`;
             occChipsEl.innerHTML = occSource.refs.slice(0, 6).map((refStr) => {
               const [rs, ra] = refStr.split(":").map(Number);
               return `<button type="button" data-jump-surah="${rs}" data-jump-ayah="${ra}" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-white/60 dark:bg-white/10 text-[11px] font-semibold hover:opacity-80 cursor-pointer">${escapeHtml(getSurah(rs)[1])} ${rs}:${ra}</button>`;
