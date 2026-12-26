@@ -880,7 +880,7 @@
             </div>
 
             <!-- Bismillah Banner -->
-            <div id="bismillahBanner" class="mt-2.5 pt-2.5 border-t border-[var(--border)] text-center arabic-uthmani text-xl sm:text-3xl">
+            <div id="bismillahBanner" class="mt-2.5 pt-3.5 pb-4 leading-[2.3] border-t border-[var(--border)] text-center arabic-uthmani text-xl sm:text-3xl">
               بِسْمِ اللَّهِ الرَّحْمَـٰنِ الرَّحِيمِ
             </div>
           </div>
@@ -2391,9 +2391,9 @@
       ];
 
       const RECITERS = [
+        { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)", islamic: "ar.abdulbasitmurattal", bitrate: 192, qcom: "AbdulBaset/Murattal/mp3" },
         { id: "Husary_128kbps", name: "Mahmoud Khalil Al-Husary", islamic: "ar.husary", bitrate: 128, qcom: "Husary/mp3" },
         { id: "Alafasy_128kbps", name: "Mishary Rashid Alafasy", islamic: "ar.alafasy", bitrate: 128, qcom: "Alafasy/mp3" },
-        { id: "Abdul_Basit_Murattal_192kbps", name: "Abdul Basit (Murattal)", islamic: "ar.abdulbasitmurattal", bitrate: 192, qcom: "AbdulBaset/Murattal/mp3" },
         { id: "Minshawy_Murattal_128kbps", name: "Mohamed Siddiq Al-Minshawi", islamic: "ar.minshawi", bitrate: 128, qcom: "Minshawi/Murattal/mp3" },
         { id: "Abdurrahmaan_As-Sudais_192kbps", name: "Abdur-Rahman As-Sudais", islamic: "ar.abdurrahmaansudais", bitrate: 192, qcom: "Sudais/mp3" },
         { id: "MaherAlMuaiqly128kbps", name: "Maher Al-Muaiqly", islamic: "ar.mahermuaiqly", bitrate: 128 },
@@ -2534,7 +2534,13 @@
             notes: state.notes,
             myPlans: state.myPlans,
             customPlans: state.customPlans,
-            stats: state.stats
+            stats: state.stats,
+            audioPrefs: {
+              reciter: state.audio.reciter,
+              repeatAyah: state.audio.repeatAyah,
+              repeatRange: state.audio.repeatRange,
+              speed: state.audio.speed
+            }
           }));
         } catch (_) {}
       }
@@ -2594,15 +2600,15 @@
         }, saved.stats || {}),
         audio: {
           playing: false,
-          reciter: "Husary_128kbps",
+          reciter: (saved.audioPrefs && saved.audioPrefs.reciter) || "Abdul_Basit_Murattal_192kbps",
           startAyah: 1,
           endAyah: 7,
           currentAyah: 1,
-          repeatAyah: 1,
-          repeatAyahLeft: 1,
-          repeatRange: 1,
-          repeatRangeLeft: 1,
-          speed: 1
+          repeatAyah: Number(saved.audioPrefs && saved.audioPrefs.repeatAyah) || 1,
+          repeatAyahLeft: Number(saved.audioPrefs && saved.audioPrefs.repeatAyah) || 1,
+          repeatRange: Number(saved.audioPrefs && saved.audioPrefs.repeatRange) || 1,
+          repeatRangeLeft: Number(saved.audioPrefs && saved.audioPrefs.repeatRange) || 1,
+          speed: Number(saved.audioPrefs && saved.audioPrefs.speed) || 1
         }
       };
 
@@ -3917,7 +3923,7 @@
       ===================================================================== */
       let activeFetchController = null;
       let activeFetchKey = null;
-      const PAGE_SIZE = 20;
+      const PAGE_SIZE = 50;
       const QURAN_API_BASES = [
         "https://api.qurancdn.com/api/v4",
         "https://api.quran.com/api/v4"
@@ -4388,6 +4394,26 @@
             const cached = state.versesCache[fullKey];
             cached.forEach((v) => loadedPagesSet.add(Math.ceil(v.verse_number / PAGE_SIZE)));
             renderReaderVerses(cached);
+            if (cached.length < s[4] && currentTotalPages > 1) {
+              (async () => {
+                for (let p = 1; p <= currentTotalPages; p++) {
+                  if (signal.aborted || state.currentSurah !== surahNum) return;
+                  if (loadedPagesSet.has(p)) continue;
+                  const pk = await fetchQuranPage(surahNum, transId, p, signal).catch(() => null);
+                  if (signal.aborted || state.currentSurah !== surahNum) return;
+                  if (pk && Array.isArray(pk.verses) && pk.verses.length) {
+                    loadedPagesSet.add(p);
+                    const existing = Array.isArray(state.versesCache[fullKey]) ? state.versesCache[fullKey] : [];
+                    const mergedMap = new Map();
+                    existing.forEach((v) => mergedMap.set(v.verse_number, v));
+                    pk.verses.forEach((v) => mergedMap.set(v.verse_number, v));
+                    const merged = Array.from(mergedMap.values()).sort((a, b) => a.verse_number - b.verse_number);
+                    state.versesCache[fullKey] = merged;
+                    renderReaderVerses(merged);
+                  }
+                }
+              })();
+            }
           } else {
             renderSkeletonCards();
             let loadedPack = null;
@@ -4435,8 +4461,38 @@
             const loaded = Boolean(loadedPack);
             if (loadedPack) {
               commitLoadedPack(loadedPack.verses, loadedPack.totalPages, loadedPack.pageLoaded);
-              if (loadedPack.prefetchNext && targetPage < currentTotalPages) {
-                fetchQuranPage(surahNum, transId, targetPage + 1, signal).catch(() => {});
+              if (loadedPack.prefetchNext && currentTotalPages > 1) {
+                // Seamlessly load all remaining pages of the Surah in parallel batches of 3 so the entire Surah is shown without any "Load More" button
+                (async () => {
+                  const remaining = [];
+                  for (let p = 1; p <= currentTotalPages; p++) {
+                    if (!loadedPagesSet.has(p)) remaining.push(p);
+                  }
+                  for (let i = 0; i < remaining.length; i += 3) {
+                    if (signal.aborted || state.currentSurah !== surahNum) return;
+                    const batch = remaining.slice(i, i + 3);
+                    const results = await Promise.all(
+                      batch.map((p) => fetchQuranPage(surahNum, transId, p, signal).catch(() => null))
+                    );
+                    if (signal.aborted || state.currentSurah !== surahNum) return;
+                    let addedAny = false;
+                    const existing = Array.isArray(state.versesCache[fullKey]) ? state.versesCache[fullKey] : [];
+                    const mergedMap = new Map();
+                    existing.forEach((v) => mergedMap.set(v.verse_number, v));
+                    results.forEach((pk) => {
+                      if (pk && Array.isArray(pk.verses) && pk.verses.length) {
+                        loadedPagesSet.add(pk.page);
+                        pk.verses.forEach((v) => mergedMap.set(v.verse_number, v));
+                        addedAny = true;
+                      }
+                    });
+                    if (addedAny) {
+                      const merged = Array.from(mergedMap.values()).sort((a, b) => a.verse_number - b.verse_number);
+                      state.versesCache[fullKey] = merged;
+                      renderReaderVerses(merged);
+                    }
+                  }
+                })();
               }
             }
 
@@ -4609,15 +4665,7 @@
             break;
           }
         }
-        const loadMoreHtml = nextUnloadedPage
-          ? `<div class="pt-1 text-center">
-              <button id="loadMoreVersesBtn" type="button" data-load-page="${nextUnloadedPage}" class="px-5 py-2.5 rounded-xl bg-primary-soft text-primary hover:bg-primary hover:text-white text-xs font-bold transition shadow-sm">
-                Load More Ayahs (Showing ${verses.length} of ${s[4]})
-              </button>
-            </div>`
-          : "";
-
-        $("wbwContainer").innerHTML = cardsHtml + loadMoreHtml;
+        $("wbwContainer").innerHTML = cardsHtml;
 
         updateMushafSubModeUI();
         if (state.readerMode === "mushaf" && state.mushafSubMode === "page") {
@@ -4641,22 +4689,8 @@
 
         const mLoadWrap = $("mushafLoadMoreWrap");
         if (mLoadWrap) {
-          if (nextUnloadedPage) {
-            mLoadWrap.classList.remove("hidden");
-            mLoadWrap.innerHTML = `<button id="mushafLoadMoreBtn" type="button" data-load-page="${nextUnloadedPage}" class="px-4 py-2 rounded-xl bg-primary-soft text-primary hover:bg-primary hover:text-white text-xs font-bold transition shadow-sm">Load More Ayahs in Mushaf (Showing ${verses.length} of ${s[4]})</button>`;
-            // Auto-load remaining pages cleanly when in Mushaf Surah mode so the full Surah is always available
-            if (isMushaf && state.mushafSubMode === "surah") {
-              const targetSurah = s[0];
-              setTimeout(() => {
-                if (state.inReader && state.readerMode === "mushaf" && state.mushafSubMode === "surah" && state.currentSurah === targetSurah) {
-                  loadMorePagesIfNeeded(targetSurah, nextUnloadedPage);
-                }
-              }, 160);
-            }
-          } else {
-            mLoadWrap.classList.add("hidden");
-            mLoadWrap.innerHTML = "";
-          }
+          mLoadWrap.classList.add("hidden");
+          mLoadWrap.innerHTML = "";
         }
 
         scheduleIconRefresh();
@@ -5307,6 +5341,29 @@
         $("audioRepeatRangeSelect").value = String(state.audio.repeatRange);
         $("audioRepeatAyahSelect").value = String(state.audio.repeatAyah);
         $("audioSpeedSelect").value = String(state.audio.speed);
+        ["audioStartSelect", "audioEndSelect", "audioReciterSelect", "audioRepeatRangeSelect", "audioRepeatAyahSelect", "audioSpeedSelect"].forEach((id) => {
+          const el = $(id);
+          if (el && el._syncGlassTrigger) el._syncGlassTrigger();
+        });
+      }
+
+      function applyAudioModalSettings(autoSaved = true) {
+        const startA = Number($("audioStartSelect").value) || 1;
+        const endA = Number($("audioEndSelect").value) || getSurah(state.currentSurah)[4];
+        state.audio.startAyah = Math.min(startA, endA);
+        state.audio.endAyah = Math.max(startA, endA);
+        state.audio.reciter = $("audioReciterSelect").value || "Abdul_Basit_Murattal_192kbps";
+        state.audio.repeatRange = Number($("audioRepeatRangeSelect").value) || 1;
+        state.audio.repeatRangeLeft = state.audio.repeatRange;
+        state.audio.repeatAyah = Number($("audioRepeatAyahSelect").value) || 1;
+        state.audio.repeatAyahLeft = state.audio.repeatAyah;
+        state.audio.speed = Number($("audioSpeedSelect").value) || 1;
+        if (audioEl) audioEl.playbackRate = state.audio.speed;
+        saveState();
+        updateMiniAudioUI();
+        preloadUpcomingAyahs(state.currentSurah, state.audio.currentAyah || state.audio.startAyah, state.audio.reciter, 3);
+        if (isHost()) broadcastRoomState();
+        if (autoSaved) showToast("Audio settings saved");
       }
 
       /* =====================================================================
@@ -5914,17 +5971,12 @@
           populateAudioModal();
           openModal("audioModal");
         });
+        ["audioStartSelect", "audioEndSelect", "audioReciterSelect", "audioRepeatRangeSelect", "audioRepeatAyahSelect", "audioSpeedSelect"].forEach((id) => {
+          const el = $(id);
+          if (el) el.addEventListener("change", () => applyAudioModalSettings(true));
+        });
         $("audioApplyPlayBtn").addEventListener("click", () => {
-          const startA = Number($("audioStartSelect").value);
-          const endA = Number($("audioEndSelect").value);
-          state.audio.startAyah = Math.min(startA, endA);
-          state.audio.endAyah = Math.max(startA, endA);
-          state.audio.reciter = $("audioReciterSelect").value;
-          state.audio.repeatRange = Number($("audioRepeatRangeSelect").value);
-          state.audio.repeatRangeLeft = state.audio.repeatRange;
-          state.audio.repeatAyah = Number($("audioRepeatAyahSelect").value);
-          state.audio.repeatAyahLeft = state.audio.repeatAyah;
-          state.audio.speed = Number($("audioSpeedSelect").value);
+          applyAudioModalSettings(false);
           closeModal("audioModal");
           playAyah(state.audio.startAyah);
         });
