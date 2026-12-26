@@ -675,7 +675,7 @@
           <div class="relative shrink-0">
             <button id="sidebarLogoBtn" type="button" title="Menu: Home, Planner, Topics, Library, Stats, Rooms" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-1 p-0.5 pr-1 rounded-lg bg-black/20 hover:bg-black/30 ring-1 ring-white/25 transition">
               <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-md overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
-                <img src="./icon.png" alt="Al Quran" class="w-full h-full object-cover" />
+                <img src="user_uploaded_files/ttl=63d/user_uploaded/image_a0920b.png" alt="Al Quran" class="w-full h-full object-cover" />
               </span>
               <i id="appMenuChevron" data-lucide="chevron-down" class="w-3 h-3 text-white/90 transition-transform duration-200"></i>
             </button>
@@ -3107,7 +3107,28 @@
         updateViewerAudioButton();
       }
 
+      let pendingRemoteRoomState = null;
+      let remoteStateLoopActive = false;
+
       async function applyRemoteRoomState(data) {
+        if (!data || typeof data !== "object") return;
+        const seq = Number(data.seq) || 0;
+        if (seq > 0 && seq < lastAppliedRemoteSeq) return;
+        pendingRemoteRoomState = data;
+        if (remoteStateLoopActive) return;
+        remoteStateLoopActive = true;
+        try {
+          while (pendingRemoteRoomState) {
+            const nextState = pendingRemoteRoomState;
+            pendingRemoteRoomState = null;
+            await _applyRemoteRoomStateSingle(nextState);
+          }
+        } finally {
+          remoteStateLoopActive = false;
+        }
+      }
+
+      async function _applyRemoteRoomStateSingle(data) {
         if (!data || typeof data !== "object") return;
         const seq = Number(data.seq) || 0;
         if (seq > 0 && seq < lastAppliedRemoteSeq) return;
@@ -3210,7 +3231,10 @@
             } else {
               const surahNum = Number(data.currentSurah) || 1;
               const ayahNum = Number(data.currentAyah) || 1;
-              const needOpen = !state.inReader || state.currentSurah !== surahNum || state.currentAyah !== ayahNum || translationChanged;
+              const cachedList = state.versesCache[getVerseCacheKey(surahNum)];
+              const hasLoadedVerses = Array.isArray(cachedList) && cachedList.some((v) => v.verse_number === ayahNum);
+              const statusErrVisible = Boolean($("readerStatusBanner") && !$("readerStatusBanner").classList.contains("hidden"));
+              const needOpen = !state.inReader || state.currentSurah !== surahNum || state.currentAyah !== ayahNum || translationChanged || !hasLoadedVerses || statusErrVisible;
               if (needOpen) {
                 await openSurahReader(surahNum, ayahNum, true);
               } else if (needRerenderVerses) {
@@ -3266,6 +3290,25 @@
         }
       }
 
+      let pendingRelayVersesWaiter = null;
+      let pendingRelayMushafWaiter = null;
+
+      function requestVersesFromHost(surahNum, pageNum) {
+        if (!Free4Talk.sdk.isEmbedded || !Free4Talk.sdk.ready || isHost()) return false;
+        const hostId = getRoomHostId();
+        const msg = { type: "REQUEST_VERSES", surah: surahNum, page: pageNum, sentAt: Date.now() };
+        if (hostId) return Free4Talk.sendTcpTo([hostId], msg);
+        return Free4Talk.broadcastTcp(msg);
+      }
+
+      function requestMushafPageFromHost(pageNum) {
+        if (!Free4Talk.sdk.isEmbedded || !Free4Talk.sdk.ready || isHost()) return false;
+        const hostId = getRoomHostId();
+        const msg = { type: "REQUEST_MUSHAF_PAGE", page: pageNum, sentAt: Date.now() };
+        if (hostId) return Free4Talk.sendTcpTo([hostId], msg);
+        return Free4Talk.broadcastTcp(msg);
+      }
+
       function handleIncomingRoomMessage(data, fromId) {
         if (!data || typeof data !== "object") return;
         if (data.type === "REQUEST_STATE") {
@@ -3274,9 +3317,102 @@
           }
           return;
         }
+        if (data.type === "REQUEST_VERSES") {
+          if (isHost() && fromId) {
+            const reqSurah = Number(data.surah) || state.currentSurah || 1;
+            const reqPage = Math.max(1, Number(data.page) || 1);
+            const fullKey = getVerseCacheKey(reqSurah);
+            const allVerses = Array.isArray(state.versesCache[fullKey]) ? state.versesCache[fullKey] : (BUILTIN_VERSES[reqSurah] || []);
+            if (allVerses.length) {
+              const startAyah = (reqPage - 1) * PAGE_SIZE + 1;
+              const endAyah = reqPage * PAGE_SIZE;
+              let slice = allVerses.filter((v) => v.verse_number >= startAyah && v.verse_number <= endAyah);
+              if (!slice.length) slice = allVerses.slice(0, PAGE_SIZE);
+              const compact = slice.map((v) => ({
+                verse_key: v.verse_key,
+                verse_number: v.verse_number,
+                page_number: v.page_number || 0,
+                juz_number: v.juz_number || 0,
+                hizb_number: v.hizb_number || 0,
+                text_uthmani: v.text_uthmani || "",
+                text_indopak: v.text_indopak || v.text_uthmani || "",
+                translation: v.translation || "",
+                translationsList: Array.isArray(v.translationsList) ? v.translationsList : [],
+                words: Array.isArray(v.words) ? v.words.map((w) => ({ a: w.a, indopak: w.indopak, t: w.t, tr: w.tr, pos: w.pos, audio: w.audio })) : []
+              }));
+              const sMeta = getSurah(reqSurah);
+              Free4Talk.sendTcpTo([fromId], {
+                type: "RELAY_VERSES",
+                surah: reqSurah,
+                page: reqPage,
+                totalPages: Math.max(1, Math.ceil((sMeta ? sMeta[4] : compact.length) / PAGE_SIZE)),
+                verses: compact
+              });
+            }
+          }
+          return;
+        }
+        if (data.type === "REQUEST_MUSHAF_PAGE") {
+          if (isHost() && fromId) {
+            const reqP = Math.max(1, Math.min(604, Number(data.page) || 1));
+            const pack = state.mushafPageCache[reqP];
+            if (pack && Array.isArray(pack.verses) && pack.verses.length) {
+              Free4Talk.sendTcpTo([fromId], {
+                type: "RELAY_MUSHAF_PAGE",
+                page: reqP,
+                verses: pack.verses
+              });
+            }
+          }
+          return;
+        }
         if (isHost()) return;
         const hostId = getRoomHostId();
         if (hostId && fromId && fromId !== hostId) return;
+
+        if (data.type === "RELAY_VERSES") {
+          const rSurah = Number(data.surah);
+          const rPage = Math.max(1, Number(data.page) || 1);
+          const rVerses = Array.isArray(data.verses) ? data.verses : [];
+          if (rSurah >= 1 && rSurah <= 114 && rVerses.length) {
+            const pack = { verses: rVerses, totalPages: Number(data.totalPages) || 1, page: rPage };
+            const fullKey = getVerseCacheKey(rSurah);
+            const existing = Array.isArray(state.versesCache[fullKey]) ? state.versesCache[fullKey] : [];
+            const mergedMap = new Map();
+            existing.forEach((v) => mergedMap.set(v.verse_number, v));
+            rVerses.forEach((v) => mergedMap.set(v.verse_number, v));
+            const merged = Array.from(mergedMap.values()).sort((a, b) => a.verse_number - b.verse_number);
+            state.versesCache[fullKey] = merged;
+            if (pendingRelayVersesWaiter && pendingRelayVersesWaiter.surah === rSurah && pendingRelayVersesWaiter.page === rPage) {
+              const resolveFn = pendingRelayVersesWaiter.resolve;
+              pendingRelayVersesWaiter = null;
+              resolveFn(pack);
+            } else if (state.inReader && state.currentSurah === rSurah) {
+              currentTotalPages = pack.totalPages;
+              loadedPagesSet.add(rPage);
+              if ($("readerStatusBanner")) $("readerStatusBanner").classList.add("hidden");
+              if ($("retryFetchBtn")) $("retryFetchBtn").classList.add("hidden");
+              renderReaderVerses(merged);
+            }
+          }
+          return;
+        }
+        if (data.type === "RELAY_MUSHAF_PAGE") {
+          const rP = Math.max(1, Math.min(604, Number(data.page) || 1));
+          const rVerses = Array.isArray(data.verses) ? data.verses : [];
+          if (rVerses.length) {
+            const pack = { page: rP, verses: rVerses };
+            state.mushafPageCache[rP] = pack;
+            if (pendingRelayMushafWaiter && pendingRelayMushafWaiter.page === rP) {
+              const resolveFn = pendingRelayMushafWaiter.resolve;
+              pendingRelayMushafWaiter = null;
+              resolveFn(pack);
+            } else if (state.inReader && state.readerMode === "mushaf" && state.mushafSubMode === "page" && state.mushafPage === rP) {
+              renderMushafPageView(rP);
+            }
+          }
+          return;
+        }
 
         if (data.type === "ROOM_STATE") {
           applyRemoteRoomState(data);
@@ -3780,11 +3916,87 @@
          8. READER VIEW (DUAL PUBLIC API FAILOVER + BUILT-IN OFFLINE)
       ===================================================================== */
       let activeFetchController = null;
+      let activeFetchKey = null;
       const PAGE_SIZE = 20;
       const QURAN_API_BASES = [
         "https://api.qurancdn.com/api/v4",
         "https://api.quran.com/api/v4"
       ];
+      const JSDELIVR_TRANS_MAP = {
+        "131": "eng-muhammadasad",
+        "20": "eng-ummmuhammad",
+        "161": "ben-muhiuddinkhan",
+        "213": "ben-muhiuddinkhan",
+        "97": "urd-muhammadjunagar",
+        "122": "hin-suhelfarooqkhan",
+        "33": "ind-indonesianislam",
+        "39": "msa-abdullahmuhamma",
+        "77": "tur-diyanetisleri",
+        "31": "fra-muhammadhamidul",
+        "83": "spa-juliocortes",
+        "27": "deu-aburidamuhammad",
+        "45": "rus-elmirkuiliev",
+        "56": "zho-majian",
+        "29": "fas-abdolmohammaday",
+        "153": "ita-hamzarobertopic",
+        "43": "por-samirelhayek"
+      };
+
+      function isAbortError(err, signal) {
+        if (signal && signal.aborted) return true;
+        if (!err) return false;
+        const name = String(err.name || "");
+        const msg = String(err.message || "");
+        return name === "AbortError" || /aborted|abort/i.test(msg);
+      }
+
+      async function fetchJsonWithTimeout(url, timeoutMs = 8500, parentSignal = null) {
+        const ctrl = new AbortController();
+        const onParentAbort = () => ctrl.abort();
+        if (parentSignal) {
+          if (parentSignal.aborted) {
+            const ab = new Error("Aborted");
+            ab.name = "AbortError";
+            throw ab;
+          }
+          parentSignal.addEventListener("abort", onParentAbort, { once: true });
+        }
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, cache: "default" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          if (parentSignal && parentSignal.aborted) {
+            const ab = new Error("Aborted");
+            ab.name = "AbortError";
+            throw ab;
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+          if (parentSignal) parentSignal.removeEventListener("abort", onParentAbort);
+        }
+      }
+
+      function waitMs(ms, signal) {
+        return new Promise((resolve, reject) => {
+          if (signal && signal.aborted) {
+            const ab = new Error("Aborted");
+            ab.name = "AbortError";
+            return reject(ab);
+          }
+          const t = setTimeout(resolve, ms);
+          if (signal) {
+            signal.addEventListener("abort", () => {
+              clearTimeout(t);
+              const ab = new Error("Aborted");
+              ab.name = "AbortError";
+              reject(ab);
+            }, { once: true });
+          }
+        });
+      }
 
       const memCache = new Map();
       function getSessionCache(key) {
@@ -3837,22 +4049,126 @@
       }
 
       async function fetchFromAlQuranCloud(surahNum, transId, signal) {
-        const edition = ALQURAN_CLOUD_EDITIONS[transId] || "en.sahih";
-        const url = `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,${edition}`;
-        const res = await fetch(url, { signal });
-        if (!res.ok) throw new Error(`Cloud HTTP ${res.status}`);
-        const json = await res.json();
-        if (!json.data || json.data.length < 2) throw new Error("Incomplete cloud payload");
-        const arAyahs = json.data[0].ayahs || [];
-        const trAyahs = json.data[1].ayahs || [];
-        return arAyahs.map((a, i) => ({
-          verse_key: `${surahNum}:${a.numberInSurah}`,
-          verse_number: a.numberInSurah,
-          text_uthmani: a.text,
-          text_indopak: a.text,
-          translation: (trAyahs[i] && trAyahs[i].text) || "",
-          words: a.text.split(/\s+/).filter(Boolean).map((w) => ({ a: w, indopak: w, t: "", tr: "" }))
-        }));
+        const primaryEdition = ALQURAN_CLOUD_EDITIONS[transId] || "en.sahih";
+        const editionsToTry = primaryEdition === "en.sahih" ? [primaryEdition] : [primaryEdition, "en.sahih"];
+        let lastErr = null;
+        for (const edition of editionsToTry) {
+          try {
+            const url = `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,${edition}`;
+            const json = await fetchJsonWithTimeout(url, 10000, signal);
+            if (!json.data || json.data.length < 2) throw new Error("Incomplete cloud payload");
+            const arAyahs = json.data[0].ayahs || [];
+            const trAyahs = json.data[1].ayahs || [];
+            if (!arAyahs.length) throw new Error("Empty cloud ayahs");
+            return arAyahs.map((a, i) => ({
+              verse_key: `${surahNum}:${a.numberInSurah}`,
+              verse_number: a.numberInSurah,
+              page_number: Number(a.page) || 0,
+              juz_number: Number(a.juz) || 0,
+              hizb_number: Math.ceil((Number(a.hizbQuarter) || 1) / 4),
+              text_uthmani: a.text,
+              text_indopak: a.text,
+              translation: (trAyahs[i] && trAyahs[i].text) || "",
+              words: a.text.split(/\s+/).filter(Boolean).map((w) => ({ a: w, indopak: w, t: "", tr: "" }))
+            }));
+          } catch (err) {
+            if (isAbortError(err, signal)) throw err;
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error("AlQuran Cloud unreachable");
+      }
+
+      async function fetchFromStaticCdn(surahNum, transId, signal) {
+        // Tier 5A: jsDelivr fawazahmed0/quran-api (zero rate limits, global Fastly/Cloudflare edge)
+        const cdnTrans = JSDELIVR_TRANS_MAP[String(transId)] || "eng-ummmuhammad";
+        try {
+          const [arJson, trJson] = await Promise.all([
+            fetchJsonWithTimeout(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/ara-quranuthmani/${surahNum}.json`, 8000, signal),
+            fetchJsonWithTimeout(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/${cdnTrans}/${surahNum}.json`, 8000, signal).catch(() => null)
+          ]);
+          const arList = (arJson && arJson.chapter) || [];
+          const trList = (trJson && trJson.chapter) || [];
+          if (arList.length) {
+            return arList.map((a, i) => {
+              const vNum = Number(a.verse) || (i + 1);
+              const arText = a.text || "";
+              const trMatch = trList[i] && Number(trList[i].verse) === vNum ? trList[i].text : "";
+              return {
+                verse_key: `${surahNum}:${vNum}`,
+                verse_number: vNum,
+                page_number: 0,
+                juz_number: 0,
+                hizb_number: 0,
+                text_uthmani: arText,
+                text_indopak: arText,
+                translation: trMatch || "",
+                words: arText.split(/\s+/).filter(Boolean).map((w) => ({ a: w, indopak: w, t: "", tr: "" }))
+              };
+            });
+          }
+        } catch (err) {
+          if (isAbortError(err, signal)) throw err;
+        }
+        // Tier 5B: jsDelivr quran-json@3.1.2 static chapter JSON
+        const qj = await fetchJsonWithTimeout(`https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/en/${surahNum}.json`, 8000, signal);
+        const list = (qj && qj.verses) || [];
+        if (!list.length) throw new Error("Static CDN empty");
+        return list.map((v, i) => {
+          const vNum = Number(v.id) || (i + 1);
+          const arText = v.text || "";
+          return {
+            verse_key: `${surahNum}:${vNum}`,
+            verse_number: vNum,
+            page_number: 0,
+            juz_number: 0,
+            hizb_number: 0,
+            text_uthmani: arText,
+            text_indopak: arText,
+            translation: v.translation || "",
+            words: arText.split(/\s+/).filter(Boolean).map((w) => ({ a: w, indopak: w, t: "", tr: "" }))
+          };
+        });
+      }
+
+      function mapQuranApiVerses(data, transIds) {
+        return (data.verses || []).map((v) => {
+          const words = (v.words || [])
+            .filter((w) => w.char_type_name === "word")
+            .map((w, idx) => ({
+              a: w.text_uthmani || w.text || "",
+              indopak: w.text_indopak || w.text_uthmani || w.text || "",
+              t: (w.translation && w.translation.text) || "",
+              tr: (w.transliteration && w.transliteration.text) || "",
+              pos: Number(w.position) || (idx + 1),
+              audio: w.audio_url || ""
+            }));
+          const trList = Array.isArray(v.translations) && v.translations.length
+            ? v.translations.map((tr) => {
+                const tid = String(tr.resource_id || transIds[0]);
+                const meta = translationMetaById[tid] || { name: tid === "20" ? "Sahih International" : `Translation ${tid}`, lang: "english" };
+                return {
+                  id: tid,
+                  name: meta.name,
+                  rtl: RTL_TRANSLATION_LANGS.has((meta.lang || "").toLowerCase()),
+                  text: stripHtmlTags(tr.text || "")
+                };
+              })
+            : [];
+          const trText = trList[0] ? trList[0].text : "";
+          return {
+            verse_key: v.verse_key,
+            verse_number: v.verse_number,
+            page_number: Number(v.page_number) || 0,
+            juz_number: Number(v.juz_number) || 0,
+            hizb_number: Number(v.hizb_number) || 0,
+            text_uthmani: v.text_uthmani || words.map((w) => w.a).join(" "),
+            text_indopak: v.text_indopak || words.map((w) => w.indopak).join(" "),
+            translation: trText,
+            translationsList: trList,
+            words
+          };
+        });
       }
 
       async function fetchQuranPage(surahNum, transId, pageNum, signal) {
@@ -3866,58 +4182,28 @@
           return sess;
         }
 
-        const qs = `language=${encodeURIComponent(wbwLang)}&words=true&translations=${encodeURIComponent(transIds.join(","))}&word_fields=text_uthmani,text_indopak&fields=text_uthmani,text_indopak,page_number,juz_number,hizb_number&per_page=${PAGE_SIZE}&page=${pageNum}`;
+        const primaryId = String(transIds[0] || transId || "20");
+        const queryVariants = [
+          `language=${encodeURIComponent(wbwLang)}&words=true&translations=${encodeURIComponent(transIds.join(","))}&word_fields=text_uthmani,text_indopak&fields=text_uthmani,text_indopak,page_number,juz_number,hizb_number&per_page=${PAGE_SIZE}&page=${pageNum}`,
+          `language=en&words=true&translations=${encodeURIComponent(primaryId)}&word_fields=text_uthmani&fields=text_uthmani,page_number,juz_number&per_page=${PAGE_SIZE}&page=${pageNum}`
+        ];
+
         let lastErr = null;
-        for (const base of QURAN_API_BASES) {
-          try {
-            const res = await fetch(`${base}/verses/by_chapter/${surahNum}?${qs}`, { signal });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            const verses = (data.verses || []).map((v) => {
-              const words = (v.words || [])
-                .filter((w) => w.char_type_name === "word")
-                .map((w, idx) => ({
-                  a: w.text_uthmani || w.text || "",
-                  indopak: w.text_indopak || w.text_uthmani || w.text || "",
-                  t: (w.translation && w.translation.text) || "",
-                  tr: (w.transliteration && w.transliteration.text) || "",
-                  pos: Number(w.position) || (idx + 1),
-                  audio: w.audio_url || ""
-                }));
-              const trList = Array.isArray(v.translations) && v.translations.length
-                ? v.translations.map((tr) => {
-                    const tid = String(tr.resource_id || transIds[0]);
-                    const meta = translationMetaById[tid] || { name: tid === "20" ? "Sahih International" : `Translation ${tid}`, lang: "english" };
-                    return {
-                      id: tid,
-                      name: meta.name,
-                      rtl: RTL_TRANSLATION_LANGS.has((meta.lang || "").toLowerCase()),
-                      text: stripHtmlTags(tr.text || "")
-                    };
-                  })
-                : [];
-              const trText = trList[0] ? trList[0].text : "";
-              return {
-                verse_key: v.verse_key,
-                verse_number: v.verse_number,
-                page_number: Number(v.page_number) || 0,
-                juz_number: Number(v.juz_number) || 0,
-                hizb_number: Number(v.hizb_number) || 0,
-                text_uthmani: v.text_uthmani || words.map((w) => w.a).join(" "),
-                text_indopak: v.text_indopak || words.map((w) => w.indopak).join(" "),
-                translation: trText,
-                translationsList: trList,
-                words
-              };
-            });
-            const totalPages = (data.pagination && data.pagination.total_pages) || 1;
-            const pack = { verses, totalPages, page: pageNum };
-            state.versesCache[pageKey] = pack;
-            setSessionCache(pageKey, pack);
-            return pack;
-          } catch (err) {
-            if (err && err.name === "AbortError") throw err;
-            lastErr = err;
+        for (const qs of queryVariants) {
+          for (const base of QURAN_API_BASES) {
+            try {
+              const data = await fetchJsonWithTimeout(`${base}/verses/by_chapter/${surahNum}?${qs}`, 8000, signal);
+              const verses = mapQuranApiVerses(data, transIds);
+              if (!verses.length) throw new Error("Empty verses payload");
+              const totalPages = (data.pagination && data.pagination.total_pages) || 1;
+              const pack = { verses, totalPages, page: pageNum };
+              state.versesCache[pageKey] = pack;
+              setSessionCache(pageKey, pack);
+              return pack;
+            } catch (err) {
+              if (isAbortError(err, signal)) throw err;
+              lastErr = err;
+            }
           }
         }
         throw lastErr || new Error("API unreachable");
@@ -3973,7 +4259,7 @@
             setTimeout(() => { fetchQuranPage(surahNum, transId, nextPage + 1).catch(() => {}); }, 120);
           }
         } catch (err) {
-          if (err && err.name === "AbortError") return;
+          if (isAbortError(err, activeFetchController ? activeFetchController.signal : null)) return;
           showToast("Could not load next page — tap Retry");
           if (btn) {
             btn.disabled = false;
@@ -3982,13 +4268,41 @@
         }
       }
 
+      function waitForHostRelayVerses(surahNum, pageNum, timeoutMs = 2000) {
+        if (!Free4Talk.sdk.isEmbedded || !Free4Talk.sdk.ready || isHost()) return Promise.resolve(null);
+        return new Promise((resolve) => {
+          const timer = setTimeout(() => {
+            if (pendingRelayVersesWaiter && pendingRelayVersesWaiter.surah === surahNum && pendingRelayVersesWaiter.page === pageNum) {
+              pendingRelayVersesWaiter = null;
+            }
+            resolve(null);
+          }, timeoutMs);
+          pendingRelayVersesWaiter = {
+            surah: surahNum,
+            page: pageNum,
+            resolve: (pack) => {
+              clearTimeout(timer);
+              resolve(pack);
+            }
+          };
+          requestVersesFromHost(surahNum, pageNum);
+        });
+      }
+
       async function openSurahReader(surahNum, targetAyah = 1, fromSync = false) {
         if (!fromSync && !guardHostControl()) return;
-        if (activeFetchController) {
-          try { activeFetchController.abort(); } catch (_) {}
-        }
-        activeFetchController = new AbortController();
-        const signal = activeFetchController.signal;
+
+        const transId = state.settings.translationId;
+        const fullKey = getVerseCacheKey(surahNum);
+        const targetPage = Math.max(1, Math.ceil(targetAyah / PAGE_SIZE));
+        const desiredFetchKey = `${fullKey}_p${targetPage}`;
+
+        // Deduplicate: never abort an in-flight fetch for the exact same Surah/page/translation!
+        const alreadyFetchingSame = Boolean(
+          activeFetchController &&
+          !activeFetchController.signal.aborted &&
+          activeFetchKey === desiredFetchKey
+        );
 
         state.inReader = true;
         state.currentSurah = surahNum;
@@ -4028,9 +4342,15 @@
         $("nextSurahBtn").disabled = surahNum >= 114;
         $("nextSurahBtn").classList.toggle("opacity-40", surahNum >= 114);
 
-        const transId = state.settings.translationId;
-        const fullKey = getVerseCacheKey(surahNum);
-        const targetPage = Math.max(1, Math.ceil(targetAyah / PAGE_SIZE));
+        if (alreadyFetchingSame) return;
+
+        if (activeFetchController) {
+          try { activeFetchController.abort(); } catch (_) {}
+        }
+        activeFetchController = new AbortController();
+        activeFetchKey = desiredFetchKey;
+        const signal = activeFetchController.signal;
+
         currentTotalPages = Math.max(1, Math.ceil(s[4] / PAGE_SIZE));
         loadedPagesSet = new Set();
 
@@ -4040,52 +4360,95 @@
         statusBanner.classList.add("hidden");
         retryBtn.classList.add("hidden");
 
-        // Instant render if already cached in memory
-        if (Array.isArray(state.versesCache[fullKey]) && state.versesCache[fullKey].some((v) => v.verse_number === targetAyah)) {
-          const cached = state.versesCache[fullKey];
-          cached.forEach((v) => loadedPagesSet.add(Math.ceil(v.verse_number / PAGE_SIZE)));
-          renderReaderVerses(cached);
-        } else {
-          renderSkeletonCards();
-          try {
-            const pack = await fetchQuranPage(surahNum, transId, targetPage, signal);
-            if (state.currentSurah !== surahNum) return;
-            currentTotalPages = pack.totalPages;
-            loadedPagesSet.add(targetPage);
-            const existing = Array.isArray(state.versesCache[fullKey]) ? state.versesCache[fullKey] : [];
-            const mergedMap = new Map();
-            existing.forEach((v) => mergedMap.set(v.verse_number, v));
-            pack.verses.forEach((v) => mergedMap.set(v.verse_number, v));
-            const merged = Array.from(mergedMap.values()).sort((a, b) => a.verse_number - b.verse_number);
-            state.versesCache[fullKey] = merged;
-            renderReaderVerses(merged);
+        const commitLoadedPack = (versesList, totalPagesVal, pageLoaded) => {
+          if (state.currentSurah !== surahNum) return;
+          currentTotalPages = totalPagesVal;
+          loadedPagesSet.add(pageLoaded);
+          const existing = Array.isArray(state.versesCache[fullKey]) ? state.versesCache[fullKey] : [];
+          const mergedMap = new Map();
+          existing.forEach((v) => mergedMap.set(v.verse_number, v));
+          versesList.forEach((v) => mergedMap.set(v.verse_number, v));
+          const merged = Array.from(mergedMap.values()).sort((a, b) => a.verse_number - b.verse_number);
+          state.versesCache[fullKey] = merged;
+          statusBanner.classList.add("hidden");
+          retryBtn.classList.add("hidden");
+          renderReaderVerses(merged);
+        };
 
-            // Silently prefetch next page in background for zero-latency scrolling
-            if (targetPage < currentTotalPages) {
-              fetchQuranPage(surahNum, transId, targetPage + 1, signal).catch(() => {});
+        try {
+          // Instant render if already cached in memory
+          if (Array.isArray(state.versesCache[fullKey]) && state.versesCache[fullKey].some((v) => v.verse_number === targetAyah)) {
+            const cached = state.versesCache[fullKey];
+            cached.forEach((v) => loadedPagesSet.add(Math.ceil(v.verse_number / PAGE_SIZE)));
+            renderReaderVerses(cached);
+          } else {
+            renderSkeletonCards();
+            let loaded = false;
+
+            // Tier 1-3: QuranCDN / Quran.com (with 1 automatic silent retry on transient error)
+            for (let attempt = 0; attempt < 2 && !loaded; attempt++) {
+              try {
+                if (attempt > 0) await waitMs(450, signal);
+                const pack = await fetchQuranPage(surahNum, transId, targetPage, signal);
+                if (state.currentSurah !== surahNum || signal.aborted) return;
+                commitLoadedPack(pack.verses, pack.totalPages, targetPage);
+                loaded = true;
+                if (targetPage < currentTotalPages) {
+                  fetchQuranPage(surahNum, transId, targetPage + 1, signal).catch(() => {});
+                }
+              } catch (err) {
+                if (isAbortError(err, signal)) return;
+              }
             }
-          } catch (err) {
-            if (err && err.name === "AbortError") return;
-            try {
-              const cloudVerses = await fetchFromAlQuranCloud(surahNum, transId, signal);
-              if (state.currentSurah !== surahNum) return;
-              state.versesCache[fullKey] = cloudVerses;
-              currentTotalPages = 1;
-              loadedPagesSet.add(1);
-              renderReaderVerses(cloudVerses);
-            } catch (err2) {
-              if (err2 && err2.name === "AbortError") return;
+
+            // Tier 4: Host-to-Viewer direct room relay (if viewer in Free4Talk) + AlQuran Cloud in parallel
+            if (!loaded) {
+              const hostRelayPromise = waitForHostRelayVerses(surahNum, targetPage, 2200);
+              try {
+                const cloudVerses = await fetchFromAlQuranCloud(surahNum, transId, signal);
+                if (state.currentSurah !== surahNum || signal.aborted) return;
+                commitLoadedPack(cloudVerses, 1, 1);
+                loaded = true;
+              } catch (err2) {
+                if (isAbortError(err2, signal)) return;
+                const relayed = await hostRelayPromise;
+                if (relayed && Array.isArray(relayed.verses) && relayed.verses.length) {
+                  if (state.currentSurah !== surahNum || signal.aborted) return;
+                  commitLoadedPack(relayed.verses, relayed.totalPages || 1, targetPage);
+                  loaded = true;
+                }
+              }
+            }
+
+            // Tier 5: Zero-rate-limit global static CDN (jsDelivr fawazahmed0/quran-api & quran-json)
+            if (!loaded) {
+              try {
+                const cdnVerses = await fetchFromStaticCdn(surahNum, transId, signal);
+                if (state.currentSurah !== surahNum || signal.aborted) return;
+                commitLoadedPack(cdnVerses, 1, 1);
+                loaded = true;
+              } catch (err3) {
+                if (isAbortError(err3, signal)) return;
+              }
+            }
+
+            // Tier 6: Built-in offline Surah or Retry banner (viewer-accessible Retry)
+            if (!loaded) {
               if (BUILTIN_VERSES[surahNum]) {
                 statusBanner.classList.remove("hidden");
                 statusText.textContent = "Showing built-in offline copy (connect to internet for full 114-Surah API).";
                 renderReaderVerses(BUILTIN_VERSES[surahNum]);
               } else {
                 statusBanner.classList.remove("hidden");
-                statusText.textContent = "Could not load this Surah right now. Check your internet connection and tap Retry.";
+                statusText.textContent = "Could not load this Surah right now. Tap Retry to reload.";
                 retryBtn.classList.remove("hidden");
                 $("wbwContainer").innerHTML = "";
               }
             }
+          }
+        } finally {
+          if (activeFetchController && activeFetchController.signal === signal) {
+            activeFetchKey = null;
           }
         }
 
@@ -4320,6 +4683,21 @@
         }
       }
 
+      function waitForHostRelayMushafPage(pageNum, timeoutMs = 2000) {
+        if (!Free4Talk.sdk.isEmbedded || !Free4Talk.sdk.ready || isHost()) return Promise.resolve(null);
+        return new Promise((resolve) => {
+          const timer = setTimeout(() => {
+            if (pendingRelayMushafWaiter && pendingRelayMushafWaiter.page === pageNum) pendingRelayMushafWaiter = null;
+            resolve(null);
+          }, timeoutMs);
+          pendingRelayMushafWaiter = {
+            page: pageNum,
+            resolve: (pack) => { clearTimeout(timer); resolve(pack); }
+          };
+          requestMushafPageFromHost(pageNum);
+        });
+      }
+
       async function fetchMushafPage(pageNum) {
         const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
         if (state.mushafPageCache[p]) return state.mushafPageCache[p];
@@ -4330,51 +4708,62 @@
           return sess;
         }
         const qs = `words=true&word_fields=text_uthmani,text_indopak&fields=text_uthmani,text_indopak,page_number,juz_number,hizb_number&per_page=50`;
-        for (const base of QURAN_API_BASES) {
-          try {
-            const res = await fetch(`${base}/verses/by_page/${p}?${qs}`);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            const verses = (data.verses || []).map((v) => {
-              const parts = String(v.verse_key || "1:1").split(":");
-              const sNum = Number(parts[0]) || 1;
-              const aNum = Number(parts[1]) || v.verse_number || 1;
-              const words = (v.words || []).filter((w) => w.char_type_name === "word");
-              return {
-                surah_number: sNum,
-                verse_number: aNum,
-                verse_key: `${sNum}:${aNum}`,
-                juz_number: Number(v.juz_number) || 1,
-                hizb_number: Number(v.hizb_number) || 1,
-                text_uthmani: v.text_uthmani || words.map((w) => w.text_uthmani || w.text || "").join(" "),
-                text_indopak: v.text_indopak || words.map((w) => w.text_indopak || w.text_uthmani || w.text || "").join(" ")
-              };
-            });
-            if (verses.length) {
-              const pack = { page: p, verses };
-              state.mushafPageCache[p] = pack;
-              setSessionCache(cacheKey, pack);
-              return pack;
-            }
-          } catch (_) {}
+        for (let attempt = 0; attempt < 2; attempt++) {
+          for (const base of QURAN_API_BASES) {
+            try {
+              const data = await fetchJsonWithTimeout(`${base}/verses/by_page/${p}?${qs}`, 8000);
+              const verses = (data.verses || []).map((v) => {
+                const parts = String(v.verse_key || "1:1").split(":");
+                const sNum = Number(parts[0]) || 1;
+                const aNum = Number(parts[1]) || v.verse_number || 1;
+                const words = (v.words || []).filter((w) => w.char_type_name === "word");
+                return {
+                  surah_number: sNum,
+                  verse_number: aNum,
+                  verse_key: `${sNum}:${aNum}`,
+                  juz_number: Number(v.juz_number) || 1,
+                  hizb_number: Number(v.hizb_number) || 1,
+                  text_uthmani: v.text_uthmani || words.map((w) => w.text_uthmani || w.text || "").join(" "),
+                  text_indopak: v.text_indopak || words.map((w) => w.text_indopak || w.text_uthmani || w.text || "").join(" ")
+                };
+              });
+              if (verses.length) {
+                const pack = { page: p, verses };
+                state.mushafPageCache[p] = pack;
+                setSessionCache(cacheKey, pack);
+                return pack;
+              }
+            } catch (_) {}
+          }
+          if (attempt === 0) await waitMs(350);
         }
-        // Fallback to AlQuran Cloud page endpoint
-        const res = await fetch(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const verses = ((json && json.data && json.data.ayahs) || []).map((a) => ({
-          surah_number: (a.surah && a.surah.number) || 1,
-          verse_number: a.numberInSurah || 1,
-          verse_key: `${(a.surah && a.surah.number) || 1}:${a.numberInSurah || 1}`,
-          juz_number: a.juz || 1,
-          hizb_number: Math.ceil((a.hizbQuarter || 1) / 4),
-          text_uthmani: a.text || "",
-          text_indopak: a.text || ""
-        }));
-        const pack = { page: p, verses };
-        state.mushafPageCache[p] = pack;
-        setSessionCache(cacheKey, pack);
-        return pack;
+        // Fallback to AlQuran Cloud page endpoint + Host relay in parallel
+        const hostRelayPromise = waitForHostRelayMushafPage(p, 2000);
+        try {
+          const json = await fetchJsonWithTimeout(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`, 9000);
+          const verses = ((json && json.data && json.data.ayahs) || []).map((a) => ({
+            surah_number: (a.surah && a.surah.number) || 1,
+            verse_number: a.numberInSurah || 1,
+            verse_key: `${(a.surah && a.surah.number) || 1}:${a.numberInSurah || 1}`,
+            juz_number: a.juz || 1,
+            hizb_number: Math.ceil((a.hizbQuarter || 1) / 4),
+            text_uthmani: a.text || "",
+            text_indopak: a.text || ""
+          }));
+          if (verses.length) {
+            const pack = { page: p, verses };
+            state.mushafPageCache[p] = pack;
+            setSessionCache(cacheKey, pack);
+            return pack;
+          }
+        } catch (_) {}
+        const relayed = await hostRelayPromise;
+        if (relayed && Array.isArray(relayed.verses) && relayed.verses.length) {
+          state.mushafPageCache[p] = relayed;
+          setSessionCache(cacheKey, relayed);
+          return relayed;
+        }
+        throw new Error(`Page ${p} unreachable`);
       }
 
       async function renderMushafPageView(pageNum) {
@@ -4504,10 +4893,14 @@
 
         body.innerHTML = `<div class="py-6 text-center text-xs opacity-70">Fetching authentic Tafsir...</div>`;
         try {
-          let res = await fetch(`https://api.qurancdn.com/api/v4/tafsirs/${tafsirId}/by_ayah/${verseKey}`).catch(() => null);
-          if (!res || !res.ok) res = await fetch(`https://api.quran.com/api/v4/tafsirs/${tafsirId}/by_ayah/${verseKey}`);
-          if (!res.ok) throw new Error("Tafsir HTTP error");
-          const data = await res.json();
+          let data = null;
+          for (const base of QURAN_API_BASES) {
+            try {
+              data = await fetchJsonWithTimeout(`${base}/tafsirs/${tafsirId}/by_ayah/${verseKey}`, 8000);
+              if (data && data.tafsir && data.tafsir.text) break;
+            } catch (_) {}
+          }
+          if (!data) throw new Error("Tafsir HTTP error");
           const rawText = data.tafsir && data.tafsir.text ? data.tafsir.text : "";
           if (rawText) {
             const cleaned = rawText
@@ -5339,7 +5732,7 @@
         $("nextSurahBtn").addEventListener("click", () => {
           if (state.currentSurah < 114) openSurahReader(state.currentSurah + 1, 1);
         });
-        $("retryFetchBtn").addEventListener("click", () => openSurahReader(state.currentSurah, state.currentAyah));
+        $("retryFetchBtn").addEventListener("click", () => openSurahReader(state.currentSurah, state.currentAyah, true));
 
         // Instant word audio warm-up on hover/touch so single-word pronunciation has near-zero latency
         $("view-reader").addEventListener("pointerenter", (e) => {
