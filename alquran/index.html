@@ -687,6 +687,13 @@
       28% { transform: translate3d(0, 1.5px, 0) scaleY(0.94); }
       42% { transform: translate3d(0, -2.5px, 0) scaleY(1.02); }
     }
+    html.dark #wordModal .rounded-2xl[style*="rgba(255,255,255,0.42)"] {
+      background: rgba(255, 255, 255, 0.06) !important;
+    }
+    html.dark #wordModalLemmaVal,
+    html.dark #wordModalRootVal {
+      color: #4ade80 !important;
+    }
     .creator-dua-card {
       position: relative;
       overflow: hidden;
@@ -1607,29 +1614,121 @@
   </div>
 
   <!-- ================= MODAL: WORD INSPECTOR ================= -->
-  <div id="wordModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-center justify-center p-4">
-    <div class="popup-glass w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl text-center">
-      <div class="flex items-center justify-between">
-        <span id="wordModalRef" class="text-xs font-semibold text-primary">Word Analysis</span>
-        <button data-close-modal="wordModal" type="button" class="p-1 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <div id="wordModal" class="hidden fixed inset-0 popup-backdrop-blur z-[65] flex items-center justify-center p-2.5 sm:p-4">
+    <div class="popup-glass w-full max-w-md rounded-3xl p-4 sm:p-5 shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden safe-bottom">
+      <!-- Top Handle & Header -->
+      <div class="w-9 h-1 rounded-full bg-current opacity-20 mx-auto mb-2.5 shrink-0"></div>
+      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)] shrink-0">
+        <span id="wordModalRef" class="text-sm sm:text-base font-extrabold tracking-tight truncate">Al-Fatihah 1:1:1</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <select id="wordModalLangSelect" title="Word Analysis Language" class="surface-muted rounded-full px-2.5 py-1 text-[11px] font-semibold border border-[var(--border)] outline-none cursor-pointer">
+            <option value="en">English</option>
+            <option value="bn">বাংলা</option>
+            <option value="ur">اردو</option>
+            <option value="id">Indonesia</option>
+            <option value="tr">Türkçe</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="ru">Русский</option>
+            <option value="hi">हिन्दी</option>
+            <option value="fa">فارسی</option>
+            <option value="zh">中文</option>
+            <option value="sq">Shqip</option>
+          </select>
+          <button data-close-modal="wordModal" type="button" class="p-1.5 rounded-full surface-muted hover:opacity-80" aria-label="Close">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
-      <div id="wordModalArabic" class="arabic-uthmani text-4xl py-2"></div>
-      <div id="wordModalTranslit" class="text-xs font-semibold uppercase tracking-wide opacity-70"></div>
-      <div id="wordModalMeaning" class="text-base font-bold text-primary"></div>
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button id="wordModalPlayWordBtn" type="button" class="py-2.5 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="volume-2" class="w-4 h-4"></i>
-          <span>Pronounce Word</span>
-        </button>
-        <button id="wordModalPlayAyahBtn" type="button" class="py-2.5 px-3 rounded-xl surface-muted hover:bg-primary-soft text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="play" class="w-3.5 h-3.5"></i>
-          <span>Full Ayah</span>
+
+      <!-- Scrollable Body -->
+      <div class="overflow-y-auto py-3 space-y-3">
+        <!-- Main Morphology Glass Card -->
+        <div class="rounded-2xl border border-[var(--border)] p-4 sm:p-5 space-y-3.5" style="background: rgba(255,255,255,0.42);">
+          <!-- Color-coded POS Legend -->
+          <div id="wordModalPosLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] font-semibold min-h-[18px]"></div>
+
+          <!-- Large Color-Coded Arabic Word + Meaning -->
+          <div class="text-center space-y-1.5 py-1">
+            <div id="wordModalArabic" class="arabic-uthmani text-4xl sm:text-5xl leading-relaxed tracking-normal" dir="rtl"></div>
+            <div id="wordModalMeaning" class="text-base sm:text-lg font-bold tracking-tight"></div>
+            <div id="wordModalTranslit" class="text-[11px] font-semibold uppercase tracking-wider opacity-60"></div>
+          </div>
+
+          <!-- Lemma / Root / Audio Row -->
+          <div class="grid grid-cols-[1fr_1fr_auto] gap-2 items-end pt-1">
+            <div class="text-left space-y-1 min-w-0">
+              <div id="wordModalLemmaLabel" class="text-[10.5px] font-semibold opacity-65 truncate">Lemma / Derived Form:</div>
+              <button id="wordModalLemmaBtn" type="button" class="w-full py-2 px-2.5 rounded-full surface-muted hover:opacity-90 border border-[var(--border)] flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <span id="wordModalLemmaVal" class="arabic-uthmani text-base sm:text-lg font-bold leading-none" style="color:#15803d;" dir="rtl">—</span>
+                <span id="wordModalLemmaCount" class="text-[10px] font-bold opacity-55"></span>
+              </button>
+            </div>
+            <div class="text-left space-y-1 min-w-0">
+              <div id="wordModalRootLabel" class="text-[10.5px] font-semibold opacity-65 truncate">Root:</div>
+              <button id="wordModalRootBtn" type="button" class="w-full py-2 px-2.5 rounded-full surface-muted hover:opacity-90 border border-[var(--border)] flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <span id="wordModalRootVal" class="arabic-uthmani text-base sm:text-lg font-bold leading-none" style="color:#15803d;" dir="rtl">—</span>
+                <span id="wordModalRootCount" class="text-[10px] font-bold opacity-55"></span>
+              </button>
+            </div>
+            <button id="wordModalPlayWordBtn" type="button" title="Pronounce Word" class="w-10 h-10 rounded-full surface-muted hover:opacity-85 border border-[var(--border)] flex items-center justify-center shrink-0 transition cursor-pointer">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expandable Learn More / Grammar & Occurrences Drawer -->
+        <div id="wordModalDetailsDrawer" class="hidden rounded-2xl border border-[var(--border)] surface-muted p-3.5 space-y-3 text-left">
+          <div class="space-y-1.5">
+            <div id="wordModalGrammarTitle" class="text-[11px] font-bold uppercase tracking-wider opacity-65">Grammar &amp; Morphology</div>
+            <div id="wordModalSegmentsList" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div id="wordModalOccurrencesWrap" class="hidden space-y-1.5 pt-2 border-t border-[var(--border)]">
+            <div id="wordModalOccurrencesTitle" class="text-[11px] font-bold opacity-70"></div>
+            <div id="wordModalOccurrencesChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <a id="wordModalCorpusLink" href="https://corpus.quran.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold underline opacity-80 hover:opacity-100 pt-1">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span id="wordModalCorpusLinkLabel">Open Full Grammar on Corpus Quran</span>
+          </a>
+        </div>
+
+        <!-- Action Rows (matching modern sheet style) -->
+        <div class="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] overflow-hidden">
+          <button id="wordModalLearnMoreBtn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-[13px] font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="book-open-text" class="w-4 h-4 opacity-75"></i>
+              <span id="wordModalLearnMoreLabel">Learn More</span>
+            </span>
+            <i id="wordModalLearnMoreChev" data-lucide="chevron-down" class="w-4 h-4 opacity-55 transition-transform"></i>
+          </button>
+          <button id="wordModalPlayAyahBtn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-[13px] font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="play" class="w-4 h-4 opacity-75"></i>
+              <span id="wordModalPlayAyahLabel">Play Full Ayah</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 opacity-40"></i>
+          </button>
+          <button id="wordModalShareBtn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-[13px] font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="share-2" class="w-4 h-4 opacity-75"></i>
+              <span id="wordModalShareLabel">Share</span>
+            </span>
+            <span id="wordModalShareStatus" class="text-[11px] font-bold opacity-60"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Close Bar -->
+      <div class="pt-2 border-t border-[var(--border)] shrink-0">
+        <button data-close-modal="wordModal" type="button" class="w-full py-2 rounded-xl surface-muted font-bold text-sm hover:opacity-85 transition cursor-pointer">
+          <span id="wordModalCloseLabel">Close</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODAL: SETTINGS ================= -->
+<!-- ================= MODAL: SETTINGS ================= -->
   <div id="settingsModal" class="hidden fixed inset-0 popup-backdrop-blur z-50 flex items-center justify-center p-2 sm:p-4">
     <div class="popup-glass w-full sm:max-w-md rounded-2xl p-3 sm:p-5 shadow-2xl max-h-[86dvh] flex flex-col overflow-hidden safe-bottom">
       <div class="flex items-center justify-between pb-2.5 border-b border-[var(--border)] shrink-0">
@@ -3991,6 +4090,424 @@
       function formatArabicWord(arabic) {
         // Keep every Arabic word completely unbroken so cursive ligatures and diacritics never split or scramble
         return escapeHtml(String(arabic || "").trim());
+      }
+
+
+      // =========================================================================
+      // WORD MORPHOLOGY ENGINE (ALL 12 LANGUAGES — ENGLISH DEFAULT)
+      // =========================================================================
+      const WORD_MODAL_I18N = {
+        en: {
+          lemma: "Lemma / Derived Form:",
+          root: "Root:",
+          learnMore: "Learn More",
+          playAyah: "Play Full Ayah",
+          share: "Share",
+          copied: "Copied!",
+          close: "Close",
+          grammarTitle: "Grammar & Morphology",
+          occurrences: "occurrences in the Quran",
+          corpusLink: "Open Full Grammar on Corpus Quran",
+          loadingMorph: "Loading morphology...",
+          noRoot: "Particle / No Root",
+          pos: {
+            P: "Preposition", N: "Noun", PN: "Proper Noun", V: "Verb", PRON: "Pronoun",
+            ADJ: "Adjective", DET: "Determiner", CONJ: "Conjunction", NEG: "Negative",
+            REL: "Relative Pronoun", DEM: "Demonstrative", INTG: "Interrogative",
+            COND: "Conditional", ACC: "Accusative Particle", EMPH: "Emphatic",
+            VOC: "Vocative", FUT: "Future", LOC: "Location", T: "Time Adverb",
+            REM: "Resumption", SUB: "Subordinating", SUP: "Supplemental",
+            RES: "Restriction", CERT: "Certainty", PRO: "Prohibition", PART: "Particle"
+          },
+          feat: {
+            PERF: "Perfect", IMPF: "Imperfect", IMPV: "Imperative", PASS: "Passive",
+            ACT_PCPL: "Active Participle", PASS_PCPL: "Passive Participle", VN: "Verbal Noun",
+            NOM: "Nominative", ACC: "Accusative", GEN: "Genitive",
+            M: "Masculine", F: "Feminine", S: "Singular", D: "Dual", P: "Plural",
+            "1": "1st Person", "2": "2nd Person", "3": "3rd Person", INDEF: "Indefinite", DEF: "Definite"
+          }
+        },
+        bn: {
+          lemma: "মূল রূপ / সাধিত রূপ:",
+          root: "মূল:",
+          learnMore: "আরো বিস্তারিত জানুন",
+          playAyah: "সম্পূর্ণ আয়াত শুনুন",
+          share: "শেয়ার করুন",
+          copied: "কপি হয়েছে!",
+          close: "বন্ধ করুন",
+          grammarTitle: "ব্যাকরণ ও রূপতত্ত্ব",
+          occurrences: "বার কুরআনে এসেছে",
+          corpusLink: "কর্পাস কুরআনে সম্পূর্ণ ব্যাকরণ দেখুন",
+          loadingMorph: "রূপতত্ত্ব লোড হচ্ছে...",
+          noRoot: "অব্যয় / মূল নেই",
+          pos: {
+            P: "অব্যয় পদ", N: "বিশেষ্য", PN: "নামবাচক বিশেষ্য", V: "ক্রিয়া", PRON: "সর্বনাম",
+            ADJ: "বিশেষণ", DET: "নির্দেশক", CONJ: "সংযোজক অব্যয়", NEG: "নঞর্থক",
+            REL: "সাপেক্ষ সর্বনাম", DEM: "নির্দেশক সর্বনাম", INTG: "প্রশ্নবোধক",
+            COND: "শর্তবাচক", ACC: "কর্মকারক অব্যয়", EMPH: "জোরদায়ক",
+            VOC: "সম্বোধন", FUT: "ভবিষ্যৎ", LOC: "স্থানবাচক", T: "কালবাচক",
+            REM: "প্রারম্ভিক অব্যয়", SUB: "অধীন অব্যয়", SUP: "অতিরিক্ত অব্যয়",
+            RES: "সীমাবদ্ধতা", CERT: "নিশ্চয়তা", PRO: "নিষেধাজ্ঞা", PART: "অব্যয়"
+          },
+          feat: {
+            PERF: "অতীত কাল", IMPF: "বর্তমান/ভবিষ্যৎ", IMPV: "আদেশসূচক", PASS: "কর্মবাচ্য",
+            ACT_PCPL: "কর্তৃবাচক কৃদন্ত", PASS_PCPL: "কর্মবাচক কৃদন্ত", VN: "ক্রিয়াবাচক বিশেষ্য",
+            NOM: "কর্তৃকারক", ACC: "কর্মকারক", GEN: "সম্বন্ধ পদ",
+            M: "পুংলিঙ্গ", F: "স্ত্রীলিঙ্গ", S: "একবচন", D: "দ্বিবচন", P: "বহুবচন",
+            "1": "উত্তম পুরুষ", "2": "মধ্যম পুরুষ", "3": "নাম পুরুষ", INDEF: "অনির্দিষ্ট", DEF: "নির্দিষ্ট"
+          }
+        },
+        ur: {
+          lemma: "مادہ / مشتق شکل:", root: "جڑ:", learnMore: "مزید تفصیل جانیں",
+          playAyah: "مکمل آیت سنیں", share: "شیئر کریں", copied: "کاپی ہو گیا!", close: "بند کریں",
+          grammarTitle: "گرامر اور صرف و نحو", occurrences: "مرتبہ قرآن میں آیا",
+          corpusLink: "کارپس قرآن پر مکمل گرامر دیکھیں", loadingMorph: "لوڈ ہو رہا ہے...", noRoot: "حرف / جڑ نہیں",
+          pos: { P: "حرفِ جار", N: "اسم", PN: "اسمِ معرفہ", V: "فعل", PRON: "ضمیر", ADJ: "صفت", DET: "حرفِ تعریف", CONJ: "حرفِ عطف", NEG: "نفی", REL: "اسمِ موصول", DEM: "اسمِ اشارہ", INTG: "استفہام", COND: "شرط", PART: "حرف" },
+          feat: { PERF: "ماضی", IMPF: "مضارع", IMPV: "امر", PASS: "مجہول", NOM: "مرفوع", ACC: "منصوب", GEN: "مجرور", M: "مذکر", F: "مؤنث", S: "واحد", D: "تثنیہ", P: "جمع" }
+        },
+        id: {
+          lemma: "Lemma / Bentuk Dasar:", root: "Akar Kata:", learnMore: "Pelajari Lebih Lanjut",
+          playAyah: "Putar Ayat Penuh", share: "Bagikan", copied: "Disalin!", close: "Tutup",
+          grammarTitle: "Tata Bahasa & Morfologi", occurrences: "kemunculan di Al-Qur'an",
+          corpusLink: "Buka Tata Bahasa Lengkap di Corpus Quran", loadingMorph: "Memuat morfologi...", noRoot: "Partikel / Tanpa Akar",
+          pos: { P: "Preposisi", N: "Kata Benda", PN: "Nama Diri", V: "Kata Kerja", PRON: "Kata Ganti", ADJ: "Kata Sifat", DET: "Penentu", CONJ: "Konjungsi", NEG: "Negasi", REL: "Kata Hubung", DEM: "Kata Tunjuk", PART: "Partikel" },
+          feat: { PERF: "Lampau", IMPF: "Kini/Nanti", IMPV: "Perintah", PASS: "Pasif", NOM: "Nominatif", ACC: "Akusatif", GEN: "Genitif", M: "Maskulin", F: "Feminin", S: "Tunggal", D: "Ganda", P: "Jamak" }
+        },
+        tr: {
+          lemma: "Kök Biçim / Türev:", root: "Kök:", learnMore: "Daha Fazla Bilgi",
+          playAyah: "Tüm Ayeti Dinle", share: "Paylaş", copied: "Kopyalandı!", close: "Kapat",
+          grammarTitle: "Dilbilgisi ve Morfoloji", occurrences: "kez Kur'an'da geçer",
+          corpusLink: "Corpus Quran'da Tam Dilbilgisini Aç", loadingMorph: "Yükleniyor...", noRoot: "Edat / Kök Yok",
+          pos: { P: "Edat", N: "İsim", PN: "Özel İsim", V: "Fiil", PRON: "Zamir", ADJ: "Sıfat", DET: "Belirteç", CONJ: "Bağlaç", NEG: "Olumsuzluk", REL: "İlgi Zamiri", DEM: "İşaret", PART: "Edat" },
+          feat: { PERF: "Mazi", IMPF: "Muzari", IMPV: "Emir", PASS: "Edilgen", NOM: "Yalın", ACC: "Belirtme", GEN: "Tamlayan", M: "Eril", F: "Dişil", S: "Tekil", D: "İkil", P: "Çoğul" }
+        },
+        fr: {
+          lemma: "Lemme / Forme :", root: "Racine :", learnMore: "En savoir plus",
+          playAyah: "Lire tout le verset", share: "Partager", copied: "Copié !", close: "Fermer",
+          grammarTitle: "Grammaire & Morphologie", occurrences: "occurrences dans le Coran",
+          corpusLink: "Voir la grammaire sur Corpus Quran", loadingMorph: "Chargement...", noRoot: "Particule / Sans racine",
+          pos: { P: "Préposition", N: "Nom", PN: "Nom propre", V: "Verbe", PRON: "Pronom", ADJ: "Adjectif", DET: "Déterminant", CONJ: "Conjonction", NEG: "Négation", REL: "Relatif", DEM: "Démonstratif", PART: "Particule" },
+          feat: { PERF: "Accompli", IMPF: "Inaccompli", IMPV: "Impératif", PASS: "Passif", NOM: "Nominatif", ACC: "Accusatif", GEN: "Génitif", M: "Masculin", F: "Féminin", S: "Singulier", D: "Duel", P: "Pluriel" }
+        },
+        de: {
+          lemma: "Lemma / Grundform:", root: "Wurzel:", learnMore: "Mehr erfahren",
+          playAyah: "Ganzen Vers abspielen", share: "Teilen", copied: "Kopiert!", close: "Schließen",
+          grammarTitle: "Grammatik & Morphologie", occurrences: "Vorkommen im Koran",
+          corpusLink: "Vollständige Grammatik auf Corpus Quran", loadingMorph: "Wird geladen...", noRoot: "Partikel / Keine Wurzel",
+          pos: { P: "Präposition", N: "Substantiv", PN: "Eigenname", V: "Verb", PRON: "Pronomen", ADJ: "Adjektiv", DET: "Artikel", CONJ: "Konjunktion", NEG: "Negation", PART: "Partikel" },
+          feat: { PERF: "Perfekt", IMPF: "Imperfekt", IMPV: "Imperativ", PASS: "Passiv", NOM: "Nominativ", ACC: "Akkusativ", GEN: "Genitiv", M: "Maskulin", F: "Feminin", S: "Singular", D: "Dual", P: "Plural" }
+        },
+        ru: {
+          lemma: "Лемма / Форма:", root: "Корень:", learnMore: "Подробнее",
+          playAyah: "Слушать весь аят", share: "Поделиться", copied: "Скопировано!", close: "Закрыть",
+          grammarTitle: "Грамматика и морфология", occurrences: "упоминаний в Коране",
+          corpusLink: "Открыть грамматику в Corpus Quran", loadingMorph: "Загрузка...", noRoot: "Частица / Нет корня",
+          pos: { P: "Предлог", N: "Существительное", PN: "Имя собственное", V: "Глагол", PRON: "Местоимение", ADJ: "Прилагательное", DET: "Артикль", CONJ: "Союз", NEG: "Отрицание", PART: "Частица" },
+          feat: { PERF: "Прошедшее", IMPF: "Наст./Буд.", IMPV: "Повелительное", PASS: "Страдательный", NOM: "Именительный", ACC: "Винительный", GEN: "Родительный", M: "Мужской", F: "Женский", S: "Ед. ч.", D: "Дв. ч.", P: "Мн. ч." }
+        },
+        hi: {
+          lemma: "मूल रूप / व्युत्पन्न:", root: "धातु / मूल:", learnMore: "और विस्तार से जानें",
+          playAyah: "पूरी आयत सुनें", share: "शेयर करें", copied: "कॉपी हो गया!", close: "बंद करें",
+          grammarTitle: "व्याकरण और रूपविज्ञान", occurrences: "बार क़ुरआन में आया",
+          corpusLink: "कॉर्पस क़ुरआन पर पूरा व्याकरण देखें", loadingMorph: "लोड हो रहा है...", noRoot: "अव्यय / मूल नहीं",
+          pos: { P: "संबंधबोधक", N: "संज्ञा", PN: "व्यक्तिवाचक संज्ञा", V: "क्रिया", PRON: "सर्वनाम", ADJ: "विशेषण", DET: "निर्धारक", CONJ: "समुच्चयबोधक", NEG: "नकारात्मक", PART: "अव्यय" },
+          feat: { PERF: "भूतकाल", IMPF: "वर्तमान/भविष्य", IMPV: "आज्ञार्थक", PASS: "कर्मवाच्य", NOM: "कर्ता कारक", ACC: "कर्म कारक", GEN: "संबंध कारक", M: "पुल्लिंग", F: "स्त्रीलिंग", S: "एकवचन", D: "द्विवचन", P: "बहुवचन" }
+        },
+        fa: {
+          lemma: "بن‌واژه / شکل پایه:", root: "ریشه:", learnMore: "اطلاعات بیشتر",
+          playAyah: "پخش کل آیه", share: "اشتراک‌گذاری", copied: "کپی شد!", close: "بستن",
+          grammarTitle: "دستور زبان و صرف", occurrences: "بار در قرآن آمده",
+          corpusLink: "مشاهده دستور کامل در Corpus Quran", loadingMorph: "در حال بارگذاری...", noRoot: "حرف / بدون ریشه",
+          pos: { P: "حرف اضافه", N: "اسم", PN: "اسم خاص", V: "فعل", PRON: "ضمیر", ADJ: "صفت", DET: "حرف تعریف", CONJ: "حرف ربط", NEG: "نفی", PART: "حرف" },
+          feat: { PERF: "ماضی", IMPF: "مضارع", IMPV: "امر", PASS: "مجهول", NOM: "مرفوع", ACC: "منصوب", GEN: "مجرور", M: "مذکر", F: "مؤنث", S: "مفرد", D: "مثنی", P: "جمع" }
+        },
+        zh: {
+          lemma: "词元 / 派生形式:", root: "词根:", learnMore: "了解更多",
+          playAyah: "播放整节经文", share: "分享", copied: "已复制!", close: "关闭",
+          grammarTitle: "语法与词法分析", occurrences: "次出现在古兰经中",
+          corpusLink: "在 Corpus Quran 查看完整语法", loadingMorph: "正在加载词法...", noRoot: "虚词 / 无词根",
+          pos: { P: "介词", N: "名词", PN: "专有名词", V: "动词", PRON: "代词", ADJ: "形容词", DET: "限定词", CONJ: "连词", NEG: "否定词", PART: "助词" },
+          feat: { PERF: "过去式", IMPF: "未完成式", IMPV: "祈使式", PASS: "被动语态", NOM: "主格", ACC: "宾格", GEN: "属格", M: "阳性", F: "阴性", S: "单数", D: "双数", P: "复数" }
+        },
+        sq: {
+          lemma: "Lema / Forma:", root: "Rrënja:", learnMore: "Mëso më shumë",
+          playAyah: "Dëgjo ajetin e plotë", share: "Ndaj", copied: "U kopjua!", close: "Mbyll",
+          grammarTitle: "Gramatika dhe Morfologjia", occurrences: "herë në Kuran",
+          corpusLink: "Hap gramatikën e plotë në Corpus Quran", loadingMorph: "Duke ngarkuar...", noRoot: "Pjesëz / Pa rrënjë",
+          pos: { P: "Parafjalë", N: "Emër", PN: "Emër i përveçëm", V: "Folje", PRON: "Përemër", ADJ: "Mbiemër", DET: "Nyjë", CONJ: "Lidhëz", NEG: "Mohim", PART: "Pjesëz" },
+          feat: { PERF: "Kryer", IMPF: "Pakryer", IMPV: "Urdhërore", PASS: "Pësore", NOM: "Emërore", ACC: "Kallëzore", GEN: "Gjinore", M: "Mashkullore", F: "Femërore", S: "Njëjës", D: "Dyjës", P: "Shumës" }
+        }
+      };
+
+      const POS_COLORS = {
+        P: "#2563eb",
+        N: "#a16207",
+        PN: "#b45309",
+        V: "#059669",
+        PRON: "#7c3aed",
+        ADJ: "#0d9488",
+        DET: "#475569",
+        CONJ: "#4f46e5",
+        NEG: "#dc2626",
+        REL: "#9333ea",
+        DEM: "#0284c7",
+        INTG: "#c026d3",
+        COND: "#ea580c",
+        ACC: "#be123c",
+        EMPH: "#d97706",
+        VOC: "#e11d48",
+        FUT: "#0891b2",
+        LOC: "#65a30d",
+        T: "#16a34a",
+        REM: "#6366f1",
+        SUB: "#0369a1",
+        SUP: "#64748b",
+        RES: "#db2777",
+        CERT: "#0f766e",
+        PRO: "#b91c1c",
+        PART: "#475569"
+      };
+
+      // Instant 0ms seed for Surah Al-Fatihah (1:1-1:7) while full 77k-word corpus streams in background
+      const SEED_MORPHOLOGY = {
+        "1:1:1": [{ ar: "بِ", pos: "P", feats: [] }, { ar: "سْمِ", pos: "N", lem: "اسْم", root: "سمو", feats: ["M", "S", "GEN"] }],
+        "1:1:2": [{ ar: "ٱللَّهِ", pos: "PN", lem: "ٱللَّه", root: "أله", feats: ["GEN"] }],
+        "1:1:3": [{ ar: "ٱل", pos: "DET", feats: [] }, { ar: "رَّحْمَٰنِ", pos: "ADJ", lem: "رَحْمَٰن", root: "رحم", feats: ["M", "S", "GEN"] }],
+        "1:1:4": [{ ar: "ٱل", pos: "DET", feats: [] }, { ar: "رَّحِيمِ", pos: "ADJ", lem: "رَحِيم", root: "رحم", feats: ["M", "S", "GEN"] }],
+        "1:2:1": [{ ar: "ٱلْ", pos: "DET", feats: [] }, { ar: "حَمْدُ", pos: "N", lem: "حَمْد", root: "حمد", feats: ["M", "S", "NOM"] }],
+        "1:2:2": [{ ar: "لِ", pos: "P", feats: [] }, { ar: "لَّهِ", pos: "PN", lem: "ٱللَّه", root: "أله", feats: ["GEN"] }],
+        "1:2:3": [{ ar: "رَبِّ", pos: "N", lem: "رَبّ", root: "ربب", feats: ["M", "S", "GEN"] }],
+        "1:2:4": [{ ar: "ٱلْ", pos: "DET", feats: [] }, { ar: "عَٰلَمِينَ", pos: "N", lem: "عَالَمِين", root: "علم", feats: ["M", "P", "GEN"] }],
+        "1:3:1": [{ ar: "ٱل", pos: "DET", feats: [] }, { ar: "رَّحْمَٰنِ", pos: "ADJ", lem: "رَحْمَٰن", root: "رحم", feats: ["M", "S", "GEN"] }],
+        "1:3:2": [{ ar: "ٱل", pos: "DET", feats: [] }, { ar: "رَّحِيمِ", pos: "ADJ", lem: "رَحِيم", root: "رحم", feats: ["M", "S", "GEN"] }],
+        "1:4:1": [{ ar: "مَٰلِكِ", pos: "N", lem: "مَٰلِك", root: "ملك", feats: ["ACT_PCPL", "M", "S", "GEN"] }],
+        "1:4:2": [{ ar: "يَوْمِ", pos: "N", lem: "يَوْم", root: "يوم", feats: ["M", "S", "GEN"] }],
+        "1:4:3": [{ ar: "ٱل", pos: "DET", feats: [] }, { ar: "دِّينِ", pos: "N", lem: "دِين", root: "دين", feats: ["M", "S", "GEN"] }],
+        "1:5:1": [{ ar: "إِيَّاكَ", pos: "PRON", lem: "إِيَّا", feats: ["2", "M", "S", "ACC"] }],
+        "1:5:2": [{ ar: "نَعْبُدُ", pos: "V", lem: "عَبَدَ", root: "عبد", feats: ["IMPF", "1", "P"] }],
+        "1:5:3": [{ ar: "وَ", pos: "CONJ", feats: [] }, { ar: "إِيَّاكَ", pos: "PRON", lem: "إِيَّا", feats: ["2", "M", "S", "ACC"] }],
+        "1:5:4": [{ ar: "نَسْتَعِينُ", pos: "V", lem: "ٱسْتَعَانَ", root: "عون", feats: ["IMPF", "1", "P"] }],
+        "1:6:1": [{ ar: "ٱهْدِ", pos: "V", lem: "هَدَى", root: "هدي", feats: ["IMPV", "2", "M", "S"] }, { ar: "نَا", pos: "PRON", feats: ["1", "P", "ACC"] }],
+        "1:6:2": [{ ar: "ٱل", pos: "DET", feats: [] }, { ar: "صِّرَٰطَ", pos: "N", lem: "صِرَٰط", root: "صرط", feats: ["M", "S", "ACC"] }],
+        "1:6:3": [{ ar: "ٱلْ", pos: "DET", feats: [] }, { ar: "مُسْتَقِيمَ", pos: "ADJ", lem: "مُّسْتَقِيم", root: "قوم", feats: ["M", "S", "ACC"] }],
+        "1:7:1": [{ ar: "صِرَٰطَ", pos: "N", lem: "صِرَٰط", root: "صرط", feats: ["M", "S", "ACC"] }],
+        "1:7:2": [{ ar: "ٱلَّذِينَ", pos: "REL", lem: "ٱلَّذِى", feats: ["M", "P"] }],
+        "1:7:3": [{ ar: "أَنْعَمْ", pos: "V", lem: "أَنْعَمَ", root: "نعم", feats: ["PERF", "2", "M", "S"] }, { ar: "تَ", pos: "PRON", feats: ["2", "M", "S", "NOM"] }],
+        "1:7:4": [{ ar: "عَلَيْ", pos: "P", lem: "عَلَى", feats: [] }, { ar: "هِمْ", pos: "PRON", feats: ["3", "M", "P", "GEN"] }],
+        "1:7:5": [{ ar: "غَيْرِ", pos: "N", lem: "غَيْر", root: "غير", feats: ["M", "S", "GEN"] }],
+        "1:7:6": [{ ar: "ٱلْ", pos: "DET", feats: [] }, { ar: "مَغْضُوبِ", pos: "N", lem: "مَغْضُوب", root: "غضب", feats: ["PASS_PCPL", "M", "S", "GEN"] }],
+        "1:7:7": [{ ar: "عَلَيْ", pos: "P", lem: "عَلَى", feats: [] }, { ar: "هِمْ", pos: "PRON", feats: ["3", "M", "P", "GEN"] }],
+        "1:7:8": [{ ar: "وَ", pos: "CONJ", feats: [] }, { ar: "لَا", pos: "NEG", lem: "لَا", feats: [] }],
+        "1:7:9": [{ ar: "ٱل", pos: "DET", feats: [] }, { ar: "ضَّآلِّينَ", pos: "N", lem: "ضَآلّ", root: "ضلل", feats: ["ACT_PCPL", "M", "P", "GEN"] }]
+      };
+
+      const MORPH_CACHE = {
+        loaded: false,
+        loading: null,
+        byWord: Object.assign({}, SEED_MORPHOLOGY),
+        byRoot: {},
+        byLemma: {}
+      };
+
+      function getWordModalStrings(lang) {
+        const l = lang || state.settings.wbwLanguage || "en";
+        return WORD_MODAL_I18N[l] || WORD_MODAL_I18N.en;
+      }
+
+      function getPosLabel(pos, lang) {
+        const s = getWordModalStrings(lang);
+        return (s.pos && s.pos[pos]) || (WORD_MODAL_I18N.en.pos && WORD_MODAL_I18N.en.pos[pos]) || pos;
+      }
+
+      function getFeatLabel(code, lang) {
+        const s = getWordModalStrings(lang);
+        return (s.feat && s.feat[code]) || (WORD_MODAL_I18N.en.feat && WORD_MODAL_I18N.en.feat[code]) || code;
+      }
+
+      function ensureMorphologyCorpusLoaded() {
+        if (MORPH_CACHE.loaded) return Promise.resolve(true);
+        if (MORPH_CACHE.loading) return MORPH_CACHE.loading;
+        const urls = [
+          "https://cdn.jsdelivr.net/gh/mustafa0x/quran-morphology@master/quran-morphology.txt",
+          "https://raw.githubusercontent.com/mustafa0x/quran-morphology/master/quran-morphology.txt"
+        ];
+        MORPH_CACHE.loading = (async () => {
+          for (const url of urls) {
+            try {
+              const res = await fetch(url, { mode: "cors" });
+              if (!res.ok) continue;
+              const txt = await res.text();
+              if (!txt || txt.length < 100000) continue;
+              const lines = txt.split(/\r?\n/);
+              const byWord = {};
+              const byRoot = {};
+              const byLemma = {};
+              for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (!line || line[0] === "#") continue;
+                const parts = line.split("\t");
+                if (parts.length < 3) continue;
+                const loc = parts[0].split(":");
+                if (loc.length < 3) continue;
+                const key = loc[0] + ":" + loc[1] + ":" + loc[2];
+                const ayahKey = loc[0] + ":" + loc[1];
+                const ar = parts[1] || "";
+                const pos = parts[2] || "PART";
+                const rawFeat = parts[3] || "";
+                const fParts = rawFeat ? rawFeat.split("|") : [];
+                let lem = "";
+                let root = "";
+                const feats = [];
+                for (let j = 0; j < fParts.length; j++) {
+                  const tok = fParts[j];
+                  if (tok.startsWith("LEM:")) lem = tok.slice(4);
+                  else if (tok.startsWith("ROOT:")) root = tok.slice(5);
+                  else if (tok && !tok.startsWith("SP:") && !tok.startsWith("FAM:") && !tok.startsWith("VF:")) {
+                    feats.push(tok);
+                  } else if (tok.startsWith("VF:")) {
+                    feats.push("Form " + tok.slice(3));
+                  }
+                }
+                if (!byWord[key]) byWord[key] = [];
+                byWord[key].push({ ar, pos, lem, root, feats });
+                if (root) {
+                  if (!byRoot[root]) byRoot[root] = { count: 0, refs: [] };
+                  byRoot[root].count++;
+                  if (byRoot[root].refs.length < 8 && !byRoot[root].refs.includes(ayahKey)) {
+                    byRoot[root].refs.push(ayahKey);
+                  }
+                }
+                if (lem) {
+                  if (!byLemma[lem]) byLemma[lem] = { count: 0, refs: [] };
+                  byLemma[lem].count++;
+                  if (byLemma[lem].refs.length < 8 && !byLemma[lem].refs.includes(ayahKey)) {
+                    byLemma[lem].refs.push(ayahKey);
+                  }
+                }
+              }
+              MORPH_CACHE.byWord = byWord;
+              MORPH_CACHE.byRoot = byRoot;
+              MORPH_CACHE.byLemma = byLemma;
+              MORPH_CACHE.loaded = true;
+              return true;
+            } catch (_) {}
+          }
+          MORPH_CACHE.loading = null;
+          return false;
+        })();
+        return MORPH_CACHE.loading;
+      }
+
+      let activeWordModalCtx = null;
+
+      function renderWordModalContent(ctx) {
+        if (!ctx) return;
+        const { sNum, aNum, wordPos, w } = ctx;
+        const lang = state.settings.wbwLanguage || "en";
+        const t = getWordModalStrings(lang);
+
+        if ($("wordModalLangSelect")) $("wordModalLangSelect").value = lang;
+        $("wordModalRef").textContent = `${getSurah(sNum)[1]} ${sNum}:${aNum}:${wordPos}`;
+        $("wordModalTranslit").textContent = w.tr || "";
+        $("wordModalMeaning").textContent = w.t || "";
+
+        $("wordModalLemmaLabel").textContent = t.lemma;
+        $("wordModalRootLabel").textContent = t.root;
+        $("wordModalLearnMoreLabel").textContent = t.learnMore;
+        $("wordModalPlayAyahLabel").textContent = t.playAyah;
+        $("wordModalShareLabel").textContent = t.share;
+        $("wordModalCloseLabel").textContent = t.close;
+        $("wordModalGrammarTitle").textContent = t.grammarTitle;
+        $("wordModalCorpusLinkLabel").textContent = t.corpusLink;
+        $("wordModalCorpusLink").href = `https://corpus.quran.com/wordmorphology.jsp?location=(${sNum}:${aNum}:${wordPos})`;
+        $("wordModalShareStatus").textContent = "";
+
+        const key = `${sNum}:${aNum}:${wordPos}`;
+        const segs = MORPH_CACHE.byWord[key];
+        const fallbackArabic = state.scriptMode === "indopak" && w.indopak ? w.indopak : w.a;
+
+        const posLegendEl = $("wordModalPosLegend");
+        const arabicEl = $("wordModalArabic");
+        const lemmaValEl = $("wordModalLemmaVal");
+        const lemmaCntEl = $("wordModalLemmaCount");
+        const rootValEl = $("wordModalRootVal");
+        const rootCntEl = $("wordModalRootCount");
+        const segListEl = $("wordModalSegmentsList");
+        const occWrapEl = $("wordModalOccurrencesWrap");
+        const occTitleEl = $("wordModalOccurrencesTitle");
+        const occChipsEl = $("wordModalOccurrencesChips");
+
+        if (segs && segs.length) {
+          // 1. Unique POS legend pills with color dots
+          const seenPos = [];
+          segs.forEach((seg) => {
+            if (!seenPos.includes(seg.pos)) seenPos.push(seg.pos);
+          });
+          posLegendEl.innerHTML = seenPos.map((p) => {
+            const col = POS_COLORS[p] || "#475569";
+            return `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col};"></span><span>${escapeHtml(getPosLabel(p, lang))}</span></span>`;
+          }).join("");
+
+          // 2. Color-coded Arabic segments (joined naturally in RTL)
+          arabicEl.innerHTML = segs.map((seg) => {
+            const col = POS_COLORS[seg.pos] || "var(--text)";
+            return `<span style="color:${col};">${escapeHtml(seg.ar)}</span>`;
+          }).join("");
+
+          // 3. Extract primary Lemma & Root
+          let mainLem = "";
+          let mainRoot = "";
+          for (const seg of segs) {
+            if (!mainLem && seg.lem) mainLem = seg.lem;
+            if (!mainRoot && seg.root) mainRoot = seg.root;
+          }
+          lemmaValEl.textContent = mainLem || "—";
+          rootValEl.textContent = mainRoot || "—";
+
+          const lemInfo = mainLem && MORPH_CACHE.byLemma[mainLem];
+          const rootInfo = mainRoot && MORPH_CACHE.byRoot[mainRoot];
+          lemmaCntEl.textContent = lemInfo ? `(${lemInfo.count})` : "";
+          rootCntEl.textContent = rootInfo ? `(${rootInfo.count})` : "";
+          ctx.lemma = mainLem;
+          ctx.root = mainRoot;
+
+          // 4. Segments Grammar breakdown inside Learn More drawer
+          segListEl.innerHTML = segs.map((seg) => {
+            const col = POS_COLORS[seg.pos] || "#475569";
+            const featText = (seg.feats || []).map((f) => getFeatLabel(f, lang)).join(" • ");
+            return `<div class="flex items-center justify-between gap-2 py-1 px-2.5 rounded-xl bg-black/5 dark:bg-white/5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${col};"></span>
+                <span class="font-semibold truncate">${escapeHtml(getPosLabel(seg.pos, lang))}${featText ? `<span class="opacity-65 font-normal"> • ${escapeHtml(featText)}</span>` : ""}</span>
+              </div>
+              <span class="arabic-uthmani text-lg font-bold shrink-0" style="color:${col};" dir="rtl">${escapeHtml(seg.ar)}</span>
+            </div>`;
+          }).join("");
+
+          // 5. Root / Lemma Quran-wide occurrences clickable chips
+          const occSource = rootInfo || lemInfo;
+          const occLabel = rootInfo ? mainRoot : mainLem;
+          if (occSource && occSource.refs && occSource.refs.length) {
+            occWrapEl.classList.remove("hidden");
+            occTitleEl.textContent = `${occLabel} — ${occSource.count} ${t.occurrences}`;
+            occChipsEl.innerHTML = occSource.refs.slice(0, 6).map((refStr) => {
+              const [rs, ra] = refStr.split(":").map(Number);
+              return `<button type="button" data-jump-surah="${rs}" data-jump-ayah="${ra}" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-white/60 dark:bg-white/10 text-[11px] font-semibold hover:opacity-80 cursor-pointer">${escapeHtml(getSurah(rs)[1])} ${rs}:${ra}</button>`;
+            }).join("");
+          } else {
+            occWrapEl.classList.add("hidden");
+          }
+        } else {
+          posLegendEl.innerHTML = `<span class="text-[11px] opacity-55">${escapeHtml(MORPH_CACHE.loaded ? t.noRoot : t.loadingMorph)}</span>`;
+          arabicEl.textContent = fallbackArabic;
+          lemmaValEl.textContent = "—";
+          lemmaCntEl.textContent = "";
+          rootValEl.textContent = "—";
+          rootCntEl.textContent = "";
+          segListEl.innerHTML = `<div class="text-xs opacity-65">${escapeHtml(MORPH_CACHE.loaded ? t.noRoot : t.loadingMorph)}</div>`;
+          occWrapEl.classList.add("hidden");
+        }
+        scheduleIconRefresh();
       }
 
       function openModal(id) {
@@ -6404,17 +6921,24 @@
               // Immediately pronounce this single word (and sync to room viewers)
               playSingleWordAudio(sNum, aNum, wordPos, w.audio || "");
 
-              $("wordModalRef").textContent = `${getSurah(sNum)[1]} ${sNum}:${aNum} • Word ${wordPos}`;
-              $("wordModalArabic").textContent = state.scriptMode === "indopak" && w.indopak ? w.indopak : w.a;
-              $("wordModalTranslit").textContent = w.tr || "";
-              $("wordModalMeaning").textContent = w.t || "";
               const playWordBtn = $("wordModalPlayWordBtn");
               playWordBtn.dataset.surah = String(sNum);
               playWordBtn.dataset.ayah = String(aNum);
               playWordBtn.dataset.pos = String(wordPos);
               playWordBtn.dataset.audio = w.audio || "";
               $("wordModalPlayAyahBtn").dataset.ayah = String(aNum);
+              if ($("wordModalDetailsDrawer")) $("wordModalDetailsDrawer").classList.add("hidden");
+              if ($("wordModalLearnMoreChev")) $("wordModalLearnMoreChev").style.transform = "";
+              activeWordModalCtx = { sNum, aNum, wordPos, w };
+              renderWordModalContent(activeWordModalCtx);
               openModal("wordModal");
+              if (!MORPH_CACHE.loaded) {
+                ensureMorphologyCorpusLoaded().then((ok) => {
+                  if (ok && activeWordModalCtx && activeWordModalCtx.sNum === sNum && activeWordModalCtx.aNum === aNum && activeWordModalCtx.wordPos === wordPos) {
+                    renderWordModalContent(activeWordModalCtx);
+                  }
+                });
+              }
             }
             return;
           }
@@ -7475,6 +7999,90 @@ ${v.translation}
                 document.querySelectorAll("[data-close-modal]").forEach((btn) => {
           btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
         });
+        const wmLearnBtn = $("wordModalLearnMoreBtn");
+        const toggleWmDetails = (forceOpen = false) => {
+          const drawer = $("wordModalDetailsDrawer");
+          const chev = $("wordModalLearnMoreChev");
+          if (!drawer) return;
+          const willOpen = forceOpen ? true : drawer.classList.contains("hidden");
+          drawer.classList.toggle("hidden", !willOpen);
+          if (chev) chev.style.transform = willOpen ? "rotate(180deg)" : "";
+          if (willOpen && !MORPH_CACHE.loaded) {
+            ensureMorphologyCorpusLoaded().then((ok) => {
+              if (ok && activeWordModalCtx) renderWordModalContent(activeWordModalCtx);
+            });
+          }
+        };
+        if (wmLearnBtn) wmLearnBtn.addEventListener("click", () => toggleWmDetails(false));
+        if ($("wordModalLemmaBtn")) $("wordModalLemmaBtn").addEventListener("click", () => toggleWmDetails(true));
+        if ($("wordModalRootBtn")) $("wordModalRootBtn").addEventListener("click", () => toggleWmDetails(true));
+
+        if ($("wordModalOccurrencesChips")) {
+          $("wordModalOccurrencesChips").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-jump-surah]");
+            if (!btn) return;
+            const js = Number(btn.dataset.jumpSurah);
+            const ja = Number(btn.dataset.jumpAyah);
+            closeModal("wordModal");
+            openSurahReader(js, ja);
+          });
+        }
+
+        if ($("wordModalShareBtn")) {
+          $("wordModalShareBtn").addEventListener("click", async () => {
+            if (!activeWordModalCtx) return;
+            const { sNum, aNum, wordPos, w, lemma, root } = activeWordModalCtx;
+            const t = getWordModalStrings();
+            const shareText = [
+              `${getSurah(sNum)[1]} ${sNum}:${aNum}:${wordPos}`,
+              `${w.a}${w.tr ? " (" + w.tr + ")" : ""}`,
+              w.t || "",
+              lemma ? `${t.lemma} ${lemma}` : "",
+              root ? `${t.root} ${root}` : ""
+            ].filter(Boolean).join("\n");
+            try {
+              if (navigator.share) {
+                await navigator.share({ title: `${getSurah(sNum)[1]} ${sNum}:${aNum}`, text: shareText });
+              } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(shareText);
+                $("wordModalShareStatus").textContent = t.copied;
+                setTimeout(() => { if ($("wordModalShareStatus")) $("wordModalShareStatus").textContent = ""; }, 1800);
+              }
+            } catch (_) {}
+          });
+        }
+
+        if ($("wordModalLangSelect")) {
+          $("wordModalLangSelect").addEventListener("change", async (e) => {
+            const newLang = e.target.value || "en";
+            if (!guardHostControl()) {
+              e.target.value = state.settings.wbwLanguage || "en";
+              return;
+            }
+            state.settings.wbwLanguage = newLang;
+            if ($("wbwLanguageSelect")) {
+              $("wbwLanguageSelect").value = newLang;
+              if ($("wbwLanguageSelect")._syncGlassTrigger) $("wbwLanguageSelect")._syncGlassTrigger();
+            }
+            saveState();
+            if (activeWordModalCtx) {
+              renderWordModalContent(activeWordModalCtx);
+              if (state.inReader) {
+                await openSurahReader(state.currentSurah, state.currentAyah);
+                const verses = state.versesCache[getVerseCacheKey(activeWordModalCtx.sNum)] || BUILTIN_VERSES[activeWordModalCtx.sNum] || [];
+                const v = verses.find((item) => item.verse_number === activeWordModalCtx.aNum);
+                const updatedWord = v && v.words && v.words.find((x, i) => (Number(x.pos) || (i + 1)) === activeWordModalCtx.wordPos);
+                if (updatedWord) {
+                  activeWordModalCtx.w = updatedWord;
+                  renderWordModalContent(activeWordModalCtx);
+                }
+              } else {
+                broadcastRoomState();
+              }
+            }
+          });
+        }
+
         const openDonateBtn = $("openDonateModalBtn");
         if (openDonateBtn) {
           openDonateBtn.addEventListener("click", () => openModal("donateModal"));
