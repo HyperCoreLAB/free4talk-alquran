@@ -1627,7 +1627,7 @@
   </button>
 
   <!-- Toast Notification -->
-  <div id="toastEl" class="hidden fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-semibold shadow-lg transition max-w-[90vw] truncate"></div>
+  <div id="toastEl" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-[80] px-3.5 py-2 rounded-full bg-primary text-white text-xs font-semibold shadow-2xl transition max-w-[92vw] flex items-center justify-center gap-1.5 whitespace-nowrap"></div>
 
   <audio id="quranAudioEl" preload="auto"></audio>
   <audio id="wordAudioEl" preload="auto"></audio>
@@ -2826,10 +2826,43 @@
         return Free4Talk.sdk.isEmbedded && !isHost();
       }
 
+      function showHostControlToast() {
+        const el = $("toastEl");
+        if (!el) return;
+        const hostId = getRoomHostId();
+        el.innerHTML = "";
+        const dot = document.createElement("span");
+        dot.className = "w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse shrink-0";
+        el.appendChild(dot);
+        if (Free4Talk.sdk.isEmbedded && hostId) {
+          const av = Free4Talk.createClientIframe("avatar", hostId, { width: "20px", height: "20px" });
+          const nm = Free4Talk.createClientIframe("name", hostId, {
+            color: "#ffffff",
+            fontSize: "12px",
+            fontWeight: "700",
+            width: "90px",
+            height: "18px"
+          });
+          el.appendChild(av);
+          el.appendChild(nm);
+          const txt = document.createElement("span");
+          txt.className = "text-white/95 font-semibold shrink-0";
+          txt.textContent = "is controlling (Host)";
+          el.appendChild(txt);
+        } else {
+          const txt = document.createElement("span");
+          txt.textContent = "Host is controlling";
+          el.appendChild(txt);
+        }
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      }
+
       function guardHostControl() {
         if (applyingRemoteState) return true;
         if (isViewerLocked()) {
-          showToast("View-only mode — Only the Host can control the app");
+          showHostControlToast();
           return false;
         }
         return true;
@@ -3312,6 +3345,7 @@
       let toastTimer = null;
       function showToast(msg) {
         const el = $("toastEl");
+        el.innerHTML = "";
         el.textContent = msg;
         el.classList.remove("hidden");
         clearTimeout(toastTimer);
