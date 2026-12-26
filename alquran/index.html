@@ -1649,25 +1649,25 @@
           <div id="wordModalPosLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] font-semibold min-h-[18px]"></div>
 
           <!-- Large Color-Coded Arabic Word + Meaning -->
-          <div class="text-center space-y-1.5 py-1">
-            <div id="wordModalArabic" class="arabic-uthmani text-4xl sm:text-5xl leading-relaxed tracking-normal" dir="rtl"></div>
-            <div id="wordModalMeaning" class="text-base sm:text-lg font-bold tracking-tight"></div>
-            <div id="wordModalTranslit" class="text-[11px] font-semibold uppercase tracking-wider opacity-60"></div>
+          <div class="text-center pt-1 pb-2">
+            <div id="wordModalArabic" class="arabic-uthmani text-4xl sm:text-5xl leading-[2.25] pt-1 pb-4 min-h-[84px] tracking-normal" dir="rtl"></div>
+            <div id="wordModalMeaning" class="text-base sm:text-lg font-bold tracking-tight pt-1"></div>
+            <div id="wordModalTranslit" class="text-[11px] font-semibold uppercase tracking-wider opacity-60 pt-1"></div>
           </div>
 
           <!-- Lemma / Root / Audio Row -->
-          <div class="grid grid-cols-[1fr_1fr_auto] gap-2 items-end pt-1">
-            <div class="text-left space-y-1 min-w-0">
+          <div id="wordModalMetaRow" class="flex items-end justify-center gap-2 pt-1">
+            <div id="wordModalLemmaCol" class="flex-1 text-left space-y-1 min-w-0">
               <div id="wordModalLemmaLabel" class="text-[10.5px] font-semibold opacity-65 truncate">Lemma / Derived Form:</div>
               <button id="wordModalLemmaBtn" type="button" class="w-full py-2 px-2.5 rounded-full surface-muted hover:opacity-90 border border-[var(--border)] flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <span id="wordModalLemmaVal" class="arabic-uthmani text-base sm:text-lg font-bold leading-none" style="color:#15803d;" dir="rtl">—</span>
+                <span id="wordModalLemmaVal" class="arabic-uthmani text-base sm:text-lg font-bold leading-relaxed" style="color:#15803d;" dir="rtl">—</span>
                 <span id="wordModalLemmaCount" class="text-[10px] font-bold opacity-55"></span>
               </button>
             </div>
-            <div class="text-left space-y-1 min-w-0">
+            <div id="wordModalRootCol" class="flex-1 text-left space-y-1 min-w-0">
               <div id="wordModalRootLabel" class="text-[10.5px] font-semibold opacity-65 truncate">Root:</div>
               <button id="wordModalRootBtn" type="button" class="w-full py-2 px-2.5 rounded-full surface-muted hover:opacity-90 border border-[var(--border)] flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <span id="wordModalRootVal" class="arabic-uthmani text-base sm:text-lg font-bold leading-none" style="color:#15803d;" dir="rtl">—</span>
+                <span id="wordModalRootVal" class="arabic-uthmani text-base sm:text-lg font-bold leading-relaxed" style="color:#15803d;" dir="rtl">—</span>
                 <span id="wordModalRootCount" class="text-[10px] font-bold opacity-55"></span>
               </button>
             </div>
@@ -4134,7 +4134,7 @@
             COND: "Conditional", ACC: "Accusative Particle", EMPH: "Emphatic",
             VOC: "Vocative", FUT: "Future", LOC: "Location", T: "Time Adverb",
             REM: "Resumption", SUB: "Subordinating", SUP: "Supplemental",
-            RES: "Restriction", CERT: "Certainty", PRO: "Prohibition", PART: "Particle"
+            RES: "Restriction", CERT: "Certainty", PRO: "Prohibition", DIST: "Distance", ADDR: "Address", ATT: "Attention", ANS: "Answer", PART: "Particle"
           },
           feat: {
             PERF: "Perfect", IMPF: "Imperfect", IMPV: "Imperative", PASS: "Passive",
@@ -4164,7 +4164,7 @@
             COND: "শর্তবাচক", ACC: "কর্মকারক অব্যয়", EMPH: "জোরদায়ক",
             VOC: "সম্বোধন", FUT: "ভবিষ্যৎ", LOC: "স্থানবাচক", T: "কালবাচক",
             REM: "প্রারম্ভিক অব্যয়", SUB: "অধীন অব্যয়", SUP: "অতিরিক্ত অব্যয়",
-            RES: "সীমাবদ্ধতা", CERT: "নিশ্চয়তা", PRO: "নিষেধাজ্ঞা", PART: "অব্যয়"
+            RES: "সীমাবদ্ধতা", CERT: "নিশ্চয়তা", PRO: "নিষেধাজ্ঞা", DIST: "দূরত্বসূচক", ADDR: "সম্বোধন", ATT: "মনোযোগ", ANS: "উত্তর", PART: "অব্যয়"
           },
           feat: {
             PERF: "অতীত কাল", IMPF: "বর্তমান/ভবিষ্যৎ", IMPV: "আদেশসূচক", PASS: "কর্মবাচ্য",
@@ -4282,6 +4282,10 @@
         RES: "#db2777",
         CERT: "#0f766e",
         PRO: "#b91c1c",
+        DIST: "#0284c7",
+        ADDR: "#7c3aed",
+        ATT: "#d97706",
+        ANS: "#0f766e",
         PART: "#475569"
       };
 
@@ -4369,17 +4373,20 @@
                 const key = loc[0] + ":" + loc[1] + ":" + loc[2];
                 const ayahKey = loc[0] + ":" + loc[1];
                 const ar = parts[1] || "";
-                const pos = parts[2] || "PART";
+                let pos = parts[2] || "PART";
                 const rawFeat = parts[3] || "";
                 const fParts = rawFeat ? rawFeat.split("|") : [];
                 let lem = "";
                 let root = "";
                 const feats = [];
+                const SPECIFIC_POS = new Set(["DEM","REL","PRON","PN","ADJ","DIST","ADDR","CONJ","NEG","INTG","COND","VOC","EMPH","FUT","LOC","T","DET","ACC","RES","PRO","CERT","ATT","ANS","SUP","SUB","REM"]);
                 for (let j = 0; j < fParts.length; j++) {
                   const tok = fParts[j];
                   if (tok.startsWith("LEM:")) lem = tok.slice(4);
                   else if (tok.startsWith("ROOT:")) root = tok.slice(5);
-                  else if (tok && !tok.startsWith("SP:") && !tok.startsWith("FAM:") && !tok.startsWith("VF:")) {
+                  else if ((pos === "N" || pos === "P" || pos === "PART") && SPECIFIC_POS.has(tok)) {
+                    pos = tok;
+                  } else if (tok && !tok.startsWith("SP:") && !tok.startsWith("FAM:") && !tok.startsWith("VF:")) {
                     feats.push(tok);
                   } else if (tok.startsWith("VF:")) {
                     feats.push("Form " + tok.slice(3));
@@ -4478,6 +4485,10 @@
             if (!mainLem && seg.lem) mainLem = seg.lem;
             if (!mainRoot && seg.root) mainRoot = seg.root;
           }
+          const lemCol = $("wordModalLemmaCol");
+          const rootCol = $("wordModalRootCol");
+          if (lemCol) lemCol.classList.toggle("hidden", !mainLem);
+          if (rootCol) rootCol.classList.toggle("hidden", !mainRoot);
           lemmaValEl.textContent = mainLem || "—";
           rootValEl.textContent = mainRoot || "—";
 
@@ -4517,6 +4528,8 @@
         } else {
           posLegendEl.innerHTML = `<span class="text-[11px] opacity-55">${escapeHtml(MORPH_CACHE.loaded ? t.noRoot : t.loadingMorph)}</span>`;
           arabicEl.textContent = fallbackArabic;
+          if ($("wordModalLemmaCol")) $("wordModalLemmaCol").classList.add("hidden");
+          if ($("wordModalRootCol")) $("wordModalRootCol").classList.add("hidden");
           lemmaValEl.textContent = "—";
           lemmaCntEl.textContent = "";
           rootValEl.textContent = "—";
@@ -5599,6 +5612,7 @@
         copyMuted: `<svg class="w-4 h-4 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
         link: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
         play: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
+        circlePause: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></svg>',
         circlePlay: `<svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>`,
         vol: `<svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>`,
         grad: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>`,
@@ -6226,6 +6240,20 @@
         });
       }
 
+      function syncAyahPlayButtons() {
+        const playing = Boolean(state.audio && state.audio.playing);
+        const activeAyah = playing ? Number(state.audio.currentAyah) : -1;
+        document.querySelectorAll('#wbwContainer button[data-play-ayah]').forEach((btn) => {
+          const isThis = playing && Number(btn.dataset.playAyah) === activeAyah;
+          btn.classList.toggle("bg-primary", isThis);
+          btn.classList.toggle("text-white", isThis);
+          btn.classList.toggle("surface-muted", !isThis);
+          btn.innerHTML = isThis
+            ? `${CARD_SVG.circlePause}<span>Pause</span>`
+            : `${CARD_SVG.circlePlay}<span>Play</span>`;
+        });
+      }
+
       function playAyah(ayahNum) {
         if (!guardHostControl()) return;
         const s = getSurah(state.currentSurah);
@@ -6233,6 +6261,7 @@
         state.currentAyah = state.audio.currentAyah;
         state.audio.playing = true;
         state.stats.usedAudio = true;
+        syncAyahPlayButtons();
         saveState();
 
         cancelTranslationSpeech();
@@ -6299,6 +6328,7 @@
         audioEl.pause();
         wordAudioEl.pause();
         state.audio.playing = false;
+        syncAyahPlayButtons();
         updateMiniAudioUI();
         highlightPlayingAyah();
         broadcastAudioSync();
@@ -7004,7 +7034,12 @@
 
           const playBtn = e.target.closest("[data-play-ayah]");
           if (playBtn) {
+            if (!guardHostControl()) return;
             const aNum = Number(playBtn.dataset.playAyah);
+            if (state.audio.playing && state.audio.currentAyah === aNum) {
+              stopAudio();
+              return;
+            }
             state.audio.startAyah = aNum;
             state.audio.endAyah = getSurah(state.currentSurah)[4];
             state.audio.repeatAyahLeft = state.audio.repeatAyah;
@@ -7081,6 +7116,10 @@
         $("wordModalPlayAyahBtn").addEventListener("click", () => {
           const aNum = Number($("wordModalPlayAyahBtn").dataset.ayah) || 1;
           closeModal("wordModal");
+          state.audio.startAyah = aNum;
+          state.audio.endAyah = getSurah(state.currentSurah)[4];
+          state.audio.repeatAyahLeft = state.audio.repeatAyah;
+          state.audio.repeatRangeLeft = state.audio.repeatRange;
           playAyah(aNum);
         });
 
