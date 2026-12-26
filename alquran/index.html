@@ -2224,6 +2224,40 @@
           </label>
         </div>
 
+        <!-- Quick Preferences (iOS 27.3 Layered Switches) -->
+        <div class="p-3 rounded-2xl surface-muted space-y-2.5">
+          <label class="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold">Auto-Speak Translation After Arabic</div>
+              <div class="text-[10px] opacity-65">Reads each Ayah's translation aloud in the selected language</div>
+            </div>
+            <input id="toggleTransVoice" type="checkbox" class="ios-switch shrink-0" role="switch" />
+          </label>
+
+          <label class="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
+            <span class="text-xs font-semibold">Show Transliteration</span>
+            <input id="toggleTranslit" type="checkbox" class="ios-switch" role="switch" />
+          </label>
+
+          <label class="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
+            <span class="text-xs font-semibold">Dark Mode</span>
+            <input id="toggleDarkMode" type="checkbox" class="ios-switch" role="switch" />
+          </label>
+
+          <label class="hidden md:flex items-center justify-between gap-3 py-0.5 cursor-pointer">
+            <span class="text-xs font-semibold">Hide Sidebar</span>
+            <input id="toggleHideSidebar" type="checkbox" class="ios-switch" role="switch" />
+          </label>
+
+          <label class="flex items-center justify-between gap-3 py-0.5 cursor-pointer">
+            <div>
+              <span class="text-xs font-semibold block">Auto Language by Location</span>
+              <span id="autoLocDetectedBadge" class="text-[10px] opacity-60">Uses timezone &amp; network region (English fallback)</span>
+            </div>
+            <input id="toggleAutoLocationLang" type="checkbox" class="ios-switch" role="switch" checked />
+          </label>
+        </div>
+
         <!-- Primary Translation (Popup Picker — Default: Sahih International) -->
         <div>
           <div class="flex items-center justify-between text-xs font-semibold opacity-75 mb-1">
@@ -2350,37 +2384,6 @@
           </label>
           <input id="zoomRange" type="range" min="50" max="150" step="5" value="100" class="ios-glass-slider" />
         </div>
-
-        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
-          <div>
-            <div class="text-xs font-semibold">Auto-Speak Translation After Arabic</div>
-            <div class="text-[10px] opacity-65">Reads each Ayah's translation aloud in the selected language</div>
-          </div>
-          <input id="toggleTransVoice" type="checkbox" class="ios-switch shrink-0" role="switch" />
-        </label>
-
-        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
-          <span class="text-xs font-semibold">Show Transliteration</span>
-          <input id="toggleTranslit" type="checkbox" class="ios-switch" role="switch" />
-        </label>
-
-        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
-          <span class="text-xs font-semibold">Dark Mode</span>
-          <input id="toggleDarkMode" type="checkbox" class="ios-switch" role="switch" />
-        </label>
-
-        <label class="hidden md:flex items-center justify-between gap-3 py-1 cursor-pointer">
-          <span class="text-xs font-semibold">Hide Sidebar</span>
-          <input id="toggleHideSidebar" type="checkbox" class="ios-switch" role="switch" />
-        </label>
-
-        <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
-          <div>
-            <span class="text-xs font-semibold block">Auto Language by Location</span>
-            <span id="autoLocDetectedBadge" class="text-[10px] opacity-60">Uses timezone &amp; network region (English fallback)</span>
-          </div>
-          <input id="toggleAutoLocationLang" type="checkbox" class="ios-switch" role="switch" checked />
-        </label>
 
         <!-- Creator Salam & Du'a Card (Last Section of Settings) -->
         <div class="creator-dua-card rounded-2xl p-4 sm:p-5 text-center space-y-2.5 mt-2">
@@ -3889,8 +3892,13 @@
                 sdk.participants = nextList;
                 applyRoleLockUI();
                 updateRoomUI();
-                if (sdk.ready && isHost() && newJoiners.length > 0) {
-                  setTimeout(() => broadcastRoomState(newJoiners), 120);
+                if (sdk.ready) {
+                  if (isHost() && newJoiners.length > 0) {
+                    setTimeout(() => broadcastRoomState(newJoiners), 200);
+                    setTimeout(() => broadcastRoomState(newJoiners), 1300);
+                  } else if (!isHost() && lastAppliedRemoteSeq === 0) {
+                    requestHostState();
+                  }
                 }
               }
               break;
@@ -3910,9 +3918,11 @@
                 broadcastRoomState();
               } else {
                 requestHostState();
-                setTimeout(() => {
-                  if (!isHost() && lastAppliedRemoteSeq === 0) requestHostState();
-                }, 900);
+                [450, 1300, 2600].forEach((ms) => {
+                  setTimeout(() => {
+                    if (!isHost() && lastAppliedRemoteSeq === 0) requestHostState();
+                  }, ms);
+                });
               }
               break;
             case "MESSAGE":
@@ -4316,7 +4326,9 @@
       let pendingRemoteRoomState = null;
       let remoteStateLoopActive = false;
 
+      let lastReceivedHostState = null;
       async function applyRemoteRoomState(data) {
+        if (data && typeof data === "object") lastReceivedHostState = data;
         if (!data || typeof data !== "object") return;
         const seq = Number(data.seq) || 0;
         if (seq > 0 && seq < lastAppliedRemoteSeq) return;
@@ -8942,7 +8954,13 @@ ${v.translation}
                 if (modalEl) modalEl.style.opacity = "";
                 if (pView) pView.classList.remove("hidden");
                 if (sView) sView.classList.add("hidden");
-                setActiveTab("home", true);
+                if (isHost()) {
+                  setActiveTab("home", true);
+                } else if (lastReceivedHostState) {
+                  applyRemoteRoomState(lastReceivedHostState);
+                } else {
+                  requestHostState();
+                }
               }, 200);
             }, 820);
           });
@@ -9183,6 +9201,9 @@ ${v.translation}
         if (typeof updatePrimaryTransLabel === "function") updatePrimaryTransLabel();
         saveState();
 
+        if (!isHost() && lastAppliedRemoteSeq > 0) {
+          return true;
+        }
         if (state.inReader) {
           openSurahReader(state.currentSurah, state.currentAyah, true);
         } else if (isHost()) {
