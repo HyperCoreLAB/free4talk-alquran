@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Al Quran (Tafsir &amp; by Word) — Free4Talk</title>
-  <link rel="icon" type="image/png" href="user_uploaded_files/ttl=63d/user_uploaded/image_a0920b.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.islamic.network" crossorigin />
@@ -675,7 +675,7 @@
           <div class="relative shrink-0">
             <button id="sidebarLogoBtn" type="button" title="Menu: Home, Planner, Topics, Library, Stats, Rooms" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-1 p-0.5 pr-1 rounded-lg bg-black/20 hover:bg-black/30 ring-1 ring-white/25 transition">
               <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-md overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
-                <img src="user_uploaded_files/ttl=63d/user_uploaded/image_a0920b.png" alt="Al Quran" class="w-full h-full object-cover" />
+                <img src="./icon.png" alt="Al Quran" class="w-full h-full object-cover" />
               </span>
               <i id="appMenuChevron" data-lucide="chevron-down" class="w-3 h-3 text-white/90 transition-transform duration-200"></i>
             </button>
@@ -3952,6 +3952,7 @@
 
       async function fetchJsonWithTimeout(url, timeoutMs = 8500, parentSignal = null) {
         const ctrl = new AbortController();
+        let timedOut = false;
         const onParentAbort = () => ctrl.abort();
         if (parentSignal) {
           if (parentSignal.aborted) {
@@ -3961,7 +3962,10 @@
           }
           parentSignal.addEventListener("abort", onParentAbort, { once: true });
         }
-        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        const timer = setTimeout(() => {
+          timedOut = true;
+          ctrl.abort();
+        }, timeoutMs);
         try {
           const res = await fetch(url, { signal: ctrl.signal, cache: "default" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3971,6 +3975,9 @@
             const ab = new Error("Aborted");
             ab.name = "AbortError";
             throw ab;
+          }
+          if (timedOut) {
+            throw new Error("Request timeout");
           }
           throw err;
         } finally {
@@ -4383,52 +4390,53 @@
             renderReaderVerses(cached);
           } else {
             renderSkeletonCards();
-            let loaded = false;
+            let loadedPack = null;
 
             // Tier 1-3: QuranCDN / Quran.com (with 1 automatic silent retry on transient error)
-            for (let attempt = 0; attempt < 2 && !loaded; attempt++) {
+            for (let attempt = 0; attempt < 2 && !loadedPack; attempt++) {
               try {
                 if (attempt > 0) await waitMs(450, signal);
                 const pack = await fetchQuranPage(surahNum, transId, targetPage, signal);
                 if (state.currentSurah !== surahNum || signal.aborted) return;
-                commitLoadedPack(pack.verses, pack.totalPages, targetPage);
-                loaded = true;
-                if (targetPage < currentTotalPages) {
-                  fetchQuranPage(surahNum, transId, targetPage + 1, signal).catch(() => {});
-                }
+                loadedPack = { verses: pack.verses, totalPages: pack.totalPages, pageLoaded: targetPage, prefetchNext: true };
               } catch (err) {
                 if (isAbortError(err, signal)) return;
               }
             }
 
             // Tier 4: Host-to-Viewer direct room relay (if viewer in Free4Talk) + AlQuran Cloud in parallel
-            if (!loaded) {
+            if (!loadedPack) {
               const hostRelayPromise = waitForHostRelayVerses(surahNum, targetPage, 2200);
               try {
                 const cloudVerses = await fetchFromAlQuranCloud(surahNum, transId, signal);
                 if (state.currentSurah !== surahNum || signal.aborted) return;
-                commitLoadedPack(cloudVerses, 1, 1);
-                loaded = true;
+                loadedPack = { verses: cloudVerses, totalPages: 1, pageLoaded: 1, prefetchNext: false };
               } catch (err2) {
                 if (isAbortError(err2, signal)) return;
                 const relayed = await hostRelayPromise;
                 if (relayed && Array.isArray(relayed.verses) && relayed.verses.length) {
                   if (state.currentSurah !== surahNum || signal.aborted) return;
-                  commitLoadedPack(relayed.verses, relayed.totalPages || 1, targetPage);
-                  loaded = true;
+                  loadedPack = { verses: relayed.verses, totalPages: relayed.totalPages || 1, pageLoaded: targetPage, prefetchNext: false };
                 }
               }
             }
 
             // Tier 5: Zero-rate-limit global static CDN (jsDelivr fawazahmed0/quran-api & quran-json)
-            if (!loaded) {
+            if (!loadedPack) {
               try {
                 const cdnVerses = await fetchFromStaticCdn(surahNum, transId, signal);
                 if (state.currentSurah !== surahNum || signal.aborted) return;
-                commitLoadedPack(cdnVerses, 1, 1);
-                loaded = true;
+                loadedPack = { verses: cdnVerses, totalPages: 1, pageLoaded: 1, prefetchNext: false };
               } catch (err3) {
                 if (isAbortError(err3, signal)) return;
+              }
+            }
+
+            const loaded = Boolean(loadedPack);
+            if (loadedPack) {
+              commitLoadedPack(loadedPack.verses, loadedPack.totalPages, loadedPack.pageLoaded);
+              if (loadedPack.prefetchNext && targetPage < currentTotalPages) {
+                fetchQuranPage(surahNum, transId, targetPage + 1, signal).catch(() => {});
               }
             }
 
@@ -4633,7 +4641,7 @@
 
         const mLoadWrap = $("mushafLoadMoreWrap");
         if (mLoadWrap) {
-          if (hasMorePages) {
+          if (nextUnloadedPage) {
             mLoadWrap.classList.remove("hidden");
             mLoadWrap.innerHTML = `<button id="mushafLoadMoreBtn" type="button" data-load-page="${nextUnloadedPage}" class="px-4 py-2 rounded-xl bg-primary-soft text-primary hover:bg-primary hover:text-white text-xs font-bold transition shadow-sm">Load More Ayahs in Mushaf (Showing ${verses.length} of ${s[4]})</button>`;
             // Auto-load remaining pages cleanly when in Mushaf Surah mode so the full Surah is always available
